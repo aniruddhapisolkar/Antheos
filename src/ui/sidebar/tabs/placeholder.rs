@@ -44,10 +44,10 @@ pub(super) fn drop_placeholder(
         slot
     } else {
         let mut slot = el()
-            .key(if same_section {
-                format!("tab-{}", tab.raw())
-            } else {
-                "regular-drop-placeholder".to_owned()
+            .key(match (same_section, section) {
+                (true, _) => format!("tab-{}", tab.raw()),
+                (false, TabSection::Pinned) => "pinned-drop-placeholder".to_owned(),
+                (false, _) => "regular-drop-placeholder".to_owned(),
             })
             .w_full()
             .h(theme::ROW_HEIGHT)

@@ -56,7 +56,7 @@ fn a_tab_says_why_it_stays_awake_from_elaris_and_ladybird() {
     {
         let tab = state.browser.tab_mut(background).unwrap();
         tab.playing_audio = true;
-        tab.section = TabSection::Favourite;
+        tab.set_section(TabSection::Favourite);
         tab.kept_awake = vec![AwakeReason::UnsavedEdits, AwakeReason::PlayingAudio];
     }
     let tab = state.browser.tab(background).unwrap();

@@ -10,7 +10,8 @@ use elaris_core::internal::{InternalPage, InternalRoute};
 pub(super) fn section_rank(section: TabSection) -> usize {
     match section {
         TabSection::Favourite => 0,
-        TabSection::Regular => 1,
+        TabSection::Pinned => 1,
+        TabSection::Regular => 2,
     }
 }
 
@@ -34,6 +35,7 @@ impl Browser {
         self.tabs.iter().find(|tab| tab.id() == id)
     }
 
+    #[cfg(test)]
     pub(crate) fn restore_favicon(&mut self, id: TabId, width: u32, height: u32, rgba: Vec<u8>) {
         let Some(tab) = self.tab_mut(id) else { return };
         tab.update(crate::engine::TabUpdate::Favicon(Some(
@@ -79,7 +81,7 @@ impl Browser {
     }
 
     /// Moves a live tab into `section` at its zero-based position without changing its page or
-    /// active state. The single tab vector stays grouped in keyboard order: favourites,
+    /// active state. The single tab vector stays grouped in keyboard order: favourites, pinned,
     /// then regular tabs.
     pub(crate) fn move_tab_to(
         &mut self,
@@ -109,7 +111,7 @@ impl Browser {
         }
 
         let mut tab = self.tabs.remove(source_index);
-        tab.section = section;
+        tab.set_section(section);
         let section_start = self
             .tabs
             .iter()

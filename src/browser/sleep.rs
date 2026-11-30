@@ -9,7 +9,7 @@ use std::time::Instant;
 
 use super::Browser;
 use crate::engine::{Command, ViewCommand};
-use crate::tab::{Applied, Tab, TabId, TabSection};
+use crate::tab::{Tab, TabId, TabSection};
 use elaris_memory_saver::{AwakeReason, Candidate};
 
 impl Tab {
@@ -106,6 +106,7 @@ impl Browser {
             return false;
         };
         tab.engine.sleep_requested = false;
+        let reset = std::mem::take(&mut tab.engine.reset_after_sleep);
         if !kept || visible {
             if kept {
                 engine.send(Command::ForgetSleep(id));
@@ -117,20 +118,23 @@ impl Browser {
         }
         engine.discard_tab_updates(id);
         engine.send(Command::Close(id));
-        tab.asleep = true;
-        tab.thumbnail = None;
-        tab.clear_page_hover();
-        tab.ime_caret = None;
-        tab.find.invalidate();
-        tab.accessibility = Default::default();
-        tab.accessibility_events.clear();
-        tab.translation = Default::default();
-        tab.engine = Applied {
-            pending_load: Some(tab.url.clone()),
-            deferred_load: true,
-            restore: true,
-            ..Applied::default()
-        };
+        let url = tab.url.clone();
+        tab.forget_view(url, true);
+        if reset {
+            let _ = self.reset_to_pinned_page(id);
+        }
+        true
+    }
+
+    /// Puts a favourite or pinned tab to sleep as [`Self::sleep_tab`] does, then back on its
+    /// pinned page once it sleeps. A tab Ladybird keeps awake stays where it is, as in Zen.
+    pub(crate) fn sleep_tab_on_pinned_page(&mut self, id: TabId) -> bool {
+        if !self.sleep_tab(id, false) {
+            return false;
+        }
+        if let Some(tab) = self.tab_mut(id) {
+            tab.engine.reset_after_sleep = true;
+        }
         true
     }
 }

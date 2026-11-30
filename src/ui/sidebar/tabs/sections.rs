@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Section rendering for the sidebar: the favourites grid, the regular tab list, and their dividers and new-tab button.
+//! Section rendering for the sidebar: the favourites grid, the pinned and regular tab lists, and their dividers and new-tab button.
 
 use rune::tok::type_;
 use rune::{El, GrowthSpec, Spring, col, el, icon, row, text};
@@ -170,13 +170,18 @@ pub(super) fn new_tab_button(theme: &Theme) -> El {
     .on_press_tx(app::new_tab)
 }
 
-pub(super) fn regular_rows(
+/// The rows of the pinned or regular tab list.
+pub(super) fn section_rows(
     state: &AppState,
+    section: TabSection,
     active: Option<TabId>,
     theme: &Theme,
     reduced_motion: bool,
 ) -> El {
-    let section = TabSection::Regular;
+    let (rows_key, section_key) = match section {
+        TabSection::Pinned => ("pinned-rows", "pinned-section"),
+        TabSection::Regular | TabSection::Favourite => ("regular-rows", "regular-section"),
+    };
     let items = state.tab_drag.preview_items(state.browser.tabs(), section);
     let motion = if reduced_motion {
         Spring::NONE
@@ -184,7 +189,7 @@ pub(super) fn regular_rows(
         theme::TAB_REORDER_MOTION
     };
     let mut rows = col()
-        .key("regular-rows")
+        .key(rows_key)
         .w_full()
         .gap(theme::TAB_GAP)
         .motion(motion)
@@ -238,7 +243,7 @@ pub(super) fn regular_rows(
         rows = rows.child(element.arrives_whole());
     }
     col()
-        .key("regular-section")
+        .key(section_key)
         .w_full()
         .on_layout_tx(move |state: &mut AppState, rect, tx| {
             let target_ready = state

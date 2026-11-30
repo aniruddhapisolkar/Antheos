@@ -60,7 +60,7 @@ impl Browser {
     ) -> TabId {
         let id = self.next_page_id();
         let mut tab = Tab::new_internal(id, route);
-        tab.section = section;
+        tab.set_section(section);
         let index = self
             .tabs
             .iter()
@@ -105,8 +105,8 @@ impl Browser {
             tab.engine.pending_load = None;
             id.set_opener(source);
         }
-        tab.section = section;
         tab.title = title;
+        tab.set_section(section);
         tab.engine.deferred_load = deferred_load;
         tab.error.clone_from(&self.engine_error);
         if !tab.is_internal()
@@ -208,7 +208,7 @@ impl Browser {
         {
             engine.send(Command::SetDisplay(vec![id], destination.display));
         }
-        tab.section = section;
+        tab.set_section(section);
         destination.tabs.insert(insertion, tab);
         destination.bump_tabs_revision();
         destination.activate_tab(id);

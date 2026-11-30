@@ -29,8 +29,15 @@ pub(crate) fn context_menu(
             .map_or(TabSection::Regular, Tab::section);
         let section_action = match section {
             TabSection::Favourite => ("Remove from Favourites", TabSection::Regular),
-            TabSection::Regular => ("Add to Favourites", TabSection::Favourite),
+            TabSection::Pinned | TabSection::Regular => {
+                ("Add to Favourites", TabSection::Favourite)
+            }
         };
+        let pin_action = match section {
+            TabSection::Pinned => ("Unpin Tab", TabSection::Regular),
+            TabSection::Favourite | TabSection::Regular => ("Pin Tab", TabSection::Pinned),
+        };
+        let left_pinned_page = state.browser.tab(tab).map(Tab::left_pinned_page);
         menu = menu
             .item(
                 MenuItem::new("Reload")
@@ -118,6 +125,34 @@ pub(crate) fn context_menu(
                     state.move_tab_to_section_animated(tab, section_action.1, tx);
                 }),
         );
+        menu = menu.item(MenuItem::new(pin_action.0).icon(&icons::LINK).on_select_tx(
+            move |state: &mut AppState, tx: &mut Tx| {
+                state.dismiss_context_menu();
+                state.move_tab_to_section_animated(tab, pin_action.1, tx);
+            },
+        ));
+        if let Some(left) = left_pinned_page.filter(|_| section != TabSection::Regular) {
+            menu = menu
+                .item(
+                    MenuItem::new("Reset Pinned Tab")
+                        .icon(&icons::BACK)
+                        .on_select(move |state: &mut AppState| {
+                            state.dismiss_context_menu();
+                            let _ = state.browser.reset_to_pinned_page(tab);
+                        }),
+                )
+                .item(
+                    MenuItem::new("Replace Pinned URL with Current")
+                        .icon(&icons::LINK)
+                        .disabled(!left)
+                        .on_select(move |state: &mut AppState| {
+                            state.dismiss_context_menu();
+                            if let Some(tab) = state.browser.tab_mut(tab) {
+                                tab.pin_current_page();
+                            }
+                        }),
+                );
+        }
         if state
             .splittable_selection()
             .is_some_and(|tabs| tabs.contains(&tab))

@@ -15,6 +15,7 @@ mod memory_saver;
 mod omnibox;
 mod omnibox_cache;
 mod passport;
+mod pinned_tabs;
 mod session;
 mod settings;
 mod sidebar;

@@ -8,6 +8,7 @@ use super::{RECENTLY_CLOSED_LIMIT, RecentlyClosedTab};
 use crate::omnibox;
 use crate::tab::{Tab, TabId, TabSection};
 use crate::ui::{TabDropTarget, viewport::focus_key};
+use elaris_core::settings::PinnedClose;
 
 /// How long a page may take to answer an unload check before it is closed anyway, so a hung or
 /// crash-looping page can never keep its tab or window open.
@@ -143,37 +144,56 @@ impl super::AppState {
         self.address_error = None;
     }
 
-    /// Closes the tab and opens the omnibox when the window becomes empty. A favourite stays in
-    /// the sidebar instead: closing it moves to a neighbour and puts its page to sleep.
+    /// Closes the tab and opens the omnibox when the window becomes empty. Favourites and pinned
+    /// tabs follow the pinned close setting instead: by default they move to a neighbour, sleep,
+    /// and go back to their pinned page.
     pub(crate) fn close(&mut self, tab: TabId) {
-        match self.browser.tab(tab).map(Tab::section) {
-            Some(TabSection::Favourite) => self.unload_favourite(tab),
-            Some(TabSection::Regular) => {
-                self.begin_close(vec![tab], CloseAction::Tabs { keep: None });
+        let Some(section) = self.browser.tab(tab).map(Tab::section) else {
+            return;
+        };
+        let behaviour = self.settings.pinned_close;
+        if section == TabSection::Regular || behaviour == PinnedClose::Close {
+            self.begin_close(vec![tab], CloseAction::Tabs { keep: None });
+            return;
+        }
+        if behaviour.switches() && !self.switch_away_from(tab) {
+            return;
+        }
+        match (behaviour.unloads(), behaviour.resets()) {
+            // A page that stays awake keeps its place; one that can't sleep resets now.
+            (true, true) => {
+                if !self.browser.sleep_tab_on_pinned_page(tab) {
+                    let _ = self.browser.reset_to_pinned_page(tab);
+                }
             }
-            None => {}
+            (true, false) => {
+                self.browser.sleep_tab(tab, false);
+            }
+            (false, true) => {
+                let _ = self.browser.reset_to_pinned_page(tab);
+            }
+            (false, false) => {}
         }
     }
 
-    fn unload_favourite(&mut self, tab: TabId) {
-        if self.browser.visible_tabs().contains(&Some(tab)) {
-            let tabs = self.browser.tabs();
-            let index = tabs.iter().position(|candidate| candidate.id() == tab);
-            let neighbour = index
-                .and_then(|index| tabs.get(index + 1).or_else(|| tabs[..index].last()))
-                .map(Tab::id);
-            match neighbour {
-                Some(next) => {
-                    self.browser.exit_split(None);
-                    self.activate(next);
-                }
-                None => {
-                    self.open_omnibox(omnibox::Mode::New);
-                    return;
-                }
-            }
+    /// Shows the tab's neighbour in place of a visible tab. With no neighbour, opens the omnibox
+    /// and returns false, leaving the tab as it is.
+    fn switch_away_from(&mut self, tab: TabId) -> bool {
+        if !self.browser.visible_tabs().contains(&Some(tab)) {
+            return true;
         }
-        self.browser.sleep_tab(tab, false);
+        let tabs = self.browser.tabs();
+        let index = tabs.iter().position(|candidate| candidate.id() == tab);
+        let neighbour = index
+            .and_then(|index| tabs.get(index + 1).or_else(|| tabs[..index].last()))
+            .map(Tab::id);
+        let Some(next) = neighbour else {
+            self.open_omnibox(omnibox::Mode::New);
+            return false;
+        };
+        self.browser.exit_split(None);
+        self.activate(next);
+        true
     }
 
     /// Elaris's own Linux close button: closes the window once every page has agreed to unload.

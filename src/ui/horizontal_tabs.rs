@@ -252,8 +252,17 @@ pub(super) fn view(
         - theme::ROW_PADDING
         - gaps * theme::NAV_GAP
         - toolbar_width;
-    let sections = TabSection::ORDER
-        .map(|section| state.tab_drag.preview_items(state.browser.tabs(), section));
+    // Pinned tabs show only once there are some; tabs join them from the context menu.
+    let sections: Vec<_> = TabSection::ORDER
+        .into_iter()
+        .map(|section| {
+            (
+                section,
+                state.tab_drag.preview_items(state.browser.tabs(), section),
+            )
+        })
+        .filter(|(section, items)| *section != TabSection::Pinned || !items.is_empty())
+        .collect();
     let regular = state
         .browser
         .tabs()
@@ -279,7 +288,7 @@ pub(super) fn view(
             .map(|item| item_width(section, *item, &widths))
             .sum::<f32>();
         let gaps = match section {
-            TabSection::Favourite => items.len(),
+            TabSection::Favourite | TabSection::Pinned => items.len(),
             TabSection::Regular => items.len().saturating_sub(1),
         } as f32
             * theme::TAB_GAP;
@@ -294,8 +303,10 @@ pub(super) fn view(
         .sum::<f32>()
         + regular.saturating_sub(1) as f32 * theme::TAB_GAP;
     let committed_width = compact_width + regular_width.max(theme::HORIZONTAL_EMPTY_SECTION);
-    let preview_width =
-        width_of(TabSection::Favourite, &sections[0]) + width_of(TabSection::Regular, &sections[1]);
+    let preview_width = sections
+        .iter()
+        .map(|(section, items)| width_of(*section, items))
+        .sum::<f32>();
     // Keep the viewport from contracting beneath the pointer when a drag removes a tab.
     let content_width = committed_width.max(preview_width);
     let mut content = row()
@@ -304,7 +315,7 @@ pub(super) fn view(
         .label("Tabs")
         .h(theme::HORIZONTAL_TAB_HEIGHT)
         .center_y();
-    for (section, items) in TabSection::ORDER.into_iter().zip(sections) {
+    for (section, items) in sections {
         content = content.child(section_view(state, section, &items, &widths, motion, theme));
     }
     let live = state.tab_drag.scroll_live();
@@ -531,7 +542,7 @@ fn preferred_width(title: &str) -> f32 {
 }
 
 fn item_width(section: TabSection, item: PreviewItem, widths: &HashMap<TabId, f32>) -> f32 {
-    if section == TabSection::Favourite {
+    if section != TabSection::Regular {
         return theme::HORIZONTAL_COMPACT_TAB;
     }
     let id = match item {
@@ -554,11 +565,12 @@ fn section_view(
     let mut group = row()
         .key(match section {
             TabSection::Favourite => "horizontal-favourites",
+            TabSection::Pinned => "horizontal-pinned",
             TabSection::Regular => "horizontal-regular",
         })
         .h(theme::HORIZONTAL_TAB_HEIGHT)
         .min_w(theme::HORIZONTAL_EMPTY_SECTION)
-        .pr(if section == TabSection::Favourite {
+        .pr(if section != TabSection::Regular {
             theme::TAB_GAP
         } else {
             0.0

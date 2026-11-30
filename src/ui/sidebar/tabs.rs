@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Persistent favourites and the scrollable regular tab list.
+//! Persistent favourites and the scrollable pinned and regular tab lists.
 
 use rune::{El, GrowthSpec, ScrollSpec, Spring, col};
 
@@ -25,7 +25,7 @@ pub(in crate::ui) use overlay::drag_overlay;
 #[cfg(target_os = "macos")]
 pub(crate) use overlay::floating_drag_preview;
 pub(in crate::ui) use row::{activate_pressed, close_pressed};
-use sections::{divider, favourites, new_tab_button, presence_motion, regular_rows};
+use sections::{divider, favourites, new_tab_button, presence_motion, section_rows};
 
 pub(super) fn view(
     state: &AppState,
@@ -38,6 +38,10 @@ pub(super) fn view(
         .tab_drag
         .preview_items(state.browser.tabs(), TabSection::Favourite);
     let has_favourites = !favourite_items.is_empty();
+    let has_pinned = !state
+        .tab_drag
+        .preview_items(state.browser.tabs(), TabSection::Pinned)
+        .is_empty();
     let has_regular_tabs = state
         .browser
         .section_tabs(TabSection::Regular)
@@ -58,15 +62,24 @@ pub(super) fn view(
             edge: theme::TAB_PRESENCE_EDGE,
         })
         .motion(reorder_motion);
-    if !has_favourites && has_regular_tabs {
+    // Pinned tabs sit above the divider that clears the regular tabs below it.
+    if has_pinned {
+        scroll_content = scroll_content
+            .child(
+                section_rows(state, TabSection::Pinned, active, theme, reduced_motion)
+                    .arrives_whole(),
+            )
+            .child(divider("pinned-tabs-divider", has_regular_tabs, theme).arrives_whole());
+    } else if !has_favourites && has_regular_tabs {
         scroll_content =
             scroll_content.child(divider("regular-tabs-divider", true, theme).arrives_whole());
     }
     if new_tab_top {
         scroll_content = scroll_content.child(new_tab_button(theme).arrives_whole());
     }
-    scroll_content =
-        scroll_content.child(regular_rows(state, active, theme, reduced_motion).arrives_whole());
+    scroll_content = scroll_content.child(
+        section_rows(state, TabSection::Regular, active, theme, reduced_motion).arrives_whole(),
+    );
     if !new_tab_top {
         scroll_content = scroll_content.child(new_tab_button(theme).arrives_whole());
     }
@@ -112,7 +125,11 @@ pub(super) fn view(
                 theme,
                 reduced_motion,
             ))
-            .child(divider("favourites-divider", has_regular_tabs, theme))
+            .child(divider(
+                "favourites-divider",
+                has_regular_tabs && !has_pinned,
+                theme,
+            ))
             .gap(theme::SIDEBAR_GAP);
     }
     sidebar_tabs = sidebar_tabs.child(scroll);

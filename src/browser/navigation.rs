@@ -69,13 +69,57 @@ impl Browser {
         id: TabId,
         route: InternalRoute,
     ) -> Result<(), Error> {
-        let is_internal = self.tab(id).ok_or(Error::NoSuchTab(id))?.is_internal();
+        let tab = self.tab_mut(id).ok_or(Error::NoSuchTab(id))?;
+        let (is_internal, asleep) = (tab.is_internal(), tab.asleep);
+        let mut internal = Tab::new_internal(id, route);
+        internal.set_section(tab.section());
+        internal.pinned_page = tab.pinned_page.take();
+        *tab = internal;
         if !is_internal && let Some(engine) = &self.engine {
-            engine.send(Command::Close(id));
+            engine.send(if asleep {
+                Command::ForgetSleep(id)
+            } else {
+                Command::Close(id)
+            });
             engine.discard_tab_updates(id);
         }
-        let internal = Tab::new_internal(id, route);
-        *self.tab_mut(id).ok_or(Error::NoSuchTab(id))? = internal;
+        self.bump_tabs_revision();
+        Ok(())
+    }
+
+    /// Puts a favourite or pinned tab back on its pinned page as a fresh page, without the history
+    /// or sessionStorage it built up since, as Zen does. The page loads when the tab is shown.
+    pub(crate) fn reset_to_pinned_page(&mut self, id: TabId) -> Result<(), Error> {
+        let tab = self.tab(id).ok_or(Error::NoSuchTab(id))?;
+        let Some(page) = tab.pinned_page.clone() else {
+            return Ok(());
+        };
+        if let Some(route) = InternalRoute::parse(&page.url) {
+            return self.navigate_internal(id, route);
+        }
+        let engine = self.engine.clone();
+        let tab = self.tab_mut(id).ok_or(Error::NoSuchTab(id))?;
+        if !tab.is_internal()
+            && let Some(engine) = &engine
+        {
+            if !tab.asleep {
+                engine.discard_tab_updates(id);
+                engine.send(Command::Close(id));
+            }
+            engine.send(Command::ForgetSleep(id));
+        }
+        tab.internal = None;
+        tab.forget_view(page.url.clone(), false);
+        tab.url = page.url;
+        tab.title = page.title;
+        tab.set_favicon(page.favicon);
+        tab.committed_url.clear();
+        tab.navigation_items.clear();
+        tab.can_go_back = false;
+        tab.can_go_forward = false;
+        tab.loading = false;
+        tab.crash = None;
+        tab.error = None;
         self.bump_tabs_revision();
         Ok(())
     }

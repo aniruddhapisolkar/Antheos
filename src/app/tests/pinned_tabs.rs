@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: GPL-3.0-only
+
+use super::*;
+use crate::engine::{Command, Engine, FakeEngine, TabUpdate, Update, ViewCommand};
+use crate::omnibox;
+use crate::storage::SessionTab;
+use crate::tab::{TabId, TabSection};
+use elaris_core::settings::PinnedClose;
+
+const HOME: &str = "https://home.example/";
+const DEEP: &str = "https://home.example/deep/page";
+
+/// A window showing a pinned tab that has wandered off its pinned page, beside a regular tab.
+fn window(engine: bool) -> (AppState, Option<FakeEngine>, TabId, TabId) {
+    let mut state = AppState::new(Some(HOME));
+    let fake = engine.then(|| {
+        let (engine, fake) = Engine::fake();
+        state.browser.connect(engine);
+        fake
+    });
+    let pinned = state.browser.active_tab().unwrap().id();
+    state
+        .browser
+        .move_tab_to(pinned, TabSection::Pinned, 0)
+        .unwrap();
+    let regular = state.browser.open_tab("https://other.example/").unwrap();
+    let tab = state.browser.tab_mut(pinned).unwrap();
+    tab.update(TabUpdate::Navigation(DEEP.into()));
+    tab.update(TabUpdate::History {
+        back: true,
+        forward: false,
+    });
+    state.activate(pinned);
+    if let Some(fake) = &fake {
+        fake.commands.try_iter().count();
+    }
+    (state, fake, pinned, regular)
+}
+
+fn answer_sleep(state: &mut AppState, fake: &FakeEngine, tab: TabId, kept: bool) {
+    fake.updates
+        .send(Update::Tab(tab, TabUpdate::Discarded { kept, blockers: 0 }))
+        .unwrap();
+    state.browser.poll();
+}
+
+#[test]
+fn pinning_keeps_the_page_to_go_back_to_and_unpinning_forgets_it() {
+    let mut tab = crate::tab::Tab::new(TabId::from_raw(1), HOME.to_owned());
+    tab.set_section(TabSection::Favourite);
+    tab.url = format!("{HOME}#section");
+    assert!(!tab.left_pinned_page());
+    tab.url = DEEP.to_owned();
+    assert!(tab.left_pinned_page());
+
+    // Moving between Favourites and Pinned keeps the pinned page.
+    tab.set_section(TabSection::Pinned);
+    assert_eq!(tab.pinned_page.as_ref().unwrap().url, HOME);
+    tab.pin_current_page();
+    assert!(!tab.left_pinned_page());
+
+    tab.set_section(TabSection::Regular);
+    assert!(tab.pinned_page.is_none());
+}
+
+#[test]
+fn closing_a_pinned_tab_switches_away_sleeps_it_and_resets_it() {
+    let (mut state, fake, pinned, regular) = window(true);
+    let fake = fake.unwrap();
+    state.close(pinned);
+    assert_eq!(state.browser.active_tab().map(Tab::id), Some(regular));
+    assert!(fake.commands.try_iter().any(|command| command
+        == Command::View(
+            pinned,
+            ViewCommand::Discard {
+                memory_pressure: false
+            }
+        )));
+
+    answer_sleep(&mut state, &fake, pinned, true);
+    let tab = state.browser.tab(pinned).unwrap();
+    assert_eq!(tab.section(), TabSection::Pinned);
+    assert!(tab.asleep);
+    assert_eq!(tab.url, HOME);
+    assert!(!tab.can_go_back);
+    // A fresh page, not the history Ladybird kept while it slept.
+    assert_eq!(tab.engine.pending_load.as_deref(), Some(HOME));
+    assert!(!tab.engine.restore);
+    assert!(
+        fake.commands
+            .try_iter()
+            .any(|command| command == Command::ForgetSleep(pinned))
+    );
+}
+
+#[test]
+fn a_pinned_tab_ladybird_keeps_awake_stays_on_its_page() {
+    let (mut state, fake, pinned, _) = window(true);
+    let fake = fake.unwrap();
+    state.close(pinned);
+    answer_sleep(&mut state, &fake, pinned, false);
+    let tab = state.browser.tab(pinned).unwrap();
+    assert!(!tab.asleep);
+    assert_eq!(tab.url, DEEP);
+    assert!(!tab.engine.reset_after_sleep);
+}
+
+#[test]
+fn unload_and_switch_keeps_the_page_the_tab_was_on() {
+    let (mut state, fake, pinned, regular) = window(true);
+    let fake = fake.unwrap();
+    state.settings.pinned_close = PinnedClose::UnloadSwitch;
+    state.close(pinned);
+    answer_sleep(&mut state, &fake, pinned, true);
+    let tab = state.browser.tab(pinned).unwrap();
+    assert!(tab.asleep);
+    assert_eq!(tab.url, DEEP);
+    assert!(tab.engine.restore);
+    assert_eq!(state.browser.active_tab().map(Tab::id), Some(regular));
+}
+
+#[test]
+fn the_other_close_settings_reset_switch_or_close_the_tab() {
+    let (mut state, _, pinned, _) = window(false);
+    state.settings.pinned_close = PinnedClose::Reset;
+    state.close(pinned);
+    assert_eq!(state.browser.active_tab().map(Tab::id), Some(pinned));
+    assert_eq!(state.browser.tab(pinned).unwrap().url, HOME);
+    assert!(!state.browser.tab(pinned).unwrap().can_go_back);
+
+    let (mut state, _, pinned, regular) = window(false);
+    state.settings.pinned_close = PinnedClose::Switch;
+    state.close(pinned);
+    assert_eq!(state.browser.active_tab().map(Tab::id), Some(regular));
+    assert_eq!(state.browser.tab(pinned).unwrap().url, DEEP);
+
+    let (mut state, _, pinned, _) = window(false);
+    state.settings.pinned_close = PinnedClose::Close;
+    state.close(pinned);
+    assert!(state.browser.tab(pinned).is_none());
+    assert_eq!(state.recently_closed().len(), 1);
+}
+
+#[test]
+fn another_site_typed_into_a_pinned_tab_opens_beside_it() {
+    let (mut state, _, pinned, _) = window(false);
+    state.open_omnibox(omnibox::Mode::Current);
+    state
+        .omnibox
+        .input
+        .replace_text("https://elsewhere.example/".to_owned());
+    state.submit_omnibox();
+    assert_ne!(state.browser.active_tab().map(Tab::id), Some(pinned));
+    assert_eq!(state.browser.tab(pinned).unwrap().url, DEEP);
+
+    // The same site stays in the pinned tab, and the setting can turn the rule off.
+    state.activate(pinned);
+    state.open_omnibox(omnibox::Mode::Current);
+    state
+        .omnibox
+        .input
+        .replace_text("https://home.example/other".to_owned());
+    state.submit_omnibox();
+    assert_eq!(active_url(&state), "https://home.example/other");
+    state.settings.pinned_other_sites_in_new_tab = false;
+    state.open_omnibox(omnibox::Mode::Current);
+    state
+        .omnibox
+        .input
+        .replace_text("https://elsewhere.example/".to_owned());
+    state.submit_omnibox();
+    assert_eq!(state.browser.active_tab().map(Tab::id), Some(pinned));
+}
+
+#[test]
+fn pinned_tabs_restore_on_their_pinned_page_when_asked() {
+    let saved = |state: &AppState| {
+        let session = state.session_snapshot();
+        assert_eq!(session.pinned, [0]);
+        session
+    };
+    let (state, _, _, _) = window(false);
+    let session = saved(&state);
+    assert_eq!(session.tabs[0].url, DEEP);
+    assert_eq!(session.tabs[0].pinned_page.as_ref().unwrap().url, HOME);
+
+    let mut restored = AppState::new(None);
+    restored.restore_session(&session);
+    let tab = &restored.browser.tabs()[0];
+    assert_eq!(
+        (tab.section(), tab.url.as_str()),
+        (TabSection::Pinned, DEEP)
+    );
+    assert!(tab.left_pinned_page());
+
+    let mut restored = AppState::new(None);
+    restored.settings.pinned_restore_home = true;
+    restored.restore_session(&session);
+    let tab = &restored.browser.tabs()[0];
+    assert_eq!(tab.url, HOME);
+    assert_eq!(tab.pinned_page.as_ref().unwrap().url, HOME);
+}
+
+#[test]
+fn a_saved_favourite_without_a_pinned_page_is_pinned_where_it_was() {
+    let tab = SessionTab {
+        url: DEEP.into(),
+        title: "Deep".into(),
+        pinned_page: None,
+        favicon: None,
+    };
+    let session = Session::new_with_sections(vec![tab], 0, vec![0], Vec::new());
+    let mut state = AppState::new(None);
+    state.restore_session(&session);
+    let tab = &state.browser.tabs()[0];
+    assert_eq!(tab.section(), TabSection::Favourite);
+    assert_eq!(tab.pinned_page.as_ref().unwrap().url, DEEP);
+}
