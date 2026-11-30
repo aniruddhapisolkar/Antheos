@@ -184,7 +184,10 @@ page as its pinned page. Closing it follows `[pinned_tabs].close`: by default it
 neighbour, sleeps, and then goes back to the pinned page as a fresh page with no history. A page
 Ladybird keeps awake, such as one with unsaved edits, stays where it is. With
 `other_sites_in_new_tab`, an address on another site opens in a new tab instead of replacing the
-pinned page. Rune's sidebar owns the transient drag preview and shared
+pinned page. A pinned tab away from its pinned page shows a slash by its icon, and the icon
+leads back. The horizontal strip shows pinned tabs as icons, or as full tabs with
+`[appearance].horizontal_full_pinned_tabs`. Favourites stay icons. Rune's sidebar owns the
+transient drag preview and shared
 row-to-tile transition, while the browser commits a move only on release or a context-menu action.
 Split View keeps pane membership separate from tab ownership. Rune springs the existing surface
 into place during a sidebar drag and sends pane sizes to Ladybird when the drop commits. Divider
