@@ -2,14 +2,14 @@
 
 //! Tab rows and favourite tiles: the rendered element for one tab in either section.
 
-use rune::{El, Spring, el};
+use rune::{El, Spring, col, el, text};
 
 use super::drag_handler::tab_drag_handler;
-use super::icon::{dim_if_asleep, tab_icon, with_audio};
+use super::icon::{PINNED_RESET, dim_if_asleep, pinned_reset, tab_icon, with_audio};
 use super::split::{self, TabRowStyle, members as split_group_members};
 use crate::app::AppState;
 use crate::tab::{Tab, TabId, TabSection};
-use crate::ui::components::controls::{icon_button_style, row_button};
+use crate::ui::components::controls::{icon_button_style, row_button_titled, row_title};
 use crate::ui::icons;
 use crate::ui::sidebar::hover;
 use crate::ui::theme::{self, Theme};
@@ -109,12 +109,25 @@ pub(super) fn tab_row(
     let label = tab.label();
     let hidden = state.tab_drag.is_hidden(id);
     let color = if active { theme.text } else { theme.text_muted };
-    let leading = with_audio(
-        tab_icon(state, tab, active, theme::ICON, theme),
-        tab,
-        active,
-        theme,
-    );
+    let left_pinned_page = section == TabSection::Pinned && tab.left_pinned_page();
+    let leading = if left_pinned_page {
+        pinned_reset(state, tab, active, false, theme)
+    } else {
+        tab_icon(state, tab, active, theme::ICON, theme)
+    };
+    let leading = with_audio(leading, tab, active, theme);
+    let title = row_title(label, color);
+    let title = if left_pinned_page && state.sidebar.pinned_reset_hover == Some(id) {
+        col().min_w(0.0).child(title).child(
+            text(PINNED_RESET)
+                .font(theme::TAB_NOTE)
+                .color(theme.text_muted)
+                .single_line()
+                .truncate(),
+        )
+    } else {
+        title
+    };
     let close = icon_button_style(
         &format!("close-{}", id.raw()),
         "Close tab",
@@ -129,7 +142,7 @@ pub(super) fn tab_row(
     } else {
         close.group_opacity(0.0, 1.0)
     };
-    let mut row = row_button(&format!("tab-{}", id.raw()), leading, label, color, theme)
+    let mut row = row_button_titled(&format!("tab-{}", id.raw()), leading, label, title, theme)
         .hover_group()
         .child(close)
         .position_in_set(index + 1, count);

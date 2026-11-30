@@ -757,6 +757,18 @@ pub(crate) const ROW_RADIUS: f32 = radius::LG;
 pub(crate) const ROW_PADDING: f32 = space::S2;
 pub(crate) const ROW_GAP: f32 = space::S2;
 pub(crate) const TAB_GAP: f32 = space::S1;
+/// The note under a tab's title, such as the one a pinned tab's reset button shows.
+pub(crate) const TAB_NOTE: rune::TextStyle = rune::TextStyle::new(10.5, 400.0).lh(13.0);
+/// The slash after a pinned tab's icon once it leaves its pinned page, as in Zen.
+pub(crate) const PINNED_SLASH_WIDTH: f32 = 1.5;
+pub(crate) const PINNED_SLASH_HEIGHT: f32 = 15.0;
+/// Between the slash and the button around the icon, which stands out past the icon.
+pub(crate) const PINNED_SLASH_GAP: f32 = 2.0;
+/// The slash in the corner of a pinned tab shown only as its icon.
+pub(crate) const PINNED_SLASH_SMALL_HEIGHT: f32 = 8.0;
+pub(crate) const PINNED_SLASH_SMALL_INSET: f32 = 3.5;
+pub(crate) const PINNED_SLASH_ANGLE: f32 = std::f32::consts::PI / 12.0;
+pub(crate) const PINNED_SLASH_OPACITY: f32 = 0.6;
 /// The raised look of the active tab.
 pub(crate) const ACTIVE_SHADOW_Y: f32 = 0.5;
 pub(crate) const ACTIVE_SHADOW_BLUR: f32 = 1.5;

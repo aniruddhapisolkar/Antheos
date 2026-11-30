@@ -8,7 +8,9 @@ use crate::ui::components::menu::{Menu, MenuItem};
 use rune::{Align, Cx, El, Side, Spring, Transition, Tx, col, el, row};
 
 use super::sidebar::drag::PreviewItem;
-use super::sidebar::tabs::{dim_if_asleep, drag_overlay, tab_drag_handler, tab_icon, with_audio};
+use super::sidebar::tabs::{
+    dim_if_asleep, drag_overlay, pinned_slash, tab_drag_handler, tab_icon, with_audio,
+};
 use super::sidebar::{header, hover};
 use super::theme::{self, Theme};
 use super::{downloads, icons};
@@ -667,12 +669,23 @@ fn tab_view(state: &AppState, tab: &Tab, theme: &Theme) -> El {
             close.group_opacity(0.0, 1.0)
         })
     } else {
-        el().key(key(id))
+        let tile = el()
+            .key(key(id))
             .center()
             .radius(theme::ROW_RADIUS)
             .continuous_corners()
             .focus_ring(theme::FOCUS_WIDTH, 1.0, theme.focus)
-            .child(icon)
+            .child(icon);
+        if section == TabSection::Pinned && tab.left_pinned_page() {
+            tile.child(pinned_slash(theme::PINNED_SLASH_SMALL_HEIGHT, theme).pin(
+                None,
+                Some(theme::PINNED_SLASH_SMALL_INSET),
+                Some(theme::PINNED_SLASH_SMALL_INSET),
+                None,
+            ))
+        } else {
+            tile
+        }
     };
     tile = dim_if_asleep(
         tile.radius(theme::HORIZONTAL_TAB_RADIUS)

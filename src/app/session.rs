@@ -106,7 +106,7 @@ impl super::AppState {
         if let Some(restored) = self.browser.tab_mut(id) {
             restored.set_favicon(favicon);
             if pinned.is_some() {
-                restored.pinned_page = pinned;
+                restored.set_pinned_page(pinned);
             }
         }
         Some(id)
@@ -158,7 +158,7 @@ impl super::AppState {
                     url: tab.url.clone(),
                     title: tab.title.clone(),
                     favicon: tab.favicon_data.clone(),
-                    pinned_page: tab.pinned_page.clone(),
+                    pinned_page: tab.pinned_page().cloned(),
                 }
             })
             .collect();

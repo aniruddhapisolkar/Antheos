@@ -97,7 +97,9 @@ pub(crate) struct Tab {
     section: TabSection,
     /// Where a favourite or pinned tab was pinned, which resetting it goes back to. Only
     /// favourites and pinned tabs have one.
-    pub(crate) pinned_page: Option<crate::storage::PinnedPage>,
+    pinned_page: Option<crate::storage::PinnedPage>,
+    /// The pinned page's favicon, set with it, for the button that goes back to it.
+    pinned_favicon: Option<Pixels>,
     /// The page's address, once Ladybird has committed it; the address asked for until then.
     pub(crate) url: String,
     /// Last top-level URL Ladybird confirmed as committed.
@@ -184,6 +186,7 @@ impl Tab {
             id,
             section: TabSection::Regular,
             pinned_page: None,
+            pinned_favicon: None,
             url: url.clone(),
             committed_url: "about:blank".to_owned(),
             title: String::new(),
@@ -235,6 +238,7 @@ impl Tab {
             id,
             section: TabSection::Regular,
             pinned_page: None,
+            pinned_favicon: None,
             url: address,
             committed_url: String::new(),
             title: route.title().to_owned(),
@@ -291,7 +295,7 @@ impl Tab {
     pub(crate) fn set_section(&mut self, section: TabSection) {
         self.section = section;
         if section == TabSection::Regular {
-            self.pinned_page = None;
+            self.set_pinned_page(None);
         } else if self.pinned_page.is_none() {
             self.pin_current_page();
         }
@@ -299,11 +303,27 @@ impl Tab {
 
     /// Makes the page the tab shows now the one it goes back to.
     pub(crate) fn pin_current_page(&mut self) {
-        self.pinned_page = Some(crate::storage::PinnedPage {
+        self.set_pinned_page(Some(crate::storage::PinnedPage {
             url: self.url.clone(),
             title: self.title.clone(),
             favicon: self.favicon_data.clone(),
-        });
+        }));
+    }
+
+    pub(crate) fn pinned_page(&self) -> Option<&crate::storage::PinnedPage> {
+        self.pinned_page.as_ref()
+    }
+
+    pub(crate) fn set_pinned_page(&mut self, page: Option<crate::storage::PinnedPage>) {
+        self.pinned_favicon = page
+            .as_ref()
+            .and_then(|page| page.favicon.as_deref())
+            .map(favicon_pixels);
+        self.pinned_page = page;
+    }
+
+    pub(crate) fn pinned_favicon(&self) -> Option<&Pixels> {
+        self.pinned_favicon.as_ref()
     }
 
     /// Whether the tab has moved off its pinned page. Fragments don't count, as in Zen.
@@ -321,11 +341,7 @@ impl Tab {
         &mut self,
         favicon: Option<std::sync::Arc<crate::storage::SessionFavicon>>,
     ) {
-        self.favicon = favicon.as_ref().map(|favicon| {
-            let pixels = Pixels::new();
-            pixels.set(favicon.width, favicon.height, favicon.rgba.clone());
-            pixels
-        });
+        self.favicon = favicon.as_deref().map(favicon_pixels);
         self.favicon_data = favicon;
     }
 
@@ -476,6 +492,12 @@ impl Tab {
         }
         true
     }
+}
+
+fn favicon_pixels(favicon: &crate::storage::SessionFavicon) -> Pixels {
+    let pixels = Pixels::new();
+    pixels.set(favicon.width, favicon.height, favicon.rgba.clone());
+    pixels
 }
 
 /// Per-tab find state. Request IDs make late engine results harmless after edits or navigation.

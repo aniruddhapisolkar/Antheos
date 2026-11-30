@@ -55,12 +55,29 @@ fn pinning_keeps_the_page_to_go_back_to_and_unpinning_forgets_it() {
 
     // Moving between Favourites and Pinned keeps the pinned page.
     tab.set_section(TabSection::Pinned);
-    assert_eq!(tab.pinned_page.as_ref().unwrap().url, HOME);
+    assert_eq!(tab.pinned_page().unwrap().url, HOME);
     tab.pin_current_page();
     assert!(!tab.left_pinned_page());
 
     tab.set_section(TabSection::Regular);
-    assert!(tab.pinned_page.is_none());
+    assert!(tab.pinned_page().is_none());
+}
+
+#[test]
+fn the_pinned_page_keeps_its_icon_after_the_tab_moves_on() {
+    let mut tab = crate::tab::Tab::new(TabId::from_raw(1), HOME.to_owned());
+    tab.set_favicon(Some(std::sync::Arc::new(crate::storage::SessionFavicon {
+        width: 1,
+        height: 1,
+        rgba: vec![0; 4],
+    })));
+    tab.set_section(TabSection::Pinned);
+    tab.url = DEEP.to_owned();
+    tab.set_favicon(None);
+    assert!(tab.pinned_favicon().is_some());
+
+    tab.pin_current_page();
+    assert!(tab.pinned_favicon().is_none());
 }
 
 #[test]
@@ -198,7 +215,7 @@ fn pinned_tabs_restore_on_their_pinned_page_when_asked() {
     restored.restore_session(&session);
     let tab = &restored.browser.tabs()[0];
     assert_eq!(tab.url, HOME);
-    assert_eq!(tab.pinned_page.as_ref().unwrap().url, HOME);
+    assert_eq!(tab.pinned_page().unwrap().url, HOME);
 }
 
 #[test]
@@ -214,5 +231,5 @@ fn a_saved_favourite_without_a_pinned_page_is_pinned_where_it_was() {
     state.restore_session(&session);
     let tab = &state.browser.tabs()[0];
     assert_eq!(tab.section(), TabSection::Favourite);
-    assert_eq!(tab.pinned_page.as_ref().unwrap().url, DEEP);
+    assert_eq!(tab.pinned_page().unwrap().url, DEEP);
 }

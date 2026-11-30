@@ -73,7 +73,7 @@ impl Browser {
         let (is_internal, asleep) = (tab.is_internal(), tab.asleep);
         let mut internal = Tab::new_internal(id, route);
         internal.set_section(tab.section());
-        internal.pinned_page = tab.pinned_page.take();
+        internal.set_pinned_page(tab.pinned_page().cloned());
         *tab = internal;
         if !is_internal && let Some(engine) = &self.engine {
             engine.send(if asleep {
@@ -91,7 +91,7 @@ impl Browser {
     /// or sessionStorage it built up since, as Zen does. The page loads when the tab is shown.
     pub(crate) fn reset_to_pinned_page(&mut self, id: TabId) -> Result<(), Error> {
         let tab = self.tab(id).ok_or(Error::NoSuchTab(id))?;
-        let Some(page) = tab.pinned_page.clone() else {
+        let Some(page) = tab.pinned_page().cloned() else {
             return Ok(());
         };
         if let Some(route) = InternalRoute::parse(&page.url) {
