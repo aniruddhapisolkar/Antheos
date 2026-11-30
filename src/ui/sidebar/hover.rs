@@ -93,8 +93,10 @@ pub(in crate::ui) fn allowed(state: &AppState) -> bool {
         && !state.downloads_open
 }
 
+/// The active tab has no preview, nor does a tab whose button back to its pinned page is pointed at.
 pub(in crate::ui) fn eligible(state: &AppState, id: TabId) -> bool {
     state.browser.active_tab().is_none_or(|tab| tab.id() != id)
+        && state.sidebar.pinned_reset_hover != Some(id)
 }
 
 pub(in crate::ui) fn attach(tab: El, id: TabId) -> El {
