@@ -57,6 +57,7 @@ fn address_bar_and_compact_tabs_default_and_round_trip() {
     assert!(!defaults.collapsed_toolbar);
     assert!(!defaults.open_tab_on_startup);
     assert!(defaults.horizontal_address_bar_full_width);
+    assert!(!defaults.horizontal_full_pinned_tabs);
     for position in [AddressBarPosition::Toolbar, AddressBarPosition::Sidebar] {
         write_change(&path, &SettingsChange::AddressBar(position)).unwrap();
         let settings = parse(&fs::read_to_string(&path).unwrap()).unwrap().settings;
@@ -91,6 +92,11 @@ fn address_bar_and_compact_tabs_default_and_round_trip() {
         .unwrap();
         let settings = parse(&fs::read_to_string(&path).unwrap()).unwrap().settings;
         assert_eq!(settings.horizontal_address_bar_full_width, full_width);
+    }
+    for full in [true, false] {
+        write_change(&path, &SettingsChange::HorizontalFullPinnedTabs(full)).unwrap();
+        let settings = parse(&fs::read_to_string(&path).unwrap()).unwrap().settings;
+        assert_eq!(settings.horizontal_full_pinned_tabs, full);
     }
     let invalid = parse("[appearance]\naddress_bar = 'bottom'").unwrap();
     assert_eq!(invalid.settings.address_bar, AddressBarPosition::Sidebar);

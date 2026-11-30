@@ -504,6 +504,43 @@ fn horizontal_drag_area_keeps_primary_drag_and_secondary_tab_menu() {
 }
 
 #[test]
+fn pinned_tabs_can_show_as_full_tabs_while_favourites_stay_icons() {
+    let mut state = AppState::new(Some("https://home.example/"));
+    let favourite = state.browser.active_tab().unwrap().id();
+    let pinned = state.browser.open_tab("https://pinned.example/").unwrap();
+    let regular = state.browser.open_tab("https://regular.example/").unwrap();
+    state
+        .browser
+        .move_tab_to(favourite, TabSection::Favourite, 0)
+        .unwrap();
+    state
+        .browser
+        .move_tab_to(pinned, TabSection::Pinned, 0)
+        .unwrap();
+    state.browser.tab_mut(pinned).unwrap().url = "https://pinned.example/deep".into();
+    state.set_tab_layout(TabLayout::Horizontal);
+    let mut window = runtime(state, 960.0);
+    let has = |runtime: &Runtime<AppState>, key: String| {
+        runtime
+            .elements()
+            .iter()
+            .any(|element| element.key.as_deref() == Some(key.as_str()))
+    };
+    let width = |runtime: &Runtime<AppState>, id| rect(runtime, &horizontal_tabs::key(id))[2];
+    assert_eq!(width(&window, pinned), theme::HORIZONTAL_COMPACT_TAB);
+    assert!(!has(&window, format!("pinned-reset-{}", pinned.raw())));
+
+    window.update(|state, _| state.set_horizontal_full_pinned_tabs(true));
+    settle(&mut window);
+    assert_eq!(width(&window, favourite), theme::HORIZONTAL_COMPACT_TAB);
+    assert!(width(&window, pinned) >= theme::HORIZONTAL_TAB_MIN);
+    let [pinned_x, ..] = rect(&window, &horizontal_tabs::key(pinned));
+    assert!(pinned_x < rect(&window, &horizontal_tabs::key(regular))[0]);
+    assert!(has(&window, format!("pinned-reset-{}", pinned.raw())));
+    assert!(has(&window, format!("close-{}", pinned.raw())));
+}
+
+#[test]
 fn title_aware_widths_wait_for_loading_and_dragging_to_finish() {
     let mut state = AppState::new(Some("one.example"));
     let short = state.browser.active_tab().unwrap().id();

@@ -156,6 +156,14 @@ impl super::AppState {
         }
     }
 
+    pub(crate) fn set_horizontal_full_pinned_tabs(&mut self, full: bool) {
+        if self.settings.horizontal_full_pinned_tabs != full {
+            self.reset_tab_chrome();
+            self.settings.horizontal_full_pinned_tabs = full;
+            self.save_setting(SettingsChange::HorizontalFullPinnedTabs(full));
+        }
+    }
+
     pub(crate) fn sidebar_on_right(&self) -> bool {
         !self.horizontal_tabs() && self.settings.sidebar_side == SidebarSide::Right
     }
@@ -291,6 +299,7 @@ impl super::AppState {
                 settings.compact_tabs,
                 settings.collapsed_toolbar,
                 settings.horizontal_address_bar_full_width,
+                settings.horizontal_full_pinned_tabs,
             )
         };
         if shape(&self.settings) != shape(next) {

@@ -115,6 +115,18 @@ fn appearance(cx: &mut PageContext) -> El {
             state.set_open_tab_on_startup(!state.settings.open_tab_on_startup)
         })
         .build(&switch_kit(&cx.kit));
+    let pinned_tabs = SegmentedControl::new(
+        &["Icons", "Full tabs"],
+        Some(usize::from(state.settings.horizontal_full_pinned_tabs)),
+    )
+    .width(Some(theme::PAGE_CONTROL_WIDTH))
+    .label("Pinned tabs")
+    .on_pick(|state: &mut AppState, index, tx| {
+        state.set_horizontal_full_pinned_tabs(index == 1);
+        tx.animated();
+        tx.motion(theme::SIDEBAR_TOGGLE);
+    })
+    .build(&cx.kit);
     let address_bar_width = SegmentedControl::new(
         &["Centered compact", "Full width"],
         Some(usize::from(
@@ -178,6 +190,12 @@ fn appearance(cx: &mut PageContext) -> El {
             "Compact tabs",
             "Put the tabs, navigation and address bar in a single row.",
             compact_tabs,
+        ));
+        rows.push(setting(
+            cx,
+            "Pinned tabs",
+            "Show pinned tabs as icons, or as full tabs with their titles.",
+            pinned_tabs,
         ));
         rows.push(setting(
             cx,

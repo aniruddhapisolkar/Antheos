@@ -9,7 +9,7 @@ use rune::{Align, Cx, El, Side, Spring, Transition, Tx, col, el, row};
 
 use super::sidebar::drag::PreviewItem;
 use super::sidebar::tabs::{
-    dim_if_asleep, drag_overlay, pinned_slash, tab_drag_handler, tab_icon, with_audio,
+    dim_if_asleep, drag_overlay, pinned_reset, pinned_slash, tab_drag_handler, tab_icon, with_audio,
 };
 use super::sidebar::{header, hover};
 use super::theme::{self, Theme};
@@ -265,15 +265,27 @@ pub(super) fn view(
         })
         .filter(|(section, items)| *section != TabSection::Pinned || !items.is_empty())
         .collect();
-    let regular = state
-        .browser
-        .tabs()
-        .iter()
-        .filter(|tab| tab.section() == TabSection::Regular)
-        .count();
-    let favourites = state.browser.tabs().len() - regular;
-    let compact_width = section_width(favourites, theme::HORIZONTAL_COMPACT_TAB);
-    let min_regular = regular_section_width(regular, theme::HORIZONTAL_TAB_MIN);
+    let count = |section| {
+        state
+            .browser
+            .tabs()
+            .iter()
+            .filter(|tab| tab.section() == section)
+            .count()
+    };
+    let regular = count(TabSection::Regular);
+    // Full pinned tabs size like regular tabs, each followed by a gap.
+    let full_pinned = if state.settings.horizontal_full_pinned_tabs {
+        count(TabSection::Pinned)
+    } else {
+        0
+    };
+    let pinned_gaps = full_pinned as f32 * theme::TAB_GAP;
+    let icon_tabs = state.browser.tabs().len() - regular - full_pinned;
+    let compact_width = section_width(icon_tabs, theme::HORIZONTAL_COMPACT_TAB);
+    let min_regular = regular_section_width(regular, theme::HORIZONTAL_TAB_MIN)
+        + full_pinned as f32 * theme::HORIZONTAL_TAB_MIN
+        + pinned_gaps;
     let overflow = compact_width + min_regular > viewport_width + 0.5;
     let reserve = if overflow {
         theme::ICON_BUTTON + theme::NAV_GAP
@@ -287,7 +299,7 @@ pub(super) fn view(
     let width_of = |section, items: &[PreviewItem]| {
         let tabs = items
             .iter()
-            .map(|item| item_width(section, *item, &widths))
+            .map(|item| item_width(full_tab(state, section), *item, &widths))
             .sum::<f32>();
         let gaps = match section {
             TabSection::Favourite | TabSection::Pinned => items.len(),
@@ -300,10 +312,11 @@ pub(super) fn view(
         .browser
         .tabs()
         .iter()
-        .filter(|tab| tab.section() == TabSection::Regular)
+        .filter(|tab| full_tab(state, tab.section()))
         .map(|tab| widths[&tab.id()])
         .sum::<f32>()
-        + regular.saturating_sub(1) as f32 * theme::TAB_GAP;
+        + regular.saturating_sub(1) as f32 * theme::TAB_GAP
+        + pinned_gaps;
     let committed_width = compact_width + regular_width.max(theme::HORIZONTAL_EMPTY_SECTION);
     let preview_width = sections
         .iter()
@@ -509,7 +522,7 @@ fn regular_widths(state: &AppState, spare: f32) -> HashMap<TabId, f32> {
         };
         preferred.insert(id, width);
         widths.insert(id, width);
-        if tab.section() == TabSection::Regular {
+        if full_tab(state, tab.section()) {
             extra += width - theme::HORIZONTAL_TAB_MIN;
         }
     }
@@ -543,8 +556,14 @@ fn preferred_width(title: &str) -> f32 {
     (label + chrome).clamp(theme::HORIZONTAL_TAB_MIN, theme::HORIZONTAL_TAB_MAX)
 }
 
-fn item_width(section: TabSection, item: PreviewItem, widths: &HashMap<TabId, f32>) -> f32 {
-    if section != TabSection::Regular {
+/// Whether `section` shows its tabs with titles; the others show only their icons.
+fn full_tab(state: &AppState, section: TabSection) -> bool {
+    section == TabSection::Regular
+        || section == TabSection::Pinned && state.settings.horizontal_full_pinned_tabs
+}
+
+fn item_width(full: bool, item: PreviewItem, widths: &HashMap<TabId, f32>) -> f32 {
+    if !full {
         return theme::HORIZONTAL_COMPACT_TAB;
     }
     let id = match item {
@@ -626,7 +645,7 @@ fn section_view(
         group = group.child(
             element
                 .size(
-                    item_width(section, item, widths),
+                    item_width(full_tab(state, section), item, widths),
                     theme::HORIZONTAL_TAB_HEIGHT,
                 )
                 .position_in_set(index + 1, items.len())
@@ -643,7 +662,13 @@ fn tab_view(state: &AppState, tab: &Tab, theme: &Theme) -> El {
     let section = tab.section();
     let label = tab.label();
     let icon = tab_icon(state, tab, active, theme::ICON, theme);
-    let mut tile = if section == TabSection::Regular {
+    let left_pinned_page = section == TabSection::Pinned && tab.left_pinned_page();
+    let mut tile = if full_tab(state, section) {
+        let leading = if left_pinned_page {
+            pinned_reset(state, tab, active, true, theme)
+        } else {
+            icon
+        };
         let close = icon_button_style(
             &format!("close-{}", id.raw()),
             "Close tab",
@@ -657,7 +682,7 @@ fn tab_view(state: &AppState, tab: &Tab, theme: &Theme) -> El {
         });
         row_button(
             &key(id),
-            with_audio(icon, tab, active, theme),
+            with_audio(leading, tab, active, theme),
             label,
             if active { theme.text } else { theme.text_muted },
             theme,
@@ -676,7 +701,7 @@ fn tab_view(state: &AppState, tab: &Tab, theme: &Theme) -> El {
             .continuous_corners()
             .focus_ring(theme::FOCUS_WIDTH, 1.0, theme.focus)
             .child(icon);
-        if section == TabSection::Pinned && tab.left_pinned_page() {
+        if left_pinned_page {
             tile.child(pinned_slash(theme::PINNED_SLASH_SMALL_HEIGHT, theme).pin(
                 None,
                 Some(theme::PINNED_SLASH_SMALL_INSET),

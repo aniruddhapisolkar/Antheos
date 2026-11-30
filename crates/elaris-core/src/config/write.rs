@@ -142,6 +142,11 @@ pub fn write_change(path: &Path, change: &SettingsChange) -> Result<(), String> 
             "horizontal_address_bar_full_width",
             value.to_string(),
         ),
+        SettingsChange::HorizontalFullPinnedTabs(value) => (
+            "appearance",
+            "horizontal_full_pinned_tabs",
+            value.to_string(),
+        ),
         SettingsChange::SidebarSide(value) => {
             ("appearance", "sidebar_side", value.config_key().to_owned())
         }
@@ -239,6 +244,7 @@ pub fn write_change(path: &Path, change: &SettingsChange) -> Result<(), String> 
         || key == "collapsed_toolbar"
         || key == "open_tab_on_startup"
         || key == "horizontal_address_bar_full_width"
+        || key == "horizontal_full_pinned_tabs"
         || key == "show_dock_tag"
         || key == "rune_compositor"
         || key == "show_tab_markers"

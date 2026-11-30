@@ -373,6 +373,8 @@ pub struct Settings {
     pub open_tab_on_startup: bool,
     /// Lets the horizontal layout's address field use the full width in an empty window.
     pub horizontal_address_bar_full_width: bool,
+    /// The horizontal layout shows pinned tabs as full tabs with titles instead of icons.
+    pub horizontal_full_pinned_tabs: bool,
     pub sidebar_side: SidebarSide,
     pub new_tab_position: NewTabPosition,
     pub page_style: PageStyle,
@@ -437,6 +439,7 @@ impl Default for Settings {
             collapsed_toolbar: false,
             open_tab_on_startup: false,
             horizontal_address_bar_full_width: true,
+            horizontal_full_pinned_tabs: false,
             sidebar_side: SidebarSide::default(),
             new_tab_position: NewTabPosition::default(),
             page_style: PageStyle::default(),
@@ -622,6 +625,7 @@ pub enum SettingsChange {
     CollapsedToolbar(bool),
     OpenTabOnStartup(bool),
     HorizontalAddressBarFullWidth(bool),
+    HorizontalFullPinnedTabs(bool),
     SidebarSide(SidebarSide),
     NewTabPosition(NewTabPosition),
     PageStyle(PageStyle),
