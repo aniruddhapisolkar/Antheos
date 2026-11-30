@@ -150,6 +150,15 @@ pub fn write_change(path: &Path, change: &SettingsChange) -> Result<(), String> 
             "new_tab_position",
             value.config_key().to_owned(),
         ),
+        SettingsChange::PinnedClose(value) => {
+            ("pinned_tabs", "close", value.config_key().to_owned())
+        }
+        SettingsChange::PinnedRestoreHome(value) => {
+            ("pinned_tabs", "restore_pinned_page", value.to_string())
+        }
+        SettingsChange::PinnedOtherSitesInNewTab(value) => {
+            ("pinned_tabs", "other_sites_in_new_tab", value.to_string())
+        }
         SettingsChange::BookmarksBar(value) => ("appearance", "bookmarks_bar", value.to_string()),
         SettingsChange::SidebarWidth(value) => ("appearance", "sidebar_width", value.to_string()),
         SettingsChange::SidebarCollapsed(value) => {
@@ -233,6 +242,8 @@ pub fn write_change(path: &Path, change: &SettingsChange) -> Result<(), String> 
         || key == "show_dock_tag"
         || key == "rune_compositor"
         || key == "show_tab_markers"
+        || key == "restore_pinned_page"
+        || key == "other_sites_in_new_tab"
     {
         Value::from(value == "true")
     } else if matches!(

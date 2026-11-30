@@ -13,8 +13,8 @@ use crate::appearance::{AccentColor, BackgroundColor, GlassStyle};
 use crate::keybindings::{Chord, KeyBindings};
 use crate::permissions::{AutoplayPolicy, PermissionKind, PermissionState, PermissionStore};
 use crate::settings::{
-    AddressBarPosition, ContentBlockList, DownloadDirectory, NewTabPosition, PageStyle, Settings,
-    SidebarSide, StartupMode, TabLayout, WindowDecorations,
+    AddressBarPosition, ContentBlockList, DownloadDirectory, NewTabPosition, PageStyle,
+    PinnedClose, Settings, SidebarSide, StartupMode, TabLayout, WindowDecorations,
 };
 use elaris_memory_saver::MemorySaver;
 
@@ -125,6 +125,29 @@ pub fn parse(contents: &str) -> Result<ConfigLoad, String> {
                 "Invalid value for [appearance].new_tab_position: {value:?}; expected top or bottom"
             ));
         }
+    }
+    if let Some(value) = string_value(&document, "pinned_tabs", "close", &mut issues) {
+        if let Some(close) = PinnedClose::ALL
+            .into_iter()
+            .find(|close| close.config_key() == value)
+        {
+            settings.pinned_close = close;
+        } else {
+            issues.push(format!(
+                "Invalid value for [pinned_tabs].close: {value:?}; expected reset-unload-switch, unload-switch, reset-switch, switch, reset or close"
+            ));
+        }
+    }
+    if let Some(value) = bool_value(&document, "pinned_tabs", "restore_pinned_page", &mut issues) {
+        settings.pinned_restore_home = value;
+    }
+    if let Some(value) = bool_value(
+        &document,
+        "pinned_tabs",
+        "other_sites_in_new_tab",
+        &mut issues,
+    ) {
+        settings.pinned_other_sites_in_new_tab = value;
     }
     if let Some(value) = bool_value(&document, "appearance", "bookmarks_bar", &mut issues) {
         settings.bookmarks_bar = value;
