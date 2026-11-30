@@ -159,11 +159,11 @@ impl PinnedClose {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::ResetUnloadSwitch => "Reset, unload and switch to the next tab",
-            Self::UnloadSwitch => "Unload and switch to the next tab",
-            Self::ResetSwitch => "Reset and switch to the next tab",
-            Self::Switch => "Switch to the next tab",
-            Self::Reset => "Reset to the pinned page",
+            Self::ResetUnloadSwitch => "Reset, unload and switch",
+            Self::UnloadSwitch => "Unload and switch",
+            Self::ResetSwitch => "Reset and switch",
+            Self::Switch => "Switch only",
+            Self::Reset => "Reset only",
             Self::Close => "Close the tab",
         }
     }

@@ -14,8 +14,8 @@ use elaris_core::permissions::{
 #[cfg(elaris_ui = "linux")]
 use elaris_core::settings::WindowDecorations;
 use elaris_core::settings::{
-    AddressBarPosition, ContentBlockList, DownloadDirectory, NewTabPosition, PageStyle, Settings,
-    SettingsChange, SidebarSide, StartupMode, TabLayout,
+    AddressBarPosition, ContentBlockList, DownloadDirectory, NewTabPosition, PageStyle,
+    PinnedClose, Settings, SettingsChange, SidebarSide, StartupMode, TabLayout,
 };
 
 impl super::AppState {
@@ -190,6 +190,27 @@ impl super::AppState {
         if self.settings.rune_compositor != enabled {
             self.settings.rune_compositor = enabled;
             self.save_setting(SettingsChange::RuneCompositor(enabled));
+        }
+    }
+
+    pub(crate) fn set_pinned_close(&mut self, behaviour: PinnedClose) {
+        if self.settings.pinned_close != behaviour {
+            self.settings.pinned_close = behaviour;
+            self.save_setting(SettingsChange::PinnedClose(behaviour));
+        }
+    }
+
+    pub(crate) fn set_pinned_restore_home(&mut self, enabled: bool) {
+        if self.settings.pinned_restore_home != enabled {
+            self.settings.pinned_restore_home = enabled;
+            self.save_setting(SettingsChange::PinnedRestoreHome(enabled));
+        }
+    }
+
+    pub(crate) fn set_pinned_other_sites_in_new_tab(&mut self, enabled: bool) {
+        if self.settings.pinned_other_sites_in_new_tab != enabled {
+            self.settings.pinned_other_sites_in_new_tab = enabled;
+            self.save_setting(SettingsChange::PinnedOtherSitesInNewTab(enabled));
         }
     }
 

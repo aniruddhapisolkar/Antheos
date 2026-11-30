@@ -120,6 +120,7 @@ pub(crate) struct AppState {
     pub(crate) page_nav_hover: Option<usize>,
     pub(crate) settings_picker_open: bool,
     pub(crate) startup_picker_open: bool,
+    pub(crate) pinned_close_picker_open: bool,
     /// The interface font picker: open, its search text, and the installed families it lists,
     /// read from the system the first time it opens.
     pub(crate) font_picker_open: bool,

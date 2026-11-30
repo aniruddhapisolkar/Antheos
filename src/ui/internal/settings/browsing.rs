@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Page defaults, search and downloads.
+//! Page defaults, pinned tabs, search and downloads.
 
 use std::path::{Path, PathBuf};
 
@@ -11,18 +11,18 @@ use rune_kit::{Button, ButtonVariant, SegmentedControl};
 use crate::app::AppState;
 use crate::ui::components::controls;
 use crate::ui::components::menu::Dropdown;
-use crate::ui::components::widgets::{actions, setting, setting_with, text_field};
+use crate::ui::components::widgets::{actions, setting, setting_with, switch_kit, text_field};
 use crate::ui::icons;
 use crate::ui::internal::PageContext;
 use crate::ui::theme;
 use elaris_core::address::{QUERY_PLACEHOLDER, SearchEngine};
 use elaris_core::permissions::AutoplayPolicy;
-use elaris_core::settings::DownloadDirectory;
+use elaris_core::settings::{DownloadDirectory, PinnedClose};
 
 use super::section;
 
 pub(super) fn sections(cx: &mut PageContext) -> Vec<El> {
-    vec![pages(cx), search(cx), downloads(cx)]
+    vec![pages(cx), pinned_tabs(cx), search(cx), downloads(cx)]
 }
 
 fn pages(cx: &mut PageContext) -> El {
@@ -61,6 +61,62 @@ fn pages(cx: &mut PageContext) -> El {
                 "Autoplay",
                 "Whether pages may start media on their own. Site controls can override it.",
                 autoplay,
+            ),
+        ],
+    )
+}
+
+/// What favourites and pinned tabs do on close, on launch, and when the address bar leaves their site.
+fn pinned_tabs(cx: &mut PageContext) -> El {
+    let settings = &cx.state.settings;
+    let close = Dropdown::new("settings-pinned-close", "When closing a pinned tab")
+        .options(PinnedClose::ALL.map(|option| (option, option.label())))
+        .current(settings.pinned_close)
+        .open(cx.state.pinned_close_picker_open)
+        .on_toggle(|state, _| state.pinned_close_picker_open = !state.pinned_close_picker_open)
+        .on_close(|state| state.pinned_close_picker_open = false)
+        .on_choose(|state, behaviour| {
+            state.set_pinned_close(behaviour);
+            state.pinned_close_picker_open = false;
+        })
+        .build(cx.state, cx.theme, cx.overlays);
+    let restore_home = rune_kit::Switch::new(settings.pinned_restore_home)
+        .standard()
+        .label("Open pinned pages on launch")
+        .hide_label()
+        .on_toggle(|state: &mut AppState| {
+            state.set_pinned_restore_home(!state.settings.pinned_restore_home);
+        })
+        .build(&switch_kit(&cx.kit));
+    let other_sites = rune_kit::Switch::new(settings.pinned_other_sites_in_new_tab)
+        .standard()
+        .label("Open other sites in a new tab")
+        .hide_label()
+        .on_toggle(|state: &mut AppState| {
+            state.set_pinned_other_sites_in_new_tab(!state.settings.pinned_other_sites_in_new_tab);
+        })
+        .build(&switch_kit(&cx.kit));
+    section(
+        "Pinned tabs",
+        cx.theme,
+        [
+            setting(
+                cx,
+                "When closing a pinned tab",
+                "Favourites and pinned tabs stay in the sidebar. Resetting goes back to the page you pinned, with fresh history.",
+                close,
+            ),
+            setting(
+                cx,
+                "Open pinned pages on launch",
+                "Restore favourites and pinned tabs on the page you pinned instead of the last one you saw.",
+                restore_home,
+            ),
+            setting(
+                cx,
+                "Open other sites in a new tab",
+                "An address for another site, typed into a favourite or pinned tab, opens in a new tab.",
+                other_sites,
             ),
         ],
     )

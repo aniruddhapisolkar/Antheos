@@ -181,6 +181,7 @@ impl AppState {
             page_nav_hover: None,
             settings_picker_open: false,
             startup_picker_open: false,
+            pinned_close_picker_open: false,
             #[cfg(elaris_ui = "linux")]
             decorations_picker_open: false,
             #[cfg(elaris_ui = "linux")]
