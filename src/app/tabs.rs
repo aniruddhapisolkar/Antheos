@@ -6,6 +6,7 @@ use rune::{PointerPress, Tx};
 
 use super::{RECENTLY_CLOSED_LIMIT, RecentlyClosedTab};
 use crate::omnibox;
+use crate::shortcuts::Shortcut;
 use crate::tab::{Tab, TabId, TabSection};
 use crate::ui::{TabDropTarget, viewport::focus_key};
 use elaris_core::settings::PinnedClose;
@@ -185,6 +186,34 @@ impl super::AppState {
             }
             (false, false) => {}
         }
+    }
+
+    /// Whether the close shortcut should close `tab` now. A pinned tab or favourite asks first: the
+    /// first press shows a toast, and a second press while it is up goes ahead.
+    pub(crate) fn confirm_close(&mut self, tab: TabId, tx: &mut Tx) -> bool {
+        let Some(section) = self.browser.tab(tab).map(Tab::section) else {
+            return false;
+        };
+        if section == TabSection::Regular {
+            return true;
+        }
+        if let Some((asked, toast)) = self.close_prompt.take()
+            && self.toasts.dismiss(toast)
+            && asked == tab
+        {
+            return true;
+        }
+        let key = Shortcut::Close
+            .hint()
+            .unwrap_or_else(|| "Close Tab".to_owned());
+        let kind = match section {
+            TabSection::Favourite => "favourite",
+            _ => "pinned tab",
+        };
+        self.toasts
+            .show(tx, format!("Press {key} again to close this {kind}"));
+        self.close_prompt = self.toasts.shown.last().map(|shown| (tab, shown.id));
+        false
     }
 
     /// Shows the tab's neighbour in place of a visible tab. With no neighbour, opens the omnibox

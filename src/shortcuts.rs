@@ -505,8 +505,10 @@ pub(crate) fn dispatch(state: &mut AppState, shortcut: Shortcut, tx: &mut Tx) {
             if state.omnibox.open {
                 state.omnibox.close();
                 tx.focus(ui::viewport::focus_key(&state.browser), false);
-            } else if state.browser.active_tab().is_some() {
-                state.close_active();
+            } else if let Some(tab) = state.browser.active_tab().map(Tab::id) {
+                if state.confirm_close(tab, tx) {
+                    state.close(tab);
+                }
                 if state.browser.active_tab().is_some() {
                     tx.focus(ui::viewport::focus_key(&state.browser), false);
                 }

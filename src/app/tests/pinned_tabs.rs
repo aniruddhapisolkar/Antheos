@@ -3,6 +3,7 @@
 use super::*;
 use crate::engine::{Command, Engine, FakeEngine, TabUpdate, Update, ViewCommand};
 use crate::omnibox;
+use crate::shortcuts::{Shortcut, dispatch};
 use crate::storage::SessionTab;
 use crate::tab::{TabId, TabSection};
 use elaris_core::settings::PinnedClose;
@@ -232,4 +233,43 @@ fn a_saved_favourite_without_a_pinned_page_is_pinned_where_it_was() {
     let tab = &state.browser.tabs()[0];
     assert_eq!(tab.section(), TabSection::Favourite);
     assert_eq!(tab.pinned_page().unwrap().url, DEEP);
+}
+
+#[test]
+fn the_close_shortcut_asks_before_closing_a_pinned_tab() {
+    let (mut state, _, pinned, regular) = window(false);
+    state.settings.pinned_close = PinnedClose::Close;
+    let mut tx = Tx::default();
+    dispatch(&mut state, Shortcut::Close, &mut tx);
+    assert!(state.browser.tab(pinned).is_some());
+    let asking = &state.toasts.shown.last().unwrap().toast.message;
+    assert!(
+        asking.ends_with("again to close this pinned tab"),
+        "{asking}"
+    );
+
+    dispatch(&mut state, Shortcut::Close, &mut tx);
+    assert!(state.browser.tab(pinned).is_none());
+    assert!(
+        state.toasts.shown.is_empty(),
+        "closing takes the prompt away"
+    );
+
+    dispatch(&mut state, Shortcut::Close, &mut tx);
+    assert!(
+        state.browser.tab(regular).is_none(),
+        "a regular tab closes at once"
+    );
+}
+
+#[test]
+fn the_close_shortcut_asks_again_once_the_prompt_leaves() {
+    let (mut state, _, pinned, _) = window(false);
+    state.settings.pinned_close = PinnedClose::Close;
+    let mut tx = Tx::default();
+    dispatch(&mut state, Shortcut::Close, &mut tx);
+    state.toasts.settle(f64::INFINITY);
+    dispatch(&mut state, Shortcut::Close, &mut tx);
+    assert!(state.browser.tab(pinned).is_some());
+    assert_eq!(state.toasts.shown.len(), 1);
 }
