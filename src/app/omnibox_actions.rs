@@ -6,7 +6,7 @@ use super::bookmarks;
 use super::new_tab;
 use crate::browser::Browser;
 use crate::omnibox::{self, Action, Completion, Scope, Suggestion};
-use crate::tab::{Tab, TabSection};
+use crate::tab::{Tab, TabId, TabSection};
 use crate::ui::viewport::focus_key;
 use elaris_core::address::{self, Destination};
 use elaris_core::internal::InternalRoute;
@@ -257,6 +257,9 @@ impl super::AppState {
                 crate::ui::toggle_sidebar(self, tx);
                 Ok(())
             }
+            Action::OpenSettings => return super::open_settings(self, tx),
+            Action::OpenHistory => return super::open_history(self, tx),
+            Action::OpenBookmarks => return super::open_bookmarks(self, tx),
         };
         self.address_error = result.err().map(|error| error.to_string());
         if self.address_error.is_none() {
@@ -280,12 +283,7 @@ impl super::AppState {
             }
             (omnibox::Mode::Current, Some(tab), None) => self.browser.navigate(tab, url)?,
             (_, _, _) => {
-                let tab = self.browser.open_tab(url)?;
-                if !self.horizontal_tabs() && self.settings.new_tab_position == NewTabPosition::Top
-                {
-                    self.browser.move_tab_to(tab, TabSection::Regular, 0)?;
-                }
-                self.browser.activate_tab(tab);
+                self.open_tab_in_front(url)?;
             }
         }
         self.address_error = None;
@@ -296,5 +294,15 @@ impl super::AppState {
         self.settings.pinned_other_sites_in_new_tab
             && tab.section() != TabSection::Regular
             && site_of(&tab.url).is_none_or(|site| site_of(url) != Some(site))
+    }
+
+    /// Opens `url` in a new tab where the New Tab setting places it, and shows it.
+    pub(crate) fn open_tab_in_front(&mut self, url: &str) -> Result<TabId, crate::browser::Error> {
+        let tab = self.browser.open_tab(url)?;
+        if !self.horizontal_tabs() && self.settings.new_tab_position == NewTabPosition::Top {
+            self.browser.move_tab_to(tab, TabSection::Regular, 0)?;
+        }
+        self.browser.activate_tab(tab);
+        Ok(tab)
     }
 }

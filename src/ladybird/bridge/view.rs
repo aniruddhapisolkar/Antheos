@@ -18,6 +18,8 @@ use crate::ladybird::{
 
 const NO_FRAME: i32 = 1;
 const BUSY: i32 = 2;
+#[cfg(target_os = "linux")]
+const BITMAP_FRAME: i32 = 3;
 const PIXEL_FORMAT_RGBA8: i32 = 1;
 const KEY_PRESS: i32 = 1;
 const KEY_RELEASE: i32 = 2;
@@ -362,6 +364,8 @@ impl WebView {
             0 => {}
             NO_FRAME => return Ok(GpuPoll::NoFrame),
             BUSY => return Ok(GpuPoll::Busy),
+            #[cfg(target_os = "linux")]
+            BITMAP_FRAME => return Ok(GpuPoll::Bitmap),
             _ => return Err(last_error()),
         }
         #[cfg(target_os = "linux")]
@@ -388,6 +392,7 @@ impl WebView {
                 stride: raw.dmabuf_stride,
                 format: raw.dmabuf_format,
                 modifier: raw.dmabuf_modifier,
+                size: [raw.dmabuf_width as u32, raw.dmabuf_height as u32],
             },
             #[cfg(target_os = "linux")]
             bitmap_id: raw.bitmap_id,
@@ -446,6 +451,25 @@ impl WebView {
     pub fn discard_prepared(&mut self, request: u64) -> Result<(), String> {
         // SAFETY: The view lives on the calling engine thread.
         status_result(unsafe { elaris_ladybird_discard_prepared(self.raw.as_ptr(), request) })
+    }
+
+    /// Keeps the link the context menu `request` was opened on, for `load_prepared` in another view.
+    pub fn prepare_context_target(&mut self, request: u64) -> Result<(), String> {
+        // SAFETY: The bridge checks that this request is still current.
+        status_result(unsafe { elaris_ladybird_prepare_context_target(self.raw.as_ptr(), request) })
+    }
+
+    /// Opens the link the context menu `request` was opened on in Peek, as a Shift click would.
+    pub fn peek_context_target(&mut self, request: u64) -> Result<(), String> {
+        // SAFETY: The bridge checks that this request is still current.
+        status_result(unsafe { elaris_ladybird_peek_context_target(self.raw.as_ptr(), request) })
+    }
+
+    /// Asks for the image the context menu `request` was opened on, which arrives as
+    /// [`Event::ContextImage`](crate::ladybird::Event::ContextImage).
+    pub fn copy_context_image(&mut self, request: u64) -> Result<(), String> {
+        // SAFETY: The bridge checks that this request is still current.
+        status_result(unsafe { elaris_ladybird_copy_context_image(self.raw.as_ptr(), request) })
     }
 
     pub fn open_context_target(&mut self, request: u64, new_tab: bool) -> Result<(), String> {

@@ -187,7 +187,13 @@ impl Browser {
                 }
                 Update::Popup(source, request, activate) => {
                     if self.page(source).is_some_and(|tab| !tab.is_internal()) {
-                        polled.popups.push((source, request, activate));
+                        // A popup is a tab unless Cmd was held for the press, which asks for a window.
+                        if self.input.cmd_press {
+                            polled.popups.push((source, request, activate));
+                        } else {
+                            self.insert_popup(source, request, activate);
+                            polled.changed = true;
+                        }
                     }
                 }
                 Update::SourceTab(source, request) => {
@@ -235,8 +241,16 @@ impl Browser {
                     polled.changed = true;
                 }
                 Update::Clipboard(id, text) if self.input_page() == Some(id) => {
-                    polled.clipboard = Some(text)
+                    polled.clipboard = Some(text);
+                    // A text copy is newer than an image from the same batch, so the older
+                    // image must not replace it. An image arriving later still wins.
+                    polled.clipboard_image = None;
                 }
+                Update::ContextImage(id, image) if self.page(id).is_some() => {
+                    polled.clipboard_image = Some(image);
+                    polled.changed = true;
+                }
+                Update::ContextImage(..) => {}
                 Update::ContextMenu(..) | Update::Clipboard(..) => {}
                 Update::Failed(error) => {
                     self.fail(error);

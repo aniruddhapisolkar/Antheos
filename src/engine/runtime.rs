@@ -46,6 +46,9 @@ struct View {
     /// A new frame is waiting for Rune's GPU to finish with a surface.
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     gpu_waiting: bool,
+    /// A tiled buffer could not be shown, and the engine was asked for CPU frames instead.
+    #[cfg(target_os = "linux")]
+    bitmap_requested: bool,
     /// The Compositor shows the frames in a layer of its own (`ViewCommand::HostLayer`).
     hosted: bool,
 }
@@ -99,8 +102,11 @@ impl Runtime {
         #[cfg(target_os = "linux")]
         if super::gpu::enabled() {
             elaris::ladybird::request_gpu_frames(true);
-            if let Some(device) = super::wayland::compositor_device() {
-                elaris::ladybird::set_presentation_device(device);
+            if let Some(presentation) = super::wayland::compositor_presentation() {
+                elaris::ladybird::set_presentation_device(
+                    presentation.device,
+                    &presentation.modifiers,
+                );
             }
         }
         let mut ladybird = Ladybird::new(resources.as_deref(), &profile, move |view, event| {
@@ -463,6 +469,8 @@ impl Runtime {
                 released_serial: 0,
                 #[cfg(any(target_os = "macos", target_os = "linux"))]
                 gpu_waiting: false,
+                #[cfg(target_os = "linux")]
+                bitmap_requested: false,
                 hosted: false,
             },
         );
@@ -699,6 +707,12 @@ impl Runtime {
                     updates.push(Update::Screenshot(tab, result));
                     continue;
                 }
+                Event::ContextImage(image) => {
+                    if let Some(image) = image {
+                        updates.push(Update::ContextImage(tab, image));
+                    }
+                    continue;
+                }
                 Event::SelectedText { request_id, text } => {
                     updates.push(Update::FindSelection(tab, request_id, text));
                     continue;
@@ -785,6 +799,9 @@ fn apply_to_view(view: &mut View, command: ViewCommand, timing: &mut Timing) -> 
         ViewCommand::LoadPrepared { source, request } => web.load_prepared(source.raw(), request),
         ViewCommand::DiscardPrepared(request) => web.discard_prepared(request),
         ViewCommand::OpenContext { request, new_tab } => web.open_context_target(request, new_tab),
+        ViewCommand::PrepareContext(request) => web.prepare_context_target(request),
+        ViewCommand::PeekContext(request) => web.peek_context_target(request),
+        ViewCommand::CopyContextImage(request) => web.copy_context_image(request),
         ViewCommand::MediaAction(action) => web.media_action(action),
         ViewCommand::SetMuted(muted) => web.set_muted(muted),
         ViewCommand::Find { query, request_id } => web.find(&query, request_id),
@@ -867,8 +884,13 @@ fn apply_to_view(view: &mut View, command: ViewCommand, timing: &mut Timing) -> 
             #[cfg(target_os = "linux")]
             {
                 if let Some(gpu) = &view.surface.gpu {
+                    if hosted && view.bitmap_requested && gpu.can_host() {
+                        web.set_gpu_frames(true)?;
+                        view.bitmap_requested = false;
+                    }
                     gpu.set_hosted(hosted);
                 }
+                view.gpu_waiting = false;
                 view.hosted = hosted;
                 // Re-present the current frame immediately; a static page may not paint again
                 // soon enough to make the renderer switch visible.

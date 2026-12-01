@@ -4,6 +4,9 @@
 //! resistance, as a scroll view does at its ends, and on release it springs back within them.
 use crate::platform::haptics::{self, Haptic};
 
+use std::cell::Cell;
+use std::time::Instant;
+
 use rune::{Cursor, El, Tx, el};
 
 use crate::app::AppState;
@@ -30,11 +33,10 @@ pub(crate) fn handle(state: &AppState, window_width: f32) -> El {
             // The width at the press, kept for the gesture.
             rune::Phase::Down => drag.data = state.sidebar.width,
             rune::Phase::Move => {
-                let was_within = settled(state.sidebar.width) == state.sidebar.width;
                 state.sidebar.width = stretched(drag.data + grow * drag.dx);
-                // Tap once as the edge passes a limit and starts to resist.
-                if was_within && settled(state.sidebar.width) != state.sidebar.width {
-                    haptics::play(Haptic::Snap);
+                // Buzz, at a steady pace, while the edge is stretched past either limit.
+                if settled(state.sidebar.width) != state.sidebar.width {
+                    buzz();
                 }
             }
             // The spring back waits for the next frame: a drag's commits land at once, and a
@@ -48,6 +50,21 @@ pub(crate) fn handle(state: &AppState, window_width: f32) -> El {
                 }
             }
         })
+}
+
+/// Plays a snap unless one played within `RUBBER_BAND_HAPTIC_INTERVAL`.
+fn buzz() {
+    thread_local!(static LAST: Cell<Option<Instant>> = const { Cell::new(None) });
+    let now = Instant::now();
+    LAST.with(|last| {
+        if last
+            .get()
+            .is_none_or(|at| now.duration_since(at) >= theme::RUBBER_BAND_HAPTIC_INTERVAL)
+        {
+            last.set(Some(now));
+            haptics::play(Haptic::Snap);
+        }
+    });
 }
 
 /// Springs a released sidebar back within its limits. The poll calls it every frame; true when

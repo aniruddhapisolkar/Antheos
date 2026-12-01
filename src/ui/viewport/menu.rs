@@ -8,7 +8,7 @@ use crate::ui::theme;
 use elaris::ladybird::{Edit, MediaAction, PageMenu};
 use rune::FileDialogOptions;
 use rune::tok::type_;
-use rune::{El, PointerPress, Tx, col, el, row, text};
+use rune::{El, Icon, PointerPress, Tx, col, el, icon, row, text};
 
 use crate::{
     app::AppState,
@@ -26,6 +26,8 @@ pub(crate) struct PageMenuState {
     current: Option<(TabId, PointerPress, PageMenu)>,
     /// A menu on a native page, which Elaris builds without asking the engine.
     internal: Option<(TabId, PointerPress)>,
+    /// Where in the page the menu opened, for a Peek of its link to grow from.
+    pub(super) point_in_page: [f32; 2],
 }
 impl PageMenuState {
     /// Opens the menu the engine built for tab `id`, if it answers the pending press.
@@ -49,14 +51,61 @@ impl PageMenuState {
     }
 }
 
-/// The name a saved image starts with: the last path segment of its address, without query or fragment.
-fn image_file_name(url: &str) -> String {
+/// The name a saved file starts with: the last path segment of its address, without query or
+/// fragment, or `fallback` when the address ends in a slash.
+fn file_name(url: &str, fallback: &str) -> String {
     let path = url.split(['?', '#']).next().unwrap_or_default();
     path.rsplit('/')
         .next()
         .filter(|name| !name.is_empty())
-        .unwrap_or("image")
+        .unwrap_or(fallback)
         .to_owned()
+}
+
+/// Asks where to save `url`, then downloads it there.
+fn save_as(title: &'static str, url: String, fallback: &'static str, tx: &mut Tx) {
+    let options = FileDialogOptions {
+        title: title.into(),
+        file_name: Some(file_name(&url, fallback)),
+        ..Default::default()
+    };
+    tx.save_file(options, move |s: &mut AppState, result, _| {
+        let path = match result {
+            Ok(Some(path)) => path,
+            Ok(None) => return,
+            Err(error) => {
+                eprintln!("Elaris: {error}");
+                return;
+            }
+        };
+        let request = elaris_core::downloads::Request::new(url.clone()).destination(path);
+        if let Err(error) = s.browser.start_download(request) {
+            eprintln!("Elaris: {error}");
+        }
+    });
+}
+
+/// Whether a link can open by its address in another window or tab. Ladybird keeps every other
+/// link, such as `javascript:` or `elaris:`, to the page it was clicked on.
+fn opens_elsewhere(url: &str) -> bool {
+    matches!(
+        url.split_once(':').map(|(scheme, _)| scheme.to_ascii_lowercase()),
+        Some(scheme) if matches!(scheme.as_str(), "http" | "https" | "file")
+    )
+}
+
+/// The selection as one line for a search, and as a short label quoting it.
+fn search_text(selection: &str) -> Option<(String, String)> {
+    const LABEL_CHARS: usize = 24;
+    let query = selection.split_whitespace().collect::<Vec<_>>().join(" ");
+    if query.is_empty() {
+        return None;
+    }
+    let mut quoted: String = query.chars().take(LABEL_CHARS).collect();
+    if quoted.len() < query.len() {
+        quoted.push('…');
+    }
+    Some((query, quoted))
 }
 
 /// Runs `action` while tab `id` is still the active one, returns focus to the page, then closes
@@ -140,7 +189,8 @@ fn navigation(state: &AppState, tab: &Tab, theme: &Theme) -> El {
         .child(nav_button(
             state,
             "Back",
-            &animated_icon::BACK,
+            &icons::BACK,
+            Some(&animated_icon::BACK),
             tab.can_go_back,
             theme,
             act(id, move |s, _| s.browser.go_back(id)),
@@ -148,7 +198,8 @@ fn navigation(state: &AppState, tab: &Tab, theme: &Theme) -> El {
         .child(nav_button(
             state,
             "Forward",
-            &animated_icon::FORWARD,
+            &icons::FORWARD,
+            Some(&animated_icon::FORWARD),
             tab.can_go_forward,
             theme,
             act(id, move |s, _| s.browser.go_forward(id)),
@@ -156,7 +207,8 @@ fn navigation(state: &AppState, tab: &Tab, theme: &Theme) -> El {
         .child(nav_button(
             state,
             "Reload",
-            &animated_icon::RELOAD,
+            &icons::RELOAD,
+            None,
             true,
             theme,
             act(id, move |s, _| s.browser.reload(id)),
@@ -167,7 +219,8 @@ fn navigation(state: &AppState, tab: &Tab, theme: &Theme) -> El {
 fn nav_button(
     state: &AppState,
     label: &'static str,
-    glyph: &'static AnimatedIcon,
+    glyph: &'static Icon,
+    animated: Option<&'static AnimatedIcon>,
     enabled: bool,
     theme: &Theme,
     press: impl Fn(&mut AppState, &mut Tx) + 'static,
@@ -175,6 +228,19 @@ fn nav_button(
     let reduced = state.settings.reduce_motion;
     let owner = format!("{KEY}-nav-{label}");
     let content = if enabled { 1.0 } else { theme.disabled_opacity };
+    let glyph_content = if let Some(animated) = animated {
+        animated_icon::glyph(
+            state,
+            animated,
+            &owner,
+            &format!("{owner}-glyph"),
+            theme::MENU_ICON,
+            theme.icon,
+            reduced,
+        )
+    } else {
+        icon(glyph, theme::MENU_ICON).color(theme.icon)
+    };
     let button = row()
         .key(owner.clone())
         .role("button")
@@ -188,19 +254,7 @@ fn nav_button(
         .fill(theme.overlay_control)
         .disabled(!enabled)
         .focusable(enabled)
-        .child(
-            animated_icon::glyph(
-                state,
-                glyph,
-                &owner,
-                &format!("{owner}-glyph"),
-                theme::MENU_ICON,
-                theme.icon,
-                reduced,
-            )
-            .opacity(content)
-            .a11y_hidden(),
-        )
+        .child(glyph_content.opacity(content).a11y_hidden())
         .child(
             text(label)
                 .font(type_::BODY)
@@ -212,10 +266,14 @@ fn nav_button(
     if !enabled {
         return button;
     }
+    let button = if let Some(animated) = animated {
+        button.on_hover_change(animated_icon::hover_change(owner, animated))
+    } else {
+        button
+    };
     button
         .hover(theme.overlay_control_hover)
         .focus_highlight(theme.overlay_control_hover)
-        .on_hover_change(animated_icon::hover_change(owner, glyph))
         .on_press_tx(press)
 }
 
@@ -272,6 +330,9 @@ pub(crate) fn view(state: &AppState, theme: &Theme, layer: &mut Vec<El>, window_
                 )
             }));
         }
+        if !info.url.is_empty() || !info.selection.is_empty() || info.editable {
+            menu = menu.separator();
+        }
     }
     if !info.url.is_empty() {
         if !info.image {
@@ -309,34 +370,42 @@ pub(crate) fn view(state: &AppState, theme: &Theme, layer: &mut Vec<El>, window_
             .icon(&icons::OPEN_TAB),
         );
         let url = info.url.clone();
-        if info.image && !state.browser.private {
+        if !info.image && opens_elsewhere(&url) {
+            menu = menu.separator();
+            menu = link_destinations(menu, state, id, request, &url);
+        }
+        // Private windows keep nothing on disk they weren't asked to.
+        if !state.browser.private {
             let save_url = url.clone();
+            if !info.image && opens_elsewhere(&url) {
+                menu = menu.separator();
+            }
             menu = menu.item(
-                item(id, "Save Image As…", move |_, tx| {
-                    let options = FileDialogOptions {
-                        title: "Save Image As".into(),
-                        file_name: Some(image_file_name(&save_url)),
-                        ..Default::default()
-                    };
-                    let save_url = save_url.clone();
-                    tx.save_file(options, move |s: &mut AppState, result, _| {
-                        let path = match result {
-                            Ok(Some(path)) => path,
-                            Ok(None) => return,
-                            Err(error) => {
-                                eprintln!("Elaris: {error}");
-                                return;
-                            }
-                        };
-                        let request =
-                            elaris_core::downloads::Request::new(save_url).destination(path);
-                        if let Err(error) = s.browser.start_download(request) {
-                            eprintln!("Elaris: {error}");
-                        }
-                    });
-                })
+                if info.image {
+                    item(id, "Save Image As…", move |_, tx| {
+                        save_as("Save Image As", save_url.clone(), "image", tx)
+                    })
+                } else {
+                    item(id, "Save Link As…", move |_, tx| {
+                        save_as("Save Link As", save_url.clone(), "download", tx)
+                    })
+                }
                 .icon(&icons::DOWNLOAD),
             );
+        }
+        if info.copyable_image {
+            if !state.browser.private || !info.image {
+                menu = menu.separator();
+            }
+            menu = menu.item(
+                item(id, "Copy Image", move |s, _| {
+                    s.browser.send(id, ViewCommand::CopyContextImage(request))
+                })
+                .animated(&animated_icon::COPY),
+            );
+        }
+        if !info.copyable_image && !state.browser.private {
+            menu = menu.separator();
         }
         menu = menu.item(
             item(
@@ -352,6 +421,7 @@ pub(crate) fn view(state: &AppState, theme: &Theme, layer: &mut Vec<El>, window_
         );
     } else if info.media.is_none() {
         menu = with_header(menu, state, tab, theme)
+            .separator()
             .item(item(id, "Reload Without Cache", move |s, _| {
                 s.browser.reload_bypassing_cache(id)
             }))
@@ -366,12 +436,34 @@ pub(crate) fn view(state: &AppState, theme: &Theme, layer: &mut Vec<El>, window_
                 s.browser.send(id, ViewCommand::Screenshot { full: true })
             }))
             .separator();
+        menu = bookmark_item(menu, state, tab).separator();
         menu = translation_items(menu, tab);
     }
     if !info.selection.is_empty() {
+        if info.url.is_empty() && info.media.is_none() {
+            menu = menu.separator();
+        }
         let text = info.selection.clone();
         menu =
             menu.item(item(id, "Copy", move |_, tx| tx.copy(&text)).animated(&animated_icon::COPY));
+        if let Some((query, quoted)) = search_text(&info.selection) {
+            let engine = state
+                .settings
+                .search_engine_label(state.settings.search_engine);
+            menu = menu.item(
+                item(
+                    id,
+                    &format!("Search {engine} for \u{201c}{quoted}\u{201d}"),
+                    move |s, _| {
+                        let url = s.settings.search_url(&query);
+                        if let Err(error) = s.open_tab_in_front(&url) {
+                            s.address_error = Some(error.to_string());
+                        }
+                    },
+                )
+                .icon(&icons::SEARCH),
+            );
+        }
         if info.editable {
             menu = menu.item(item(id, "Cut", move |s, _| {
                 s.browser.send(id, ViewCommand::Edit(Edit::Cut))
@@ -379,9 +471,15 @@ pub(crate) fn view(state: &AppState, theme: &Theme, layer: &mut Vec<El>, window_
         }
     }
     if info.editable {
+        if !info.selection.is_empty() {
+            menu = menu.separator();
+        }
         menu = menu.item(item(id, "Paste", move |_, tx| super::paste(id, tx)));
     }
     if info.url.is_empty() {
+        if info.editable || !info.selection.is_empty() {
+            menu = menu.separator();
+        }
         menu = menu.item(item(id, "Select All", move |s, _| {
             s.browser.send(id, ViewCommand::Edit(Edit::SelectAll))
         }));
@@ -406,4 +504,67 @@ fn translation_items(mut menu: Menu, tab: &Tab) -> Menu {
         );
     }
     menu.separator()
+}
+
+/// Where else the link a menu was opened on can open: another window, a private window, split
+/// view beside the page, or Peek.
+fn link_destinations(menu: Menu, state: &AppState, id: TabId, request: u64, url: &str) -> Menu {
+    let private = state.browser.private;
+    let window_url = url.to_owned();
+    let mut menu = menu.item(item(id, "Open Link in New Window", move |_, _| {
+        // A private window's links stay in private windows.
+        if private {
+            crate::open_private_browser_window_with_url(window_url.clone());
+        } else {
+            crate::open_browser_window_with_url(window_url.clone());
+        }
+    }));
+    if !private {
+        let private_url = url.to_owned();
+        menu = menu.item(item(id, "Open Link in Private Window", move |_, _| {
+            crate::open_private_browser_window_with_url(private_url.clone());
+        }));
+    }
+    let split_url = url.to_owned();
+    menu.item(
+        item(id, "Open Link in Split View", move |s, tx| {
+            s.split_context_link(id, split_url.clone(), request);
+            // The link's pane is now the active one.
+            tx.focus(crate::ui::viewport::focus_key(&s.browser), false);
+        })
+        .animated(&animated_icon::SPLIT),
+    )
+    .item(item(id, "Peek Link", move |s, _| {
+        let point = s.page_menu.point_in_page;
+        s.browser.note_peek_origin(id, point);
+        s.browser.send(id, ViewCommand::PeekContext(request));
+    }))
+}
+
+/// Bookmarks the page, or removes its bookmark, as the tab menu does.
+fn bookmark_item(menu: Menu, state: &AppState, tab: &Tab) -> Menu {
+    let id = tab.id();
+    let bookmarked = state
+        .bookmarks()
+        .find_url(&tab.url)
+        .map(|bookmark| bookmark.id);
+    menu.item(
+        item(
+            id,
+            if bookmarked.is_some() {
+                "Remove Bookmark"
+            } else {
+                "Bookmark Page"
+            },
+            move |s, tx| match bookmarked {
+                Some(bookmark) => s.remove_bookmark_with_toast(bookmark, tx),
+                None => s.bookmark_tab_with_toast(id, false, tx),
+            },
+        )
+        .icon(if bookmarked.is_some() {
+            &icons::STAR_FILLED
+        } else {
+            &icons::STAR
+        }),
+    )
 }

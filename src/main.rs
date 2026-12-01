@@ -87,7 +87,7 @@ fn configure_app(app: App<app::AppState>) -> App<app::AppState> {
         // The tab strip shares the native titlebar band. Rune owns window dragging so
         // AppKit does not steal a drag that started on a tab.
         .chrome(Chrome {
-            traffic_lights: Some(ui::TRAFFIC_LIGHTS),
+            traffic_lights: Some(ui::traffic_lights_origin()),
             drag_regions: true,
             ..Chrome::DEFAULT
         });
@@ -181,6 +181,11 @@ pub(crate) fn open_private_browser_window() {
 /// Queues a full browser window showing `url`.
 pub(crate) fn open_browser_window_with_url(url: String) {
     queue_browser_window(app::AppState::new_window_with_url(&url), None);
+}
+
+/// Queues a private browser window showing `url`.
+pub(crate) fn open_private_browser_window_with_url(url: String) {
+    queue_browser_window(app::AppState::new_private_window_with_url(&url), None);
 }
 
 /// Queues a compact window for a link from another app or a page's popup.

@@ -375,6 +375,9 @@ pub(crate) const WINDOW_MIN_SIZE: (f32, f32) = (SIDEBAR_MAX_WIDTH + 320.0, 360.0
 pub(crate) const RESIZE_HANDLE: f32 = 8.0;
 /// How far past its limits the edge can be pulled, however hard.
 pub(crate) const RUBBER_BAND_REACH: f32 = 44.0;
+/// The shortest gap between the haptic buzzes while the edge is pulled past its limits.
+pub(crate) const RUBBER_BAND_HAPTIC_INTERVAL: std::time::Duration =
+    std::time::Duration::from_millis(70);
 /// How the edge springs back once released: quick, with a lively overshoot.
 pub(crate) const SIDEBAR_SETTLE: Spring = Spring::new(0.32, 0.42);
 pub(crate) const SIDEBAR_PADDING: f32 = space::S2 + space::S1 / 2.0;
@@ -440,17 +443,56 @@ pub(crate) const TITLEBAR_HOT_ZONE: f32 = 6.0;
 /// The Linux toolbar and the content beneath it settle with a short, quiet spring.
 #[cfg(elaris_ui = "linux")]
 pub(crate) const TITLEBAR_REVEAL: Spring = Spring::new(0.28, 0.0);
+/// The native window controls' diameter and the distance between their leading edges. macOS 26
+/// draws them larger and wider apart than earlier releases, so the sidebar's placeholder circles
+/// and the controls' position follow what the running system draws.
+#[derive(Clone, Copy)]
+pub(crate) struct TrafficLights {
+    pub(crate) size: f32,
+    /// Only the macOS layout spaces placeholder circles by it; the Linux layout draws none.
+    #[cfg_attr(elaris_ui = "linux", allow(dead_code))]
+    pub(crate) pitch: f32,
+}
+
+impl TrafficLights {
+    pub(crate) fn current() -> Self {
+        #[cfg(target_os = "macos")]
+        {
+            crate::platform::macos::titlebar::traffic_lights()
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            Self {
+                size: rune::Chrome::TRAFFIC_LIGHT,
+                pitch: rune::Chrome::TRAFFIC_PITCH,
+            }
+        }
+    }
+
+    /// The gap between neighbouring controls.
+    #[cfg(not(elaris_ui = "linux"))]
+    pub(crate) fn gap(self) -> f32 {
+        self.pitch - self.size
+    }
+
+    /// From the leading edge of the close button to the trailing edge of the zoom button.
+    #[cfg(not(elaris_ui = "linux"))]
+    pub(crate) fn width(self) -> f32 {
+        2.0 * self.pitch + self.size
+    }
+}
+
 /// Where the window controls sit: centred in the header, as far in from the side as from the top.
-pub(crate) const TRAFFIC_LIGHTS: (f32, f32) = (
-    (HEADER_HEIGHT - rune::Chrome::TRAFFIC_LIGHT) / 2.0,
-    (HEADER_HEIGHT - rune::Chrome::TRAFFIC_LIGHT) / 2.0,
-);
+pub(crate) fn traffic_lights_origin() -> (f32, f32) {
+    let inset = (HEADER_HEIGHT - TrafficLights::current().size) / 2.0;
+    (inset, inset)
+}
 
 #[cfg(elaris_ui = "macos")]
-pub(crate) const fn native_titlebar(height: f32, inset: f32) -> rune::Titlebar {
+pub(crate) fn native_titlebar(height: f32, inset: f32) -> rune::Titlebar {
     rune::Titlebar::new(height).traffic_lights(
-        TRAFFIC_LIGHTS.0 + inset,
-        (height - rune::Chrome::TRAFFIC_LIGHT) / 2.0 + inset,
+        traffic_lights_origin().0 + inset,
+        (height - TrafficLights::current().size) / 2.0 + inset,
     )
 }
 
@@ -482,6 +524,8 @@ pub(crate) const TICK_STROKE: f32 = 1.5;
 /// The round back/forward indicator a history swipe slides in from the page's edge.
 pub(crate) const SWIPE_INDICATOR: f32 = 56.0;
 pub(crate) const SWIPE_INDICATOR_ICON: f32 = 24.0;
+/// Height of the page's bottom strip where the hovered-link bubble moves out from under the pointer.
+pub(crate) const HOVERED_LINK_DODGE_HEIGHT: f32 = 48.0;
 /// How far in from the edge it rests once the swipe is armed.
 pub(crate) const SWIPE_INDICATOR_INSET: f32 = space::S6;
 /// How visible it is as the swipe starts, before it grows to full opacity.
@@ -604,7 +648,8 @@ pub(crate) const OMNIBOX_MOTION: Spring = Spring::new(0.24, 0.0);
 pub(crate) const OMNIBOX_LABEL_HEIGHT: f32 = 22.0;
 /// The gap between the panel's edge and the rows inside it.
 pub(crate) const OMNIBOX_PADDING: f32 = space::S1 + space::S1 / 2.0;
-pub(crate) const OMNIBOX_INPUT_HEIGHT: f32 = 52.0;
+/// Tall enough for the search button with an even inset above and below it.
+pub(crate) const OMNIBOX_INPUT_HEIGHT: f32 = OMNIBOX_SEARCH_BUTTON_HEIGHT + 2.0 * space::S2;
 pub(crate) const OMNIBOX_ROW_HEIGHT: f32 = 40.0;
 pub(crate) const OMNIBOX_INPUT_TEXT: rune::TextStyle = rune::TextStyle::new(18.0, 400.0);
 pub(crate) const OMNIBOX_BORDER_WIDTH: f32 = 1.0;
@@ -667,8 +712,6 @@ pub(crate) const PERMISSION_PROMPT_ARM_SECONDS: f64 = 0.6;
 pub(crate) const ZOOM_CHIP_SECONDS: f64 = 2.0;
 /// The page-zoom chip's fixed width, so a change in its number does not resize it.
 pub(crate) const ZOOM_CHIP_WIDTH: f32 = 48.0;
-/// How long the exit hint stays up after a page enters fullscreen.
-pub(crate) const FULLSCREEN_NOTICE_SECONDS: f64 = 4.0;
 pub(crate) const FIND_RADIUS: f32 = radius::LG;
 /// Square icon tile at the head of a permission request.
 pub(crate) const ICON_TILE: f32 = 36.0;
@@ -700,8 +743,6 @@ pub(crate) const TOAST_SHADOW_BLUR: f32 = 14.0;
 /// Shadow under the hidden sidebar while it floats over the page.
 pub(crate) const SIDEBAR_PEEK_SHADOW_Y: f32 = 0.0;
 pub(crate) const SIDEBAR_PEEK_SHADOW_BLUR: f32 = 18.0;
-/// The floating sidebar's gap from the window's edges.
-pub(crate) const SIDEBAR_PEEK_INSET: f32 = VIEWPORT_INSET;
 /// How strongly the floating sidebar blurs the page behind it, and how opaque its tint is.
 pub(crate) const SIDEBAR_PEEK_BLUR: f32 = 30.0;
 pub(crate) const SIDEBAR_PEEK_TINT_ALPHA: f32 = 1.0;
@@ -796,8 +837,9 @@ pub(crate) const FAVOURITE_ICON: f32 = 20.0;
 pub(crate) const VIEWPORT_INSET: f32 = space::S1 + space::S1 / 2.0;
 // Keep the page's corners concentric with the window's rounded edge: an inset surface
 // needs the outer radius minus its inset, or its curve will look oversized at the edge.
-pub(crate) const VIEWPORT_RADIUS: f32 = (radius::LG - VIEWPORT_INSET).max(0.0);
-pub(crate) const HORIZONTAL_VIEWPORT_RADIUS: f32 = (radius::MD - VIEWPORT_INSET).max(0.0);
+pub(crate) const WINDOW_RADIUS: f32 = 20.0;
+pub(crate) const VIEWPORT_RADIUS: f32 = (WINDOW_RADIUS - VIEWPORT_INSET).max(0.0);
+pub(crate) const HORIZONTAL_VIEWPORT_RADIUS: f32 = (WINDOW_RADIUS - VIEWPORT_INSET).max(0.0);
 /// The status badge's inset from the web page container's lower-right corner.
 #[cfg(not(feature = "ladybird-bridge"))]
 pub(crate) const VIEWPORT_BADGE_INSET: f32 = space::S3;

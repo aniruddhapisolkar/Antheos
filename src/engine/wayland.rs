@@ -37,10 +37,10 @@ use wayland_protocols::wp::viewporter::client::wp_viewport::WpViewport;
 use wayland_protocols::wp::viewporter::client::wp_viewporter::WpViewporter;
 
 // Only the engine thread, which a build without the bridge lacks, asks for the device.
-#[cfg(feature = "ladybird-bridge")]
+#[cfg(any(test, feature = "ladybird-bridge"))]
 mod device;
 #[cfg(feature = "ladybird-bridge")]
-pub(super) use device::main_device as compositor_device;
+pub(super) use device::presentation as compositor_presentation;
 
 /// A backing store is rarely more than a handful; this only bounds a resize's leftovers.
 const KEPT_BUFFERS: usize = 32;
@@ -169,6 +169,8 @@ pub(super) struct Frame<'a> {
     pub(super) stride: u32,
     pub(super) modifier: u64,
     pub(super) format: u32,
+    /// The dmabuf's own size; the frame is its top-left `width` x `height`.
+    pub(super) buffer_size: [u32; 2],
     pub(super) width: u32,
     pub(super) height: u32,
     pub(super) scale: f64,
@@ -454,18 +456,34 @@ impl Drop for PageSurface {
 /// Asks the compositor for `frame`'s buffer; its answer arrives on the dispatch thread.
 fn make(presenter: &Presenter, frame: &Frame<'_>, buffer: Arc<Buffer>) {
     let params = presenter.dmabuf.create_params(&presenter.queue, buffer);
+    // Match the opaque fourcc selected in feedback. Preserve the old import when the
+    // compositor didn't provide applicable feedback; Rune still receives the original format.
+    #[cfg(feature = "ladybird-bridge")]
+    let (format, modifier) = compositor_presentation()
+        .filter(|feedback| !feedback.modifiers.is_empty())
+        .filter(|_| frame.format == u32::from_le_bytes(*b"AR24"))
+        .map_or((frame.format, frame.modifier), |feedback| {
+            (
+                device::XRGB8888,
+                device::import_modifier(frame.modifier, &feedback.modifiers),
+            )
+        });
+    #[cfg(not(feature = "ladybird-bridge"))]
+    let (format, modifier) = (frame.format, frame.modifier);
     params.add(
         frame.fd.as_fd(),
         0,
         frame.offset,
         frame.stride,
-        (frame.modifier >> 32) as u32,
-        frame.modifier as u32,
+        (modifier >> 32) as u32,
+        modifier as u32,
     );
+    // Tiled and compressed layouts depend on the size, so the buffer takes the dmabuf's own; the
+    // viewport cuts the frame from it.
     params.create(
-        frame.width as i32,
-        frame.height as i32,
-        frame.format,
+        frame.buffer_size[0] as i32,
+        frame.buffer_size[1] as i32,
+        format,
         zwp_linux_buffer_params_v1::Flags::empty(),
     );
     let _ = presenter.conn.flush();

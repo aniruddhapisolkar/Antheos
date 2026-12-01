@@ -14,6 +14,7 @@ pub(crate) use poll::poll;
 /// Connect worker notifications once Rune can schedule a poll.
 pub(crate) fn start_workers(state: &mut AppState, waker: rune::Waker) {
     crate::engine::register_window_waker(state.window_id, waker.clone());
+    state.images = rune::ImageCache::new(waker.clone());
     // Rune's real-time replays call both the headless setup and the native ready hook.
     if std::mem::replace(&mut state.workers_started, true) {
         return;
@@ -55,6 +56,9 @@ fn start_engine(state: &mut AppState) {
             }
             state.browser.connect(engine);
             state.sync_engine_autoplay();
+            // The engine starts from its own saved settings, so hand it the configured ones.
+            state.sync_engine_content_blocking();
+            state.sync_engine_force_dark();
         }
         Err(error) => state.browser.fail(error),
     }

@@ -29,6 +29,8 @@ pub(super) struct RawGpuFrame {
     pub(super) dmabuf_stride: u32,
     pub(super) dmabuf_format: u32,
     pub(super) dmabuf_modifier: u64,
+    pub(super) dmabuf_width: i32,
+    pub(super) dmabuf_height: i32,
     pub(super) bitmap_id: i32,
     pub(super) width: i32,
     pub(super) height: i32,
@@ -45,6 +47,8 @@ impl Default for RawGpuFrame {
             dmabuf_stride: 0,
             dmabuf_format: 0,
             dmabuf_modifier: 0,
+            dmabuf_width: 0,
+            dmabuf_height: 0,
             bitmap_id: -1,
             width: 0,
             height: 0,
@@ -105,7 +109,11 @@ pub(super) struct RawKeyEvent {
 unsafe extern "C" {
     pub(super) fn elaris_ladybird_set_dev_options(options: u32);
     pub(super) fn elaris_ladybird_request_gpu_frames(requested: i32);
-    pub(super) fn elaris_ladybird_set_presentation_device(device: u64);
+    pub(super) fn elaris_ladybird_set_presentation_device(
+        device: u64,
+        modifiers: *const u64,
+        count: usize,
+    );
     pub(super) fn elaris_ladybird_create(
         resource_dir: *const c_char,
         profile_dir: *const c_char,
@@ -195,6 +203,9 @@ unsafe extern "C" {
         request: u64,
         new_tab: i32,
     ) -> i32;
+    pub(super) fn elaris_ladybird_prepare_context_target(view: *mut RawView, request: u64) -> i32;
+    pub(super) fn elaris_ladybird_peek_context_target(view: *mut RawView, request: u64) -> i32;
+    pub(super) fn elaris_ladybird_copy_context_image(view: *mut RawView, request: u64) -> i32;
     pub(super) fn elaris_ladybird_media_action(view: *mut RawView, action: i32) -> i32;
     pub(super) fn elaris_ladybird_set_muted(view: *mut RawView, muted: i32) -> i32;
     pub(super) fn elaris_ladybird_find(

@@ -39,14 +39,12 @@ pub(crate) fn context_menu(
         };
         let left_pinned_page = state.browser.tab(tab).map(Tab::left_pinned_page);
         menu = menu
-            .item(
-                MenuItem::new("Reload")
-                    .animated(&animated_icon::RELOAD)
-                    .on_select(move |state: &mut AppState| {
-                        state.dismiss_context_menu();
-                        state.reload(tab);
-                    }),
-            )
+            .item(MenuItem::new("Reload").icon(&icons::RELOAD).on_select(
+                move |state: &mut AppState| {
+                    state.dismiss_context_menu();
+                    state.reload(tab);
+                },
+            ))
             .item(
                 MenuItem::new("Duplicate")
                     .animated(&animated_icon::COPY)

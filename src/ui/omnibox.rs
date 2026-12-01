@@ -35,7 +35,7 @@ pub(crate) fn view(
         .child(editor(state, &suggestions, theme));
 
     let bookmarks = state.omnibox.scope == Scope::Bookmarks;
-    let panel_radius = state.page_radius() + theme::OMNIBOX_PADDING;
+    let panel_radius = state.chrome_radius() + theme::OMNIBOX_PADDING;
     // Only something worth saying takes a line under the input; the keys speak for themselves.
     let status = match suggestions.len() {
         0 if bookmarks => Some("No matching bookmarks"),
@@ -258,7 +258,7 @@ fn results(state: &AppState, suggestions: &[Suggestion], theme: &Theme, results_
             "omnibox-result-highlight",
             y,
             height,
-            state.page_radius(),
+            state.chrome_radius(),
             theme,
             state.sidebar.hover.reduced.get(),
         ));
@@ -330,7 +330,7 @@ pub(in crate::ui) fn address_bar(
                     .absolute(x, top)
                     .w(width)
                     .padding(theme::OMNIBOX_PADDING)
-                    .radius(state.page_radius() + theme::OMNIBOX_PADDING)
+                    .radius(state.chrome_radius() + theme::OMNIBOX_PADDING)
                     .continuous_corners()
                     .fill(theme.overlay_panel)
                     .frosted(
@@ -505,7 +505,7 @@ fn result_row(
         .px(theme::ROW_PADDING)
         .gap(theme::ROW_GAP)
         .center_y()
-        .radius(state.page_radius())
+        .radius(state.chrome_radius())
         .continuous_corners()
         .label(if suggestion.detail.is_empty() {
             suggestion.title.clone()
@@ -562,6 +562,7 @@ fn glyph_for(state: &AppState, suggestion: &Suggestion, theme: &Theme) -> El {
         Glyph::Reload => &super::icons::RELOAD,
         Glyph::Close => &super::icons::CLOSE,
         Glyph::Sidebar => &super::icons::SIDEBAR,
+        Glyph::Settings => &super::icons::SITE_CONTROLS,
     };
     icon(glyph, theme::ICON).color(theme.icon)
 }

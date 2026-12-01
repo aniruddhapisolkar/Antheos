@@ -76,6 +76,9 @@ typedef enum {
     /* The tab holding this page's source (elaris_ladybird_view_source), pending in request_id. The host adopts it
      * with elaris_ladybird_adopt_popup. */
     ELARIS_LADYBIRD_SOURCE_TAB = 41,
+    /* The image a context menu was opened on, for elaris_ladybird_copy_context_image, in the favicon pixel
+     * fields. */
+    ELARIS_LADYBIRD_CONTEXT_IMAGE = 42,
 } ElarisLadybirdEventKind;
 
 /* Permission event text is the origin and selection is the permission key.
@@ -155,6 +158,8 @@ typedef void (*ElarisLadybirdEventCallback)(void* context, const ElarisLadybirdE
 /* Returned by elaris_ladybird_gpu_frame() while every GPU surface is still in the host's hands. Ask again after
  * elaris_ladybird_release_frames(). */
 #define ELARIS_LADYBIRD_BUSY 2
+/* The displayed frame is a CPU bitmap, not a DMA-BUF. */
+#define ELARIS_LADYBIRD_BITMAP_FRAME 3
 
 typedef enum {
     /* Four bytes per pixel in R, G, B, A order; alpha is always opaque (255). */
@@ -182,9 +187,11 @@ typedef struct {
  * which stays unchanged until elaris_ladybird_release_frames() reports a newer frame drawn.
  *
  * Linux: dmabuf_fd is a descriptor the host owns for the frame's single-plane dmabuf (DRM format dmabuf_format, at
- * dmabuf_offset with rows of dmabuf_stride bytes, laid out by dmabuf_modifier). bitmap_id names the backing store,
- * whose dmabuf the same descriptor refers to every time it shows a frame. Ladybird does not paint into the store again
- * until elaris_ladybird_release_frames() reports this frame, or a newer one, read. */
+ * dmabuf_offset with rows of dmabuf_stride bytes, laid out by dmabuf_modifier). The dmabuf is dmabuf_width x
+ * dmabuf_height pixels, the size its layout was made for, and the frame is its top-left width x height corner.
+ * bitmap_id names the backing store, whose dmabuf the same descriptor refers to every time it shows a frame.
+ * Ladybird does not paint into the store again until elaris_ladybird_release_frames() reports this frame, or a newer
+ * one, read. */
 typedef struct {
     void* io_surface;
     int32_t dmabuf_fd;
@@ -192,6 +199,8 @@ typedef struct {
     uint32_t dmabuf_stride;
     uint32_t dmabuf_format;
     uint64_t dmabuf_modifier;
+    int32_t dmabuf_width;
+    int32_t dmabuf_height;
     int32_t bitmap_id;
     int32_t width;
     int32_t height;
@@ -312,7 +321,7 @@ void elaris_ladybird_set_dev_options(uint32_t options);
 void elaris_ladybird_request_gpu_frames(int32_t requested);
 /* The DRM device (dev_t) the window system presents on, for the Compositor to paint on that GPU too. Linux only; 0 is
  * unknown. Call before elaris_ladybird_create. */
-void elaris_ladybird_set_presentation_device(uint64_t device);
+void elaris_ladybird_set_presentation_device(uint64_t device, const uint64_t* modifiers, size_t count);
 /* All calls, including callbacks, run on the thread that initializes the bridge. resource_dir may be NULL to use
  * the resources Ladybird finds beside its helper processes. */
 int32_t elaris_ladybird_create(const char* resource_dir, const char* profile_dir, ElarisLadybirdEventCallback callback,
@@ -402,7 +411,7 @@ int32_t elaris_ladybird_set_gpu_frames(ElarisLadybirdView* view, int32_t enabled
 int32_t elaris_ladybird_set_remote_layer(ElarisLadybirdView* view, int32_t enabled);
 /* Asks for the frame on display, at its full size, as a SNAPSHOT event. */
 int32_t elaris_ladybird_request_snapshot(ElarisLadybirdView* view);
-/* Copies the frame on display into a GPU surface, or returns ELARIS_LADYBIRD_NO_FRAME or ELARIS_LADYBIRD_BUSY. */
+/* Returns a GPU frame or a status: NO_FRAME, BUSY, or BITMAP_FRAME (read with copy_frame). */
 int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* view, ElarisLadybirdGpuFrame* out_frame);
 /* Reports the newest frame serial the host's GPU has finished with (macOS: drawn; Linux: read), freeing the surfaces
  * of older frames. */
@@ -421,6 +430,14 @@ int32_t elaris_ladybird_edit(ElarisLadybirdView*, ElarisEdit, const uint8_t* tex
 int32_t elaris_ladybird_discard_prepared(ElarisLadybirdView*, uint64_t request);
 int32_t elaris_ladybird_load_prepared(ElarisLadybirdView*, uint64_t source, uint64_t request);
 int32_t elaris_ladybird_open_context_target(ElarisLadybirdView*, uint64_t request, int32_t new_tab);
+/* Keeps the link a context menu was opened on as a prepared navigation under the menu's request, for
+ * elaris_ladybird_load_prepared to load in another view. */
+int32_t elaris_ladybird_prepare_context_target(ElarisLadybirdView*, uint64_t request);
+/* Opens the link a context menu was opened on in Peek, as a Shift click on it would. */
+int32_t elaris_ladybird_peek_context_target(ElarisLadybirdView*, uint64_t request);
+/* Raises ELARIS_LADYBIRD_CONTEXT_IMAGE with the image the context menu `request` was opened on. A menu
+ * whose CONTEXT_MENU value has bit 128 set has one. */
+int32_t elaris_ladybird_copy_context_image(ElarisLadybirdView*, uint64_t request);
 /* Applies a media context menu action to the media the menu was opened on. */
 typedef enum {
     ELARIS_LADYBIRD_MEDIA_TOGGLE_PLAY = 1,

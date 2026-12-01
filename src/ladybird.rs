@@ -33,6 +33,8 @@ pub struct PageMenu {
     pub request: u64,
     pub url: String,
     pub image: bool,
+    /// The engine holds the image the menu was opened on, so Copy Image can copy it.
+    pub copyable_image: bool,
     pub editable: bool,
     pub selection: String,
     /// Set when the menu was opened on a video or audio element.
@@ -223,6 +225,8 @@ pub enum Event {
     /// The frame snapshot [`WebView::request_snapshot`] asked for, as favicon-style RGBA pixels;
     /// `None` when the view had no frame.
     Snapshot(Option<Favicon>),
+    /// The image a context menu was opened on, which [`WebView::copy_context_image`] asked for.
+    ContextImage(Option<Favicon>),
     Popup {
         request: u64,
         activate: bool,
@@ -327,11 +331,17 @@ pub struct DmabufPlane {
     pub stride: u32,
     pub format: u32,
     pub modifier: u64,
+    /// The dmabuf's own size in pixels, which its layout depends on. The frame is its top-left
+    /// corner, and can be smaller.
+    pub size: [u32; 2],
 }
 
 /// What asking for the frame as a GPU surface found.
 #[derive(Debug)]
 pub enum GpuPoll {
+    /// Ladybird fell back to shared CPU pixels.
+    #[cfg(target_os = "linux")]
+    Bitmap,
     /// The view has not presented a frame yet.
     NoFrame,
     /// Every surface is still with the host's GPU; ask again after releasing frames.

@@ -187,22 +187,8 @@ pub(crate) fn glyph(
         .transition(Transition::none())
 }
 
-/// The reload arrow turns once around its centre, and settles at the rest pose.
-static RELOAD_MOTION: Icon = Icon {
-    name: "reload-motion",
-    view: 16.0,
-    body: r#"<g><animateTransform attributeName="transform" type="rotate" values="0 8 8;360 8 8" keyTimes="0;1" calcMode="spline" keySplines="0.4 0 0.2 1" dur="0.6s"/><path d="M12.5 8A4.5 4.5 0 1 1 11.2 4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.5 2.5V5.5H9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>"#,
-};
-
-pub(crate) static RELOAD: AnimatedIcon = AnimatedIcon::new(
-    &crate::ui::icons::RELOAD,
-    &RELOAD_MOTION,
-    Duration::from_millis(600),
-);
-
-// The glyphs below are lucide-animated's hover motions (MIT, pqoqubbw), ported to SMIL on the
-// 24-unit lucide grid. Each rest glyph is the lucide icon's static shapes; each motion glyph
-// repeats them with the motion applied and returns to the rest pose, so the swap is seamless.
+// The glyphs below add small SMIL motions to their rest shapes and return to the same pose, so
+// swapping them on hover is seamless.
 
 static COPY_REST: Icon = Icon {
     name: "copy",
@@ -282,16 +268,9 @@ static FORWARD_MOTION: Icon = Icon {
 pub(crate) static FORWARD: AnimatedIcon =
     AnimatedIcon::new(&FORWARD_REST, &FORWARD_MOTION, Duration::from_millis(400));
 
-/// The download arrow dips toward the tray and springs back.
-static DOWNLOAD_MOTION: Icon = Icon {
-    name: "download-motion",
-    view: 16.0,
-    body: r#"<g><animateTransform attributeName="transform" type="translate" values="0 0;0 2;0 0" keyTimes="0;0.5;1" calcMode="spline" keySplines="0.4 0 0.2 1;0.4 0 0.2 1" dur="0.5s"/><path d="M8 2.5V9M5.25 6.5L8 9.25L10.75 6.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M3 12.25H13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>"#,
-};
-
 pub(crate) static DOWNLOAD: AnimatedIcon = AnimatedIcon::new(
     &crate::ui::icons::DOWNLOAD,
-    &DOWNLOAD_MOTION,
+    &crate::ui::icons::DOWNLOAD_MOTION,
     Duration::from_millis(500),
 );
 
@@ -443,13 +422,12 @@ mod tests {
         // would otherwise fail silently to a static icon.
         let mut text = TextSystem::new(&[], ("Inter", "Inter"));
         for motion in [
-            &RELOAD_MOTION,
             &COPY_MOTION,
             &PLUS_MOTION,
             &HISTORY_MOTION,
             &BACK_MOTION,
             &FORWARD_MOTION,
-            &DOWNLOAD_MOTION,
+            &crate::ui::icons::DOWNLOAD_MOTION,
             &HEART_MOTION,
             &CLOSE_MOTION,
             &CLOSE_OTHERS_MOTION,

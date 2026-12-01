@@ -151,6 +151,7 @@ static uint32_t s_dev_options = 0;
 static bool s_gpu_frames_requested = false;
 // The DRM device the window system presents on (elaris_ladybird_set_presentation_device), or 0 when unknown.
 static dev_t s_presentation_device = 0;
+static Vector<u64> s_presentation_modifiers;
 
 // Whether the host asked for frames in GPU memory.
 static bool gpu_frames_requested() {
@@ -168,6 +169,11 @@ class ElarisApplication final : public WebView::Application {
 #if defined(AK_OS_MACOS)
         set_spell_checker(Elaris::make_spell_checker_macos());
 #endif
+    }
+    // Elaris has its own privacy settings UI, so use the same user-initiated fetch path as Ladybird's
+    // settings page when a filter list is enabled. Automatic updates may be disabled independently.
+    void request_content_blocker_list_download(AK::StringView identifier) {
+        WebView::Application::download_content_blocker_list_if_needed(AK::Badge<ElarisApplication>{}, identifier);
     }
     // Ladybird opens a page's highlighted source in a blank tab. Elaris adopts it like a popup.
     Optional<WebView::ViewImplementation&> open_blank_new_tab(Web::HTML::ActivateTab,
@@ -255,11 +261,12 @@ class ElarisApplication final : public WebView::Application {
     }
 
 #if defined(AK_OS_LINUX)
-    // Rune imports only linear dmabufs, so that is the only layout the Compositor may give a frame when frames are
-    // shared with the host's GPU. A Wayland compositor takes them too, and a Peek page's frames go to Rune even there.
+    // Prefer layouts advertised by Wayland. Without feedback keep the linear layout Rune can import.
     Vector<u64> platform_presentation_drm_format_modifiers() const override {
         if (!gpu_frames_requested())
             return {};
+        if (!s_presentation_modifiers.is_empty())
+            return s_presentation_modifiers;
         return {0 /* DRM_FORMAT_MOD_LINEAR */};
     }
 
@@ -328,10 +335,10 @@ class ElarisWebView final : public WebView::HeadlessWebView {
     // Presents frames in dmabufs for the host's GPU to read in place. The Compositor may paint into a backing store
     // again only once the host has read the frame in it, which the host reports.
     bool set_gpu_frames(bool enabled) {
-        m_gpu_frames = enabled;
+        // Switching to bitmaps does not release GPU buffers still in use by either renderer.
+        // Keep tracking releases once GPU presentation has ever been enabled for this view.
+        m_gpu_frames |= enabled;
         set_presents_from_cpu_memory(!enabled);
-        if (!enabled)
-            release_read(UINT64_MAX);
         return true;
     }
     bool gpu_frames() const {
@@ -552,6 +559,9 @@ struct ElarisLadybirdView {
     Optional<Web::HTML::CrossProcessId> picker_document;
     std::vector<uint32_t> picker_options;
     bool picker_allows_multiple{};
+    // The image the current context menu was opened on, for Copy Image. It follows the fields the
+    // view's aggregate initializer sets, so that list keeps its order.
+    Optional<Gfx::ShareableBitmap> menu_image{};
     double page_zoom{1.0};
     bool web_fullscreen{};
     std::deque<PendingPermission> permissions{};
@@ -622,6 +632,10 @@ namespace {
 // The host sets these from its accent (elaris_ladybird_set_selection_colors).
 Gfx::Color s_light_selection_color{0xb3, 0xd7, 0xff};
 Gfx::Color s_dark_selection_color{0x60, 0xa5, 0xfa, 0x99};
+
+// Rune's image cache rejects any side over 8192 pixels, which Copy Image could not
+// copy, so the menu only keeps images it can actually put on the clipboard.
+static constexpr int s_max_copyable_image_side = 8192;
 
 void apply_selection_colors(Gfx::SystemTheme& theme) {
     theme.color[(int)Gfx::ColorRole::Selection] = s_light_selection_color.value();
@@ -1570,11 +1584,18 @@ extern "C" void elaris_ladybird_set_dev_options(uint32_t options) {
     s_dev_options = options;
 }
 
-extern "C" void elaris_ladybird_set_presentation_device(uint64_t device) {
+extern "C" void elaris_ladybird_set_presentation_device(uint64_t device, uint64_t const* modifiers, size_t count) {
 #if defined(AK_OS_LINUX)
     s_presentation_device = static_cast<dev_t>(device);
+    s_presentation_modifiers.clear();
+    if (modifiers) {
+        for (size_t index = 0; index < count; ++index)
+            s_presentation_modifiers.append(modifiers[index]);
+    }
 #else
     (void)device;
+    (void)modifiers;
+    (void)count;
 #endif
 }
 
@@ -1972,6 +1993,7 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
     handle->view->on_top_level_navigation_commit = [handle] {
         cancel_external_url(*handle);
         set_web_fullscreen(*handle, false);
+        handle->menu_image.clear();
         if (handle->view->zoom_level() != handle->page_zoom)
             handle->view->set_zoom(handle->page_zoom);
         cancel_form_picker(*handle, true);
@@ -1981,6 +2003,7 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
     };
     handle->view->on_web_content_crashed = [handle](auto) {
         set_web_fullscreen(*handle, false);
+        handle->menu_image.clear();
         cancel_permissions(*handle);
         cancel_external_url(*handle);
         emit(handle, ELARIS_LADYBIRD_PERMISSION_USE, "location", false);
@@ -2036,6 +2059,14 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
             return;
         handle->menu_target =
             menu.kind == WebView::ContextMenuKind::Link ? AK::move(menu.link_navigation) : AK::move(menu.navigation);
+        handle->menu_image.clear();
+        if (menu.kind == WebView::ContextMenuKind::Image && menu.image_bitmap.has_value() &&
+            menu.image_bitmap->is_valid()) {
+            auto const* bitmap = menu.image_bitmap->bitmap();
+            if (bitmap != nullptr && bitmap->width() <= s_max_copyable_image_side &&
+                bitmap->height() <= s_max_copyable_image_side)
+                handle->menu_image = AK::move(menu.image_bitmap);
+        }
         auto url = handle->menu_target.has_value() ? to_utf8(handle->menu_target->url) : std::string{};
         auto selection = menu.selected_text.value_or(String{}).to_byte_string();
         ElarisLadybirdEvent event{};
@@ -2044,7 +2075,8 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         event.request_id = handle->menu_request = ++handle->next_request;
         event.text = url.c_str();
         event.selection = selection.characters();
-        event.value = (menu.kind == WebView::ContextMenuKind::Image ? 1 : 0) | (menu.is_editable ? 2 : 0);
+        event.value = (menu.kind == WebView::ContextMenuKind::Image ? 1 : 0) | (menu.is_editable ? 2 : 0) |
+                      (handle->menu_image.has_value() ? 128 : 0);
         if (menu.kind == WebView::ContextMenuKind::Media && menu.media.has_value()) {
             // Bits 4 to 64: the menu is for media, and what state that media is in.
             event.value |= 4;
@@ -2438,6 +2470,12 @@ extern "C" int32_t elaris_ladybird_set_content_blocking(ElarisLadybird* bridge, 
         settings.set_filter_list_updates_enabled(false);
     settings.set_content_blocker_enabled(updating);
     settings.set_filter_list_updates_enabled(updating);
+    if (updating) {
+        for (auto const& list : Vector<WebView::ContentBlockerList>(settings.content_blocker_lists())) {
+            if (list.enabled)
+                s_application->request_content_blocker_list_download(list.identifier);
+        }
+    }
     return succeed();
 }
 
@@ -2559,6 +2597,32 @@ extern "C" int32_t elaris_ladybird_open_context_target(ElarisLadybirdView* handl
         else
             handle->view->load(AK::move(navigation));
     }
+    return succeed();
+}
+
+extern "C" int32_t elaris_ladybird_prepare_context_target(ElarisLadybirdView* handle, uint64_t request) {
+    if (!handle || !on_owner_thread(handle->bridge))
+        return fail("invalid input view");
+    if (handle->menu_request != request || !handle->menu_target.has_value())
+        return fail("the context menu's link is no longer available");
+    handle->pending_tabs.insert_or_assign(request, handle->menu_target.release_value());
+    return succeed();
+}
+
+extern "C" int32_t elaris_ladybird_peek_context_target(ElarisLadybirdView* handle, uint64_t request) {
+    if (!handle || !on_owner_thread(handle->bridge))
+        return fail("invalid input view");
+    if (handle->menu_request == request && handle->menu_target.has_value())
+        handle->view->open_navigation_in_new_tab(handle->menu_target.release_value(), Elaris::peek_disposition);
+    return succeed();
+}
+
+extern "C" int32_t elaris_ladybird_copy_context_image(ElarisLadybirdView* handle, uint64_t request) {
+    if (!handle || !on_owner_thread(handle->bridge))
+        return fail("invalid input view");
+    if (handle->menu_request != request || !handle->menu_image.has_value())
+        return fail("the context menu's image is no longer available");
+    emit_bitmap(handle, ELARIS_LADYBIRD_CONTEXT_IMAGE, handle->menu_image->bitmap());
     return succeed();
 }
 
@@ -3113,13 +3177,21 @@ extern "C" int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* handle, ElarisL
     if (!handle->view->gpu_frames())
         return fail("the view does not present GPU frames");
     auto frame = handle->view->backing_stores().displayed_frame();
-    if (!frame.has_value() || !frame->shared_image_buffer || !frame->bitmap_id.has_value() || frame->size.is_empty()) {
+    if (!frame.has_value() || !frame->shared_image_buffer || frame->size.is_empty()) {
         s_last_error.clear();
         return ELARIS_LADYBIRD_NO_FRAME;
     }
     auto const* dmabuf = frame->shared_image_buffer->linux_dmabuf_handle();
+    if (!dmabuf && frame->shared_image_buffer->bitmap_if_present()) {
+        s_last_error.clear();
+        return ELARIS_LADYBIRD_BITMAP_FRAME;
+    }
     if (!dmabuf || dmabuf->planes.size() != 1)
         return fail("the frame is not a single-plane dmabuf");
+    if (!frame->bitmap_id.has_value()) {
+        s_last_error.clear();
+        return ELARIS_LADYBIRD_NO_FRAME;
+    }
     auto const& plane = dmabuf->planes[0];
     if (plane.object_index >= dmabuf->objects.size())
         return fail("the frame's dmabuf plane has no object");
@@ -3133,9 +3205,12 @@ extern "C" int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* handle, ElarisL
     out_frame->dmabuf_stride = plane.pitch;
     out_frame->dmabuf_modifier = dmabuf->modifier;
     out_frame->dmabuf_format = dmabuf->drm_format;
+    out_frame->dmabuf_width = dmabuf->size.width();
+    out_frame->dmabuf_height = dmabuf->size.height();
     out_frame->bitmap_id = *frame->bitmap_id;
-    out_frame->width = frame->size.width();
-    out_frame->height = frame->size.height();
+    // The backing store can be larger than the frame, which is its top-left corner.
+    out_frame->width = std::min(frame->size.width(), dmabuf->size.width());
+    out_frame->height = std::min(frame->size.height(), dmabuf->size.height());
     out_frame->device_pixel_ratio = frame->device_pixel_ratio;
     out_frame->serial = handle->view->serial();
     return succeed();

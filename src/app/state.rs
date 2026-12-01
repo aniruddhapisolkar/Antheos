@@ -59,6 +59,9 @@ pub(crate) struct AppState {
     pub(crate) clear_data_pending: bool,
     /// Clock guards for website permission prompts and fullscreen.
     pub(crate) page_guards: crate::ui::permission_prompt::Guards,
+    /// Whether a page's fullscreen request put the window itself full screen, so leaving it
+    /// puts the window back.
+    pub(crate) page_took_window_full_screen: bool,
     /// Whether the floating Find in Page bar is mounted.
     pub(crate) find_open: bool,
     pub(crate) tab_switcher: Option<crate::ui::tab_switcher::Switcher>,
@@ -94,6 +97,10 @@ pub(crate) struct AppState {
     /// Per-origin permission choices loaded from config.toml.
     pub(crate) permission_store: PermissionStore,
     pub(crate) page_menu: crate::ui::PageMenuState,
+    /// Prepares images the window copies off the UI thread, waking it when one is ready.
+    pub(crate) images: rune::ImageCache,
+    /// An image Copy Image asked for, copied once Rune has prepared it.
+    pub(crate) copying_image: Option<rune::Image>,
     pub(crate) form_picker: Option<crate::ui::form_picker::ActivePicker>,
     pub(crate) sidebar: SidebarState,
     pub(crate) hover_highlight: Option<crate::ui::components::hover_highlight::Target>,

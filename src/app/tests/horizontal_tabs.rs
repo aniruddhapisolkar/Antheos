@@ -601,7 +601,7 @@ fn split_markers_follow_the_displayed_pair() {
 fn traffic_light_placeholders_follow_the_native_titlebar_position() {
     let mut window = runtime(AppState::new(Some("one.example")), 960.0);
     window.set_titlebar_inset(
-        theme::TRAFFIC_LIGHTS.0 + 2.0 * rune::Chrome::TRAFFIC_PITCH + rune::Chrome::TRAFFIC_LIGHT,
+        theme::traffic_lights_origin().0 + theme::TrafficLights::current().width(),
     );
     settle(&mut window);
     for (layout, height) in [
@@ -622,7 +622,7 @@ fn traffic_light_placeholders_follow_the_native_titlebar_position() {
     empty.settings.open_tab_on_startup = false;
     let mut empty = runtime(empty, 960.0);
     empty.set_titlebar_inset(
-        theme::TRAFFIC_LIGHTS.0 + 2.0 * rune::Chrome::TRAFFIC_PITCH + rune::Chrome::TRAFFIC_LIGHT,
+        theme::traffic_lights_origin().0 + theme::TrafficLights::current().width(),
     );
     settle(&mut empty);
     let controls = rect(&empty, "window-controls");
@@ -661,7 +661,7 @@ fn shared_hover_highlight_slides_between_tabs_and_snaps_with_reduced_motion() {
 }
 
 #[test]
-fn shared_toolbar_hover_excludes_disabled_controls() {
+fn toolbar_controls_paint_hover_without_a_shared_background() {
     let mut state = AppState::new(Some("one.example"));
     state.set_tab_layout(TabLayout::Horizontal);
     let mut window = runtime(state, 960.0);
@@ -675,7 +675,8 @@ fn shared_toolbar_hover_excludes_disabled_controls() {
     let [x, y] = center(rect(&window, "downloads-button"));
     window.pointer_move(x, y);
     settle(&mut window);
-    assert!(window.presented(key).is_some());
+    assert!(window.presented(key).is_none());
+    assert!(window.presented("downloads-button").is_some());
     window.pointer_move(500.0, 280.0);
     settle(&mut window);
     assert!(window.presented(key).is_none());

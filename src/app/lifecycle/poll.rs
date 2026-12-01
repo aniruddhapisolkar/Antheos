@@ -69,6 +69,12 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
             || (!state.settings.rune_compositor && (!rounded_pages || !translucent_chrome)),
     );
     let mut polled = state.browser.poll();
+    // A page's fullscreen takes the whole window, not just the page area, and gives it back.
+    let page_full_screen = state.browser.fullscreen_tab().is_some();
+    if page_full_screen != state.page_took_window_full_screen {
+        state.page_took_window_full_screen = page_full_screen;
+        tx.toggle_full_screen();
+    }
     let mini_changed = super::super::mini::poll(state, tx);
     open_popups(state, &mut polled);
     for (tab, path) in std::mem::take(&mut polled.screenshots) {
@@ -101,7 +107,7 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
             state.save_permission_choice(origin, kind, permission);
         }
     }
-    let guards_changed = crate::ui::permission_prompt::poll(state, clock);
+    let guards_changed = crate::ui::permission_prompt::poll(state, clock, tx);
     if polled.downloads_changed
         && let Some(storage) = &state.storage
     {
@@ -209,7 +215,7 @@ fn announce_downloads(state: &mut AppState, polled: &mut crate::browser::Polled,
     }
 }
 
-/// Gives each popup a mini window. Headless tooling opens no windows, so a popup is a tab there.
+/// Gives each Cmd-requested popup a mini window. Headless tooling opens no windows, so a popup is a tab there.
 fn open_popups(state: &mut AppState, polled: &mut crate::browser::Polled) {
     for (source, request, activate) in std::mem::take(&mut polled.popups) {
         if rune::is_headless() {
@@ -379,10 +385,27 @@ fn poll_history(
     (page_changed, history_changed)
 }
 
+/// Copies the image Copy Image asked for once Rune has prepared it, which wakes the window.
+fn copy_ready_image(state: &mut AppState, tx: &mut Tx) {
+    let Some(image) = state.copying_image.take_if(|image| image.is_ready()) else {
+        return;
+    };
+    match image.error() {
+        Some(error) => eprintln!("Elaris: the image could not be copied: {error}"),
+        None => tx.copy_image(&image),
+    }
+}
+
 fn apply_page_updates(state: &mut AppState, polled: &mut crate::browser::Polled, tx: &mut Tx) {
     if let Some(text) = polled.clipboard.take() {
+        // A newer text copy wins over an image still being prepared.
+        state.copying_image = None;
         tx.copy(text);
     }
+    if let Some(image) = polled.clipboard_image.take() {
+        state.copying_image = Some(state.images.rgba(image.width, image.height, image.rgba));
+    }
+    copy_ready_image(state, tx);
     if let Some((id, menu)) = polled.menu.take()
         && !state.omnibox.open
     {
@@ -390,6 +413,9 @@ fn apply_page_updates(state: &mut AppState, polled: &mut crate::browser::Polled,
         let received = state.page_menu.receive(id, menu);
         if received {
             tx.animated();
+            // `present_native` already ran this poll without this menu, so the poll that
+            // shows it must not wait for the next input.
+            tx.wake_after(std::time::Duration::ZERO);
         }
     }
     // While the page animates, Rune keeps drawing at the display's rate; a frame's pixels alone
