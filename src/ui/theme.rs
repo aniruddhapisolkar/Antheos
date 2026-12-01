@@ -73,7 +73,7 @@ pub(crate) struct Theme {
     /// The dim layer and raised surface of the omnibox.
     pub(crate) overlay_scrim: Color,
     pub(crate) overlay_panel: Color,
-    /// The omnibox panel's translucent tint over its backdrop blur.
+    /// The omnibox panel's tint over its blur, where it frosts instead of drawing Liquid Glass.
     pub(crate) overlay_glass: Color,
     pub(crate) overlay_border: Color,
     pub(crate) overlay_shadow: Color,
@@ -404,8 +404,8 @@ pub(crate) const HORIZONTAL_TAB_HEIGHT: f32 = ROW_HEIGHT - 8.0;
 pub(crate) const HORIZONTAL_TAB_RADIUS: f32 = radius::MD;
 pub(crate) const HORIZONTAL_FIELD_RADIUS: f32 = radius::MD;
 pub(crate) const HORIZONTAL_COMPACT_TAB: f32 = HORIZONTAL_TAB_HEIGHT;
-pub(crate) const HORIZONTAL_TAB_MIN: f32 = 104.0;
-pub(crate) const HORIZONTAL_TAB_MAX: f32 = 176.0;
+pub(crate) const HORIZONTAL_TAB_MIN: f32 = 120.0;
+pub(crate) const HORIZONTAL_TAB_MAX: f32 = 200.0;
 /// The bookmarks bar under the horizontal toolbar, and its items.
 pub(crate) const BOOKMARKS_BAR_HEIGHT: f32 = 30.0;
 pub(crate) const BOOKMARKS_BAR_PADDING: f32 = space::S2;
@@ -622,6 +622,8 @@ pub(crate) const PAGE_NAV_INSET: f32 = space::S1;
 pub(crate) const PAGE_NAV_GAP: f32 = space::S1 / 2.0;
 /// Width shared by field-style controls (selects, segmented controls, sliders) in page rows.
 pub(crate) const PAGE_CONTROL_WIDTH: f32 = 220.0;
+/// Height of the colour area beside the hue and opacity sliders in Appearance.
+pub(crate) const PAGE_COLOR_AREA_HEIGHT: f32 = 132.0;
 /// Task Manager rows, and the width of each figure column after the name.
 pub(crate) const TASK_MANAGER_ROW_HEIGHT: f32 = 36.0;
 pub(crate) const TASK_MANAGER_METRIC_WIDTH: f32 = 84.0;
@@ -655,9 +657,9 @@ pub(crate) const OMNIBOX_INPUT_TEXT: rune::TextStyle = rune::TextStyle::new(18.0
 pub(crate) const OMNIBOX_BORDER_WIDTH: f32 = 1.0;
 pub(crate) const OMNIBOX_SHADOW_Y: f32 = 16.0;
 pub(crate) const OMNIBOX_SHADOW_BLUR: f32 = 22.0;
-/// How strongly the omnibox blurs what lies behind it, and how much of its tint shows over that.
+/// How strongly the omnibox frosts the interface behind it where there's no Liquid Glass, and
+/// how much of its tint shows over that.
 pub(crate) const OMNIBOX_BACKDROP_BLUR: f32 = 24.0;
-/// Light, so the glass shows; Liquid Glass adapts its own contrast to what lies beneath.
 const OVERLAY_GLASS_ALPHA: f32 = 0.45;
 pub(crate) const OMNIBOX_SEARCH_ICON: f32 = 16.0;
 pub(crate) const OMNIBOX_SEARCH_CHEVRON: f32 = 12.0;
@@ -706,6 +708,9 @@ pub(crate) const CUSTOMIZE_SWAP: SpringPair =
 pub(crate) const FIND_WIDTH: f32 = 344.0;
 pub(crate) const FIND_HEIGHT: f32 = 44.0;
 pub(crate) const FIND_INSET: f32 = 16.0;
+/// The notice that pages are painted on the CPU: its width and its distance from the page's corner.
+pub(crate) const CPU_NOTICE_WIDTH: f32 = 420.0;
+pub(crate) const CPU_NOTICE_INSET: f32 = 16.0;
 /// How long a website permission prompt ignores clicks, so a page cannot time one under the pointer.
 pub(crate) const PERMISSION_PROMPT_ARM_SECONDS: f64 = 0.6;
 /// How long the page-zoom chip stays up after a zoom change, in seconds.

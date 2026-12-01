@@ -270,9 +270,13 @@ impl super::AppState {
     }
 
     /// The page sits below horizontal browser chrome by the same inset used at its other edges.
-    /// An empty horizontal window has only one toolbar row, so it does not need a card gap below it.
+    /// An empty horizontal window without a tab strip has only one toolbar row, so it does not
+    /// need a card gap below it.
     pub(crate) fn page_top_inset(&self) -> f32 {
-        if self.horizontal_tabs() && self.browser.tabs().is_empty() {
+        if self.horizontal_tabs()
+            && self.browser.tabs().is_empty()
+            && !crate::ui::horizontal_tabs::tab_bar_visible(self)
+        {
             0.0
         } else {
             self.page_inset()
@@ -523,10 +527,24 @@ impl super::AppState {
     }
 
     pub(crate) fn set_page_zoom(&mut self, zoom: u16) {
+        self.sync_shared_settings();
         if self.settings.page_zoom != zoom {
             self.settings.page_zoom = zoom;
-            self.browser.set_default_zoom(zoom);
+            self.browser
+                .set_zoom_preferences(zoom, &self.settings.site_zoom);
             self.save_setting(SettingsChange::PageZoom(zoom));
+        }
+    }
+
+    pub(crate) fn change_page_zoom(&mut self, id: TabId, delta: i16) {
+        self.sync_shared_settings();
+        if let Some((origin, zoom)) = self.browser.change_zoom(id, delta) {
+            if let Some(zoom) = zoom {
+                self.settings.site_zoom.insert(origin.clone(), zoom);
+            } else {
+                self.settings.site_zoom.remove(&origin);
+            }
+            self.save_setting(SettingsChange::SiteZoom(origin, zoom));
         }
     }
 
@@ -665,6 +683,20 @@ impl super::AppState {
         }
     }
 
+    /// Puts every setting back to its default, keeping site permissions and custom search
+    /// providers, then loads the result.
+    pub(crate) fn reset_settings(&mut self) {
+        let result = self
+            .config_file
+            .as_deref()
+            .ok_or_else(|| "Configuration file path is unavailable".to_owned())
+            .and_then(elaris_core::config::reset_settings);
+        match result {
+            Ok(()) => self.reload_configuration(),
+            Err(error) => self.configuration_issue = Some(error),
+        }
+    }
+
     pub(crate) fn open_config_file(&mut self) {
         let Some(path) = &self.config_file else {
             self.configuration_issue = Some("Configuration file path is unavailable".into());
@@ -694,7 +726,8 @@ impl super::AppState {
         if dock_tag_changed {
             crate::platform::macos::dock_tag::set_enabled(self.settings.show_dock_tag);
         }
-        self.browser.set_default_zoom(self.settings.page_zoom);
+        self.browser
+            .set_zoom_preferences(self.settings.page_zoom, &self.settings.site_zoom);
         self.browser.split_view_limit = self.settings.split_view_limit;
         super::publish_settings(&self.settings);
         self.sync_engine_permissions(&load.permissions);

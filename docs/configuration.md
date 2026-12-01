@@ -5,6 +5,22 @@ Most preferences are in Settings. A few advanced ones are set only in `config.to
 Reload config.toml applies changes without restarting. Invalid entries are reported on the Settings
 page and skipped; the rest of the file still applies.
 
+## Page zoom
+
+Set the default under **Settings → Web → Pages**. Zooming with the shortcut or zoom menu
+remembers the level for the current HTTP(S) origin (scheme, host and port). The zoom chip stays
+visible on pages with an override. **Reset Page Zoom** removes that site's override and returns
+to the browser default. Pinch gestures don't save a zoom level.
+
+Regular-window overrides are stored by origin in `[site_zoom]` in `config.toml`:
+
+```toml
+[site_zoom]
+"https://example.com" = 120
+```
+
+Private windows start from the browser default and keep their own changes until the window closes.
+
 ## Custom search engines
 
 Settings → Browsing → Search adds and removes search engines. Each one is saved as a table under
@@ -35,7 +51,7 @@ generic search glyph instead of a brand mark.
 ## Linux page rendering
 
 On Wayland, Elaris normally presents each page in a separate compositor layer. To draw pages through
-Rune's GPU path instead, turn on **Draw pages in Rune** in Settings → Browser setup, or set:
+Rune's GPU path instead, turn on **Draw pages in Rune** in Settings → Advanced, or set:
 
 ```toml
 [linux]
@@ -44,6 +60,11 @@ rune_compositor = true
 
 Elaris shows frames through the CPU instead, with no GPU sharing, when no Wayland compositor
 answers or the proprietary NVIDIA driver is loaded.
+
+Pages are drawn in this order: the compositor layer, then Rune's GPU path, then the CPU. Elaris
+falls back to the CPU when Vulkan does not start, the Compositor cannot share a GPU buffer, or Rune
+cannot import one. It then shows a notice over the page, which you can close; it returns the next
+time Elaris opens while the GPU is still unavailable.
 
 The setting takes effect immediately. Rune still imports Ladybird's dmabuf frames, so this can
 help with Wayland layer presentation issues; it does not disable GPU sharing.

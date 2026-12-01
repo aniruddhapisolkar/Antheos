@@ -2,7 +2,7 @@
 
 //! The browser's single typed set of user preferences.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use crate::address::{CustomSearchEngine, SearchEngine};
@@ -357,6 +357,7 @@ pub const DEFAULT_FONT: &str = "Inter";
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Settings {
     pub page_zoom: u16,
+    pub site_zoom: BTreeMap<String, u16>,
     pub autoplay: crate::permissions::AutoplayPolicy,
     /// Darkens pages that don't provide a dark theme of their own.
     pub force_dark: bool,
@@ -430,13 +431,14 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             page_zoom: 100,
-            autoplay: crate::permissions::AutoplayPolicy::default(),
+            site_zoom: BTreeMap::new(),
+            autoplay: crate::permissions::AutoplayPolicy::Allow,
             force_dark: false,
             tab_layout: TabLayout::default(),
             address_bar: AddressBarPosition::default(),
             compact_tabs: false,
             font: DEFAULT_FONT.to_owned(),
-            collapsed_toolbar: false,
+            collapsed_toolbar: true,
             open_tab_on_startup: false,
             horizontal_address_bar_full_width: true,
             horizontal_full_pinned_tabs: false,
@@ -455,13 +457,13 @@ impl Default for Settings {
             split_view_limit: 2,
             split_tab_markers: false,
             accent_color: AccentColor::Blue,
-            search_engine: SearchEngine::DuckDuckGo,
+            search_engine: SearchEngine::Google,
             custom_search_engines: Vec::new(),
             download_directory: DownloadDirectory::Default,
             startup: StartupMode::RestoreSession,
             glass_enabled: true,
-            glass_style: GlassStyle::default(),
-            tint_opacity: 100,
+            glass_style: GlassStyle::Frosted,
+            tint_opacity: 20,
             background_color: None,
             background_opacity: 85,
             grain_enabled: false,
@@ -617,6 +619,7 @@ impl Settings {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SettingsChange {
     PageZoom(u16),
+    SiteZoom(String, Option<u16>),
     Autoplay(crate::permissions::AutoplayPolicy),
     TabLayout(TabLayout),
     AddressBar(AddressBarPosition),
@@ -704,7 +707,7 @@ mod tests {
     fn defaults_are_sensible_and_download_paths_are_validated() {
         let settings = Settings::default();
         assert_eq!(settings.accent_color, AccentColor::Blue);
-        assert_eq!(settings.search_engine, SearchEngine::DuckDuckGo);
+        assert_eq!(settings.search_engine, SearchEngine::Google);
         assert_eq!(settings.download_directory, DownloadDirectory::Default);
         assert_eq!(settings.startup, StartupMode::RestoreSession);
 

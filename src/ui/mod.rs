@@ -5,6 +5,7 @@
 
 mod bookmarks;
 pub(crate) mod components;
+mod cpu_notice;
 pub(crate) mod customize;
 mod downloads;
 mod find;
@@ -86,7 +87,13 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
         .browser
         .note_selection_colors(light_selection, dark_selection);
     #[cfg(target_os = "linux")]
-    crate::engine::wayland::note_chrome(theme.window);
+    crate::engine::wayland::note_page(
+        state
+            .browser
+            .active_tab()
+            .filter(|tab| !tab.is_internal())
+            .map_or(theme.page, |tab| tab.surface.background_or(theme.page)),
+    );
     let mut overlays = Vec::new();
 
     let fullscreen = state.browser.fullscreen_tab().is_some();
@@ -156,6 +163,9 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
         {
             overlays.push(find);
         }
+        #[cfg(elaris_ui = "macos")]
+        crate::platform::macos::glass_mirror::clear(state.window_id);
+        let menus = overlays.len();
         if !state.toolbar_address_bar()
             && let Some(overlay) = omnibox::view(
                 state,
@@ -166,7 +176,7 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
                 &mut overlays,
             )
         {
-            window = window.child(overlay);
+            window = window.child(omnibox::mirrored(state, overlay, &mut overlays[menus..]));
         }
     }
     overlays.extend(tab_preview::view(state, cx, &theme, reduced_motion));
@@ -199,6 +209,12 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
     ));
     #[cfg(not(elaris_ui = "macos"))]
     site_permissions::view(state, cx, &theme, &mut overlays, reduced_motion);
+    overlays.extend(cpu_notice::view(
+        state,
+        &theme,
+        viewport::page_origin(state),
+        window_size[0],
+    ));
     overlays.extend(permission_prompt::view(
         state,
         &theme,

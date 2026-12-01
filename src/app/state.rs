@@ -88,6 +88,9 @@ pub(crate) struct AppState {
     /// Bounds of the site controls button: in window points for the Rune popover, in global
     /// screen points for the native one.
     pub(crate) site_controls_anchor: Option<[f32; 4]>,
+    /// Where the layer the glass overlay mirrors sits, in global screen points.
+    #[cfg(elaris_ui = "macos")]
+    pub(crate) glass_mirror_frame: Option<[f32; 4]>,
     /// The Customize popover, while open.
     pub(crate) customize: Option<crate::ui::customize::Customize>,
     /// The page currently shown inside the site controls popover.
@@ -106,6 +109,8 @@ pub(crate) struct AppState {
     pub(crate) hover_highlight: Option<crate::ui::components::hover_highlight::Target>,
     /// The animated icon under the pointer, which plays its motion glyph.
     pub(crate) animated_icon_hover: Option<String>,
+    /// The icon whose pointer press is currently held.
+    pub(crate) animated_icon_pressed: Option<String>,
     /// Motion glyphs stay mounted until their current SMIL run has finished.
     pub(crate) animated_icon_runs: HashMap<String, crate::ui::components::animated_icon::Run>,
     pub(crate) animated_icon_sequence: u64,
@@ -186,6 +191,8 @@ pub(crate) struct AppState {
     pub(crate) toasts: crate::toast::Toasts,
     /// The pinned tab or favourite the close shortcut last asked about, and the toast asking.
     pub(crate) close_prompt: Option<(TabId, u64)>,
+    /// The notice that pages are painted on the CPU was closed, for the rest of this window's life.
+    pub(crate) cpu_notice_dismissed: bool,
     pub(crate) navigation_menu: Option<(TabId, PointerPress)>,
     pub(super) context_menu: Option<(Option<TabId>, PointerPress)>,
     pub(super) recently_closed: Vec<RecentlyClosedTab>,

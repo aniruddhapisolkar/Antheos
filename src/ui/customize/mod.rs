@@ -102,7 +102,7 @@ pub(crate) fn size(page: Page) -> (f32, f32) {
 }
 
 /// The width inside the popover's padding, which every control spans.
-pub(super) fn inner_width() -> f32 {
+pub(crate) fn inner_width() -> f32 {
     theme::CUSTOMIZE_WIDTH - theme::CUSTOMIZE_PADDING * 2.0
 }
 
@@ -363,11 +363,43 @@ fn glass<S: 'static>(settings: &Settings, theme: &Theme, apply: fn(&mut S, Chang
     )
 }
 
+/// The colour controls: the picker square above the hue and opacity sliders.
 fn color<S: 'static>(settings: &Settings, theme: &Theme, apply: fn(&mut S, Change, &mut Tx)) -> El {
+    col()
+        .key("customize-color")
+        .w(inner_width())
+        .gap(theme::CUSTOMIZE_GAP)
+        .child(color_square(settings, inner_width(), apply))
+        .child(color_sliders(settings, theme, apply))
+}
+
+/// The picked colour with its hue, and the colour it shows at full strength.
+fn picked(settings: &Settings) -> (BackgroundColor, f32, f32, f32, Color, Color) {
     let picked = settings.background_color.unwrap_or_default();
     let (hue, saturation, value) = picked.hsv();
     let shown = theme::background_color(picked);
     let pure = theme::background_color(BackgroundColor::from_hsv(hue, 1.0, 1.0));
+    (picked, hue, saturation, value, pure, shown)
+}
+
+/// Every saturation and brightness of the colour's hue, `height` tall. The settings page lays
+/// it out beside [`color_sliders`].
+pub(crate) fn color_square<S: 'static>(
+    settings: &Settings,
+    height: f32,
+    apply: fn(&mut S, Change, &mut Tx),
+) -> El {
+    let (picked, _, _, _, pure, shown) = picked(settings);
+    square(picked, pure, shown, height, apply)
+}
+
+/// The hue and opacity sliders.
+pub(crate) fn color_sliders<S: 'static>(
+    settings: &Settings,
+    theme: &Theme,
+    apply: fn(&mut S, Change, &mut Tx),
+) -> El {
+    let (_, hue, saturation, value, pure, shown) = picked(settings);
     let hues: Vec<(f32, Color)> = (0..=6)
         .map(|i| {
             let hue = i as f32 * 60.0;
@@ -379,10 +411,9 @@ fn color<S: 'static>(settings: &Settings, theme: &Theme, apply: fn(&mut S, Chang
         .collect();
     let opacity = settings.background_opacity;
     col()
-        .key("customize-color")
-        .w(inner_width())
+        .key("customize-sliders")
+        .w_full()
         .gap(theme::CUSTOMIZE_GAP)
-        .child(square(picked, pure, shown, apply))
         .child(slider(
             "customize-hue",
             "Hue",

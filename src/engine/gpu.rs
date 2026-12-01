@@ -54,10 +54,28 @@ pub(super) fn enabled() -> bool {
                 None => super::wayland::session() && !proprietary_nvidia(),
             };
             #[cfg(feature = "ladybird-bridge")]
-            let wanted = wanted && elaris::ladybird::gpu_frames_supported();
+            if wanted && !elaris::ladybird::gpu_frames_supported() {
+                // Vulkan did not start, so every page is painted on the CPU.
+                CPU_FALLBACK.store(true, Ordering::Release);
+                return false;
+            }
             wanted
         })
     }
+}
+
+/// Set once frames that should have gone through the GPU are painted on the CPU instead: Vulkan
+/// did not start, the Compositor could not share a dmabuf, or Rune could not import one. It stays
+/// set, so the interface can tell the user once and let them close the notice.
+#[cfg(target_os = "linux")]
+static CPU_FALLBACK: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Whether pages are painted on the CPU because the GPU path failed, not because it was off.
+pub(crate) fn cpu_fallback() -> bool {
+    #[cfg(target_os = "linux")]
+    return CPU_FALLBACK.load(Ordering::Acquire);
+    #[cfg(not(target_os = "linux"))]
+    false
 }
 
 /// Whether the proprietary NVIDIA driver is loaded. Its Vulkan dmabuf export and modifier support
@@ -95,6 +113,9 @@ pub(crate) struct GpuSurface {
     #[cfg_attr(not(feature = "ladybird-bridge"), allow(dead_code))]
     #[cfg(target_os = "macos")]
     completed: Arc<AtomicU64>,
+    /// The sRGB colour the hosted layer paints behind the page's content (`set_layer_background`).
+    #[cfg(target_os = "macos")]
+    background: Arc<std::sync::Mutex<Option<[f32; 4]>>>,
     #[cfg(target_os = "linux")]
     linux: Arc<Linux>,
 }
@@ -254,6 +275,8 @@ impl GpuSurface {
             native: NativeSurface::new(),
             #[cfg(target_os = "macos")]
             completed: Arc::new(AtomicU64::new(0)),
+            #[cfg(target_os = "macos")]
+            background: Arc::default(),
             #[cfg(target_os = "linux")]
             linux: Arc::default(),
         }
@@ -272,6 +295,7 @@ impl GpuSurface {
             return;
         }
         if bitmap {
+            CPU_FALLBACK.store(true, Ordering::Release);
             self.set_hosted(false);
         }
         super::wake_all_windows();
@@ -339,6 +363,33 @@ impl GpuSurface {
             self.native
                 .set_layer(layer.as_ref().map(remote_layer::Host::as_ptr))
         };
+        self.apply_layer_background();
+    }
+
+    /// Paints `rgba` (sRGB) behind the hosted layer's content. The window leaves the layer's whole
+    /// place transparent, so while the page resizes to a new size the part its last frame doesn't
+    /// cover would show the window behind it. Main thread only.
+    #[cfg(target_os = "macos")]
+    pub(crate) fn set_layer_background(&self, rgba: [f32; 4]) {
+        let mut background = self
+            .background
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if background.replace(rgba) != Some(rgba) {
+            drop(background);
+            self.apply_layer_background();
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    fn apply_layer_background(&self) {
+        let background = *self
+            .background
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if let (Some(rgba), Some(layer)) = (background, self.native.layer()) {
+            remote_layer::set_background(std::ptr::from_ref(&*layer).cast(), rgba);
+        }
     }
 
     /// Whether the frames can show in a subsurface of their own (Wayland).
@@ -491,8 +542,15 @@ impl GpuSurface {
                         stride: dmabuf.stride,
                         modifier: dmabuf.modifier,
                     };
-                    let buffer =
-                        Arc::new(DmabufBuffer::new(plane, [width, height], dmabuf.format)?);
+                    // A driver that cannot import the buffer leaves the CPU to show the page.
+                    let Ok(buffer) = DmabufBuffer::new(plane, [width, height], dmabuf.format)
+                        .inspect_err(|error| {
+                            eprintln!("Elaris: Rune cannot import a GPU frame: {error}")
+                        })
+                    else {
+                        return Ok(Shown::NeedsBitmap);
+                    };
+                    let buffer = Arc::new(buffer);
                     buffers.insert(key, Arc::clone(&buffer));
                     buffer
                 }
@@ -655,6 +713,24 @@ mod remote_layer {
     impl Host {
         pub(super) fn as_ptr(&self) -> NonNull<std::ffi::c_void> {
             NonNull::from(&*self.0).cast()
+        }
+    }
+
+    #[link(name = "CoreGraphics", kind = "framework")]
+    unsafe extern "C" {
+        fn CGColorCreateGenericRGB(r: f64, g: f64, b: f64, a: f64) -> *mut AnyObject;
+        fn CGColorRelease(color: *mut AnyObject);
+    }
+
+    /// Fills `layer` with `rgba` behind its content.
+    pub(super) fn set_background(layer: *const std::ffi::c_void, [r, g, b, a]: [f32; 4]) {
+        // SAFETY: `layer` points to a live CALayer, held by the caller; the colour is created and
+        // released here, and the layer retains its own copy.
+        unsafe {
+            let layer: &AnyObject = &*layer.cast();
+            let color = CGColorCreateGenericRGB(r.into(), g.into(), b.into(), a.into());
+            let _: () = msg_send![layer, setBackgroundColor: color];
+            CGColorRelease(color);
         }
     }
 

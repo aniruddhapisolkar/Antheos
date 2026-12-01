@@ -158,6 +158,8 @@ impl AppState {
             downloads_open: false,
             site_permissions_open: false,
             site_controls_anchor: None,
+            #[cfg(elaris_ui = "macos")]
+            glass_mirror_frame: None,
             customize: None,
             site_controls_page: crate::site_controls::SiteControlsPage::Main,
             site_action_done: None,
@@ -170,6 +172,7 @@ impl AppState {
             sidebar,
             hover_highlight: None,
             animated_icon_hover: None,
+            animated_icon_pressed: None,
             animated_icon_runs: Default::default(),
             animated_icon_sequence: 0,
             context_menu_hover: None,
@@ -227,13 +230,16 @@ impl AppState {
             zoom_chip: None,
             toasts: Default::default(),
             close_prompt: None,
+            cpu_notice_dismissed: false,
             navigation_menu: None,
             context_menu: None,
             recently_closed: Vec::new(),
             closing_tabs: None,
         };
         state.browser.split_view_limit = state.settings.split_view_limit;
-        state.browser.set_default_zoom(state.settings.page_zoom);
+        state
+            .browser
+            .set_zoom_preferences(state.settings.page_zoom, &state.settings.site_zoom);
         #[cfg(not(test))]
         state
             .browser
@@ -314,7 +320,7 @@ impl AppState {
     /// Marks an empty window as private before any page opens in it.
     pub(crate) fn make_private(&mut self) {
         debug_assert!(self.browser.tabs().is_empty());
-        self.browser.private = true;
+        self.browser.enter_private_mode();
         mark_private_window(self.window_id);
     }
 
