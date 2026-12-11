@@ -929,6 +929,7 @@ fn new_windows_open_the_sidebar_as_it_was_last_left() {
         .unwrap()
         .rect;
     let (x, y) = (handle[0] + handle[2] / 2.0, handle[1] + handle[3] / 2.0);
+    let saved_width = runtime.state.sidebar.width + 40.0;
     runtime.pointer_move(x, y);
     runtime.pointer_down(x, y);
     runtime.frame(0.0);
@@ -939,10 +940,10 @@ fn new_windows_open_the_sidebar_as_it_was_last_left() {
     runtime.update(crate::ui::toggle_sidebar);
 
     let settings = &runtime.state.settings;
-    assert_eq!(settings.sidebar_width, Some(300));
+    assert_eq!(settings.sidebar_width, Some(saved_width as u16));
     assert!(settings.sidebar_collapsed);
     let sidebar = crate::ui::SidebarState::remembered(settings);
-    assert_eq!(sidebar.width, 300.0);
+    assert_eq!(sidebar.width, saved_width);
     assert!(sidebar.collapsed);
 }
 

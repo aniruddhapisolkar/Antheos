@@ -12,8 +12,8 @@ use antheos_ui_kit::{Kit, PaletteFocus, PaletteSeed};
 use antheos_core::appearance::{AccentColor, BackgroundColor, GlassStyle};
 use antheos_core::settings::Settings;
 
-/// The hue every neutral leans toward, a cool grey.
-const HUE: f32 = 265.0;
+/// The default chrome uses warm, low-chroma neutrals.
+const HUE: f32 = 56.0;
 /// The most a glass window's tint covers, at full blur: the glass stays visible through it.
 const GLASS_MAX_TINT: f32 = 0.55;
 /// Native internal pages sit just above the window tint while still letting glass show through.
@@ -71,6 +71,7 @@ pub(crate) struct Theme {
     pub(crate) press: Color,
     /// The active tab, raised above the sidebar.
     pub(crate) tab_active: Color,
+    pub(crate) tab_outline: Color,
     pub(crate) tab_active_shadow: Color,
     /// A tab lifted for a reorder, including inactive tabs.
     pub(crate) tab_drag: Color,
@@ -250,14 +251,14 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
     if dark {
         Theme {
             dark,
-            window: neutral(0.185, 0.004).alpha(alpha),
-            page: neutral(0.232, 0.005),
-            internal_page: neutral(0.232, 0.005)
+            window: neutral(0.195, 0.014).alpha(alpha),
+            page: neutral(0.232, 0.010),
+            internal_page: neutral(0.232, 0.010)
                 .alpha((alpha + INTERNAL_PAGE_OPACITY_BOOST).min(1.0)),
-            settings_surface: neutral(0.255, 0.006),
+            settings_surface: neutral(0.267, 0.012),
             separator: oklcha(1.0, 0.0, 0.0, 0.07),
-            text: ink(0.955, 0.003),
-            text_muted: ink(0.81, 0.008),
+            text: ink(0.963, 0.011),
+            text_muted: ink(0.81, 0.018),
             icon: ink(0.82, 0.006),
             accent,
             build_badge_dev_fill: oklch(0.85, 0.18, 90.0),
@@ -267,20 +268,21 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
             build_badge_edge: oklch(1.0, 0.0, 0.0).alpha(0.5),
             #[cfg(not(antheos_ui = "linux"))]
             window_control: oklcha(1.0, 0.0, 0.0, 0.16),
-            address_field: neutral(0.24, 0.006).alpha(field_alpha),
+            address_field: neutral(0.265, 0.012).alpha(field_alpha),
             control_border: neutral(0.56, 0.015),
             focus: accent,
             danger: oklch(0.72, 0.16, 25.0),
             selection,
             hover: neutral(0.66, 0.008).alpha(0.08),
             press: neutral(0.66, 0.008).alpha(0.13),
-            tab_active: neutral(0.36, 0.009).alpha(chrome_alpha),
+            tab_active: neutral(0.345, 0.014).alpha(chrome_alpha),
+            tab_outline: accent.alpha(0.48),
             tab_active_shadow: oklcha(0.0, 0.0, 0.0, 0.3),
             tab_drag: neutral(0.32, 0.009).alpha(chrome_alpha),
             tab_drop_indicator: accent,
             overlay_scrim: oklcha(0.0, 0.0, 0.0, 0.16),
-            overlay_panel: neutral(0.255, 0.006),
-            overlay_glass: neutral(0.255, 0.006).alpha(OVERLAY_GLASS_ALPHA),
+            overlay_panel: neutral(0.255, 0.014),
+            overlay_glass: neutral(0.255, 0.014).alpha(OVERLAY_GLASS_ALPHA),
             overlay_border: oklcha(1.0, 0.0, 0.0, 0.11),
             overlay_shadow: oklcha(0.0, 0.0, 0.0, 0.55),
             // Translucent so the glass beneath reads through. Rune blends in linear light, where a
@@ -295,11 +297,11 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
     } else {
         Theme {
             dark,
-            window: neutral(0.947, 0.008).alpha(alpha),
+            window: neutral(0.936, 0.018).alpha(alpha),
             page: oklch(1.0, 0.0, 0.0),
-            internal_page: oklch(1.0, 0.0, 0.0)
+            internal_page: neutral(0.988, 0.008)
                 .alpha((alpha + INTERNAL_PAGE_OPACITY_BOOST).min(1.0)),
-            settings_surface: neutral(0.975, 0.004),
+            settings_surface: neutral(0.967, 0.013),
             separator: neutral(0.2, 0.02).alpha(0.08),
             text: ink(0.2, 0.008),
             text_muted: ink(0.38, 0.016),
@@ -312,20 +314,21 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
             build_badge_edge: oklch(1.0, 0.0, 0.0).alpha(0.5),
             #[cfg(not(antheos_ui = "linux"))]
             window_control: neutral(0.2, 0.02).alpha(0.16),
-            address_field: neutral(0.985, 0.004).alpha(field_alpha),
+            address_field: neutral(0.975, 0.010).alpha(field_alpha),
             control_border: neutral(0.55, 0.015),
             focus: accent,
             danger: oklch(0.55, 0.2, 27.0),
             selection,
             hover: neutral(0.2, 0.02).alpha(0.06),
             press: neutral(0.2, 0.02).alpha(0.1),
-            tab_active: oklch(1.0, 0.0, 0.0).alpha(chrome_alpha),
+            tab_active: neutral(0.989, 0.006).alpha(chrome_alpha),
+            tab_outline: accent.alpha(0.34),
             tab_active_shadow: neutral(0.2, 0.02).alpha(0.18),
             tab_drag: neutral(0.968, 0.009).alpha(chrome_alpha),
             tab_drop_indicator: accent,
             overlay_scrim: neutral(0.2, 0.02).alpha(0.12),
-            overlay_panel: neutral(0.995, 0.002),
-            overlay_glass: neutral(0.995, 0.002).alpha(OVERLAY_GLASS_ALPHA),
+            overlay_panel: neutral(0.99, 0.009),
+            overlay_glass: neutral(0.99, 0.009).alpha(OVERLAY_GLASS_ALPHA),
             overlay_border: neutral(0.2, 0.02).alpha(0.12),
             overlay_shadow: neutral(0.2, 0.02).alpha(0.2),
             overlay_selected: neutral(0.2, 0.02).alpha(0.07),
@@ -384,7 +387,7 @@ fn accent_values(accent: AccentColor) -> (f32, f32, f32) {
 
 /// The sidebar left of the page: its width at launch, and the range dragging its edge keeps it
 /// in.
-pub(crate) const SIDEBAR_WIDTH: f32 = 260.0;
+pub(crate) const SIDEBAR_WIDTH: f32 = 236.0;
 /// The sidebar opens, closes, and glides at its edge on one smooth, bounce-free spring.
 pub(crate) const SIDEBAR_PEEK_MOTION: SpringPair = SpringPair::new(SIDEBAR_TOGGLE, SIDEBAR_TOGGLE);
 /// Never narrower than the header, whose buttons must all fit.
@@ -682,6 +685,11 @@ pub(super) fn overlay_reveal(reduced_motion: bool) -> Transition {
     .springs(PRESENCE)
 }
 
+pub(crate) const BRAND_MARK_SIZE: f32 = 48.0;
+pub(crate) const NEW_TAB_SEARCH_WIDTH: f32 = 290.0;
+pub(crate) const NEW_TAB_TITLE: antheos_ui::TextStyle =
+    antheos_ui::TextStyle::new(30.0, 600.0).lh(36.0);
+
 /// Headings for native pages. Compact labels and body copy use Rune’s type scale.
 pub(crate) const PAGE_TITLE: antheos_ui::TextStyle =
     antheos_ui::TextStyle::new(26.0, 600.0).lh(32.0);
@@ -759,7 +767,7 @@ pub(crate) const KEYCAP_SIZE: f32 = 20.0;
 pub(crate) const SHORTCUT_FIELD_HEIGHT: f32 = FIELD_HEIGHT - 8.0;
 
 /// The floating search palette and its compact result rows.
-pub(crate) const OMNIBOX_WIDTH: f32 = 680.0;
+pub(crate) const OMNIBOX_WIDTH: f32 = 560.0;
 pub(crate) const OMNIBOX_MAX_HEIGHT: f32 = 500.0;
 /// Gap above the omnibox panel, which is anchored to the top of the window.
 pub(crate) const OMNIBOX_TOP_OFFSET: f32 = 96.0;
@@ -773,12 +781,12 @@ pub(crate) const OMNIBOX_PADDING: f32 = space::S1 + space::S1 / 2.0;
 pub(crate) const OMNIBOX_INPUT_HEIGHT: f32 = OMNIBOX_SEARCH_BUTTON_HEIGHT + 2.0 * space::S2;
 pub(crate) const OMNIBOX_ROW_HEIGHT: f32 = 40.0;
 pub(crate) const OMNIBOX_INPUT_TEXT: antheos_ui::TextStyle =
-    antheos_ui::TextStyle::new(18.0, 400.0);
+    antheos_ui::TextStyle::new(16.0, 450.0);
 pub(crate) const OMNIBOX_BORDER_WIDTH: f32 = 1.0;
 /// The ring around the toolbar field while it is being edited with no suggestions below.
 pub(crate) const OMNIBOX_FOCUS_BORDER_WIDTH: f32 = 2.0;
-pub(crate) const OMNIBOX_SHADOW_Y: f32 = 16.0;
-pub(crate) const OMNIBOX_SHADOW_BLUR: f32 = 22.0;
+pub(crate) const OMNIBOX_SHADOW_Y: f32 = 10.0;
+pub(crate) const OMNIBOX_SHADOW_BLUR: f32 = 18.0;
 /// How strongly the omnibox frosts the interface behind it where there's no Liquid Glass, and
 /// how much of its tint shows over that.
 pub(crate) const OMNIBOX_BACKDROP_BLUR: f32 = 24.0;
@@ -935,7 +943,7 @@ pub(crate) const MENU_NAV_RADIUS: f32 = MENU_ITEM_RADIUS - MENU_INSET;
 
 /// Rows in the tab list, and the new-tab and appearance buttons that share their shape.
 pub(crate) const ROW_HEIGHT: f32 = 34.0;
-pub(crate) const ROW_RADIUS: f32 = radius::LG;
+pub(crate) const ROW_RADIUS: f32 = radius::MD;
 pub(crate) const ROW_PADDING: f32 = space::S2;
 pub(crate) const ROW_GAP: f32 = space::S2;
 pub(crate) const TAB_GAP: f32 = space::S1;

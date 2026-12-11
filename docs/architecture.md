@@ -27,7 +27,7 @@ connection and writes session files, so neither page work nor browser-data write
 | `src/ui/sidebar/drag.rs` and `drag/` | Shared tab drag state transitions, axis-specific drop geometry and behavior tests. |
 | `src/ui/horizontal_tabs.rs` | Horizontal tab strip, overflow scrolling and navigation toolbar. |
 | `src/ui/sidebar/tabs.rs` and `tabs/` | Tab section rendering and sidebar tab context actions. |
-| `src/ui/components/` | Shared controls: icon buttons and rows, menus and popovers, the hover highlight, animated icons, the hairline rule, page building blocks and the grain texture. |
+| `src/ui/components/` | Shared controls: icon buttons and rows, menus and popovers, the hover highlight, animated icons, the hairline rule, and native page building blocks. |
 | `src/ui/icons/` | One module per interface icon, plus the search providers' brand marks. |
 | `src/input.rs` | Translates Antheos UI pointer, wheel and key input into Ladybird input. |
 | `src/ui/` | Antheos UI views for the toolbar, sidebar, omnibox, floating find and site permissions popovers, viewport, native pages and shared theme. |

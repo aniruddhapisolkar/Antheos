@@ -13,6 +13,7 @@ pub(super) fn leading(state: &AppState, theme: &Theme, reduced: bool) -> Option<
     let (name, glyph) = match state.omnibox.scope {
         Scope::All => return None,
         Scope::Bookmarks => ("Bookmarks", &crate::ui::icons::STAR),
+        Scope::Tabs => ("Tabs", &crate::ui::icons::OPEN_TAB),
         Scope::Commands => ("Commands", &crate::ui::icons::KEYBOARD),
     };
     let toolbar = state.toolbar_address_bar();
@@ -46,6 +47,7 @@ pub(super) fn leading(state: &AppState, theme: &Theme, reduced: bool) -> Option<
             .focusable(true)
             .on_press_tx(|state: &mut AppState, tx| {
                 state.omnibox.set_scope(Scope::All);
+                state.request_history_search();
                 tx.animated();
                 tx.focus("omnibox-input", false);
             })
@@ -77,6 +79,7 @@ pub(super) fn editor(state: &AppState, suggestions: &[Suggestion], theme: &Theme
     let placeholder = match state.omnibox.scope {
         Scope::All => "Search or type a URL",
         Scope::Bookmarks => "Search bookmarks",
+        Scope::Tabs => "Search open tabs",
         Scope::Commands => "Run a command",
     };
     let mut field = text_input(&state.omnibox.input, style);

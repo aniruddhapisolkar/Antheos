@@ -72,6 +72,14 @@ impl super::AppState {
     }
 
     pub(crate) fn open_omnibox(&mut self, mode: omnibox::Mode) {
+        self.open_scoped_omnibox(mode, Scope::All);
+    }
+
+    pub(crate) fn open_tab_search(&mut self) {
+        self.open_scoped_omnibox(omnibox::Mode::Current, Scope::Tabs);
+    }
+
+    fn open_scoped_omnibox(&mut self, mode: omnibox::Mode, scope: Scope) {
         // A mini window has no address bar to type into.
         if self.mini {
             return;
@@ -80,7 +88,7 @@ impl super::AppState {
         self.page_menu = Default::default();
         self.downloads_open = false;
         self.omnibox.mode = mode;
-        let use_active_url = mode == omnibox::Mode::Current;
+        let use_active_url = mode == omnibox::Mode::Current && scope == Scope::All;
         let query = if use_active_url {
             self.browser
                 .active_tab()
@@ -92,6 +100,7 @@ impl super::AppState {
         };
         self.omnibox
             .open(&query, use_active_url && !query.is_empty());
+        self.omnibox.set_scope(scope);
         self.request_history_search();
         self.address_error = None;
     }
@@ -198,6 +207,11 @@ impl super::AppState {
     /// Computes the suggestions from the cache key's inputs, reading nothing else.
     fn compute_suggestions(&self, key: &SuggestionCacheKey) -> Vec<Suggestion> {
         let query = key.query.trim();
+        match key.scope {
+            Scope::Tabs => return omnibox::tab_suggestions(query, self.browser.tabs()),
+            Scope::Commands => return omnibox::command_suggestions(query),
+            Scope::All | Scope::Bookmarks => {}
+        }
         let history = self
             .storage
             .as_ref()
@@ -211,17 +225,8 @@ impl super::AppState {
                 }
             });
         let bookmarks = self.bookmark_hints();
-        match key.scope {
-            Scope::Bookmarks => {
-                return omnibox::bookmark_suggestions(
-                    query,
-                    self.browser.tabs(),
-                    &bookmarks,
-                    &history,
-                );
-            }
-            Scope::Commands => return omnibox::command_suggestions(query),
-            Scope::All => {}
+        if key.scope == Scope::Bookmarks {
+            return omnibox::bookmark_suggestions(query, self.browser.tabs(), &bookmarks, &history);
         }
         let mut suggestions = omnibox::suggestions(
             query,
@@ -258,7 +263,8 @@ impl super::AppState {
     }
 
     pub(crate) fn request_history_search(&self) {
-        if !self.browser.private
+        if matches!(self.omnibox.scope, Scope::All | Scope::Bookmarks)
+            && !self.browser.private
             && let Some(storage) = &self.storage
             && let Err(error) = storage.history().request_search(self.omnibox.query())
         {

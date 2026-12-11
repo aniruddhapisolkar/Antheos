@@ -66,9 +66,8 @@ fn every_visible_entry_has_its_row_and_every_row_its_entry() {
         ("horizontal tabs", |state| {
             state.settings.tab_layout = TabLayout::Horizontal;
         }),
-        ("grain on, glass off", |state| {
-            state.settings.grain_enabled = true;
-            state.settings.glass_enabled = false;
+        ("glass on", |state| {
+            state.settings.glass_enabled = true;
         }),
         ("memory saver off", |state| {
             state.settings.memory_saver = antheos_memory_saver::MemorySaver::Off;
@@ -128,16 +127,16 @@ fn search_finds_titles_keywords_and_shortcuts_and_skips_hidden_rows() {
     assert!(shortcut.target.starts_with("shortcut-"));
     assert!(first("zzzz-no-such-setting").is_none());
 
-    // Grain's strength has no row while grain is off, so it can't be a result.
-    let hits = search("grain intensity", &state, CATEGORIES);
-    assert!(
-        hits.iter()
-            .all(|hit| hit.target != "setting-grain-intensity")
-    );
-    let mut grainy = AppState::new(None);
-    grainy.settings.grain_enabled = true;
-    let hits = search("grain intensity", &grainy, CATEGORIES);
-    assert_eq!(hits[0].target, "setting-grain-intensity");
+    #[cfg(not(antheos_ui = "linux"))]
+    {
+        assert!(first("glass style").is_none_or(|hit| hit.target != "setting-glass-style"));
+        let mut glass = AppState::new(None);
+        glass.settings.glass_enabled = true;
+        assert_eq!(
+            search("glass style", &glass, CATEGORIES)[0].target,
+            "setting-glass-style",
+        );
+    }
 }
 
 #[test]

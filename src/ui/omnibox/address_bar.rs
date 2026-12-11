@@ -49,7 +49,14 @@ pub(in crate::ui) fn address_bar(
     // one borderless surface.
     let suggestions = state.suggestions();
     let bounds = cx.window_layout("horizontal-address-bar");
-    let hangs = bounds.is_some() && (!suggestions.is_empty() || state.address_error.is_some());
+    let status = state.address_error.as_deref().or_else(|| {
+        if suggestions.is_empty() {
+            super::empty_message(state.omnibox.scope)
+        } else {
+            None
+        }
+    });
+    let hangs = bounds.is_some() && (!suggestions.is_empty() || status.is_some());
     let radius = theme::HORIZONTAL_FIELD_RADIUS;
     bar = bar
         .px(theme::HORIZONTAL_EDIT_PADDING)
@@ -73,7 +80,14 @@ pub(in crate::ui) fn address_bar(
         .child(editor(state, &suggestions, theme));
     overlays.push(dismiss_layer(state));
     if let Some(bounds) = bounds.filter(|_| hangs) {
-        overlays.push(suggestions_panel(state, cx, theme, &suggestions, bounds));
+        overlays.push(suggestions_panel(
+            state,
+            cx,
+            theme,
+            &suggestions,
+            status,
+            bounds,
+        ));
     }
     bar
 }
@@ -162,6 +176,7 @@ fn suggestions_panel(
     cx: &Cx<AppState>,
     theme: &Theme,
     suggestions: &[Suggestion],
+    status: Option<&str>,
     [x, y, width, height]: [f32; 4],
 ) -> El {
     let radius = theme::HORIZONTAL_FIELD_RADIUS;
@@ -192,9 +207,11 @@ fn suggestions_panel(
             theme,
             available - 2.0 * theme::TOOLBAR_RESULTS_PADDING,
         ));
-    match &state.address_error {
-        Some(error) => panel.child(
-            text(error)
+    match status {
+        Some(message) => panel.child(
+            text(message)
+                .key("omnibox-status")
+                .py(theme::TOOLBAR_RESULTS_PADDING)
                 .font(type_::LABEL)
                 .color(theme.text_muted)
                 .px(theme::ROW_PADDING),

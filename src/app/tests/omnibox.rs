@@ -60,6 +60,68 @@ fn window_on(url: &str) -> antheos_ui::Runtime<AppState> {
 }
 
 #[test]
+fn tab_search_only_switches_existing_tabs() {
+    for layout in [
+        antheos_core::settings::TabLayout::Vertical,
+        antheos_core::settings::TabLayout::Horizontal,
+    ] {
+        let mut window = window_on("https://reader.example");
+        window.state.settings.tab_layout = layout;
+        let first = window.state.browser.active_tab().unwrap().id();
+        let docs = window
+            .state
+            .browser
+            .open_tab("https://docs.example/guide")
+            .unwrap();
+        let history = window
+            .state
+            .browser
+            .open_tab(InternalPage::History.address())
+            .unwrap();
+        window.update(|state, _| state.activate(first));
+        window.update(crate::app::search_tabs);
+        window.frame(0.0);
+        assert_eq!(window.state.omnibox.scope, omnibox::Scope::Tabs);
+        assert!(window.state.omnibox.query().is_empty());
+        assert_eq!(window.state.suggestions().len(), 3);
+
+        window.key(KeyEvent {
+            key: Key::Text("missing.example".into()),
+            mods: Mods::default(),
+        });
+        window.frame(0.0);
+        assert!(window.state.suggestions().is_empty());
+        assert!(
+            window
+                .elements()
+                .iter()
+                .any(|el| el.key.as_deref() == Some("omnibox-status"))
+        );
+        window.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        assert_eq!(window.state.browser.active_tab().unwrap().id(), first);
+        assert!(window.state.omnibox.open);
+
+        window.update(|state, _| state.omnibox.input.replace_text("docs"));
+        window.frame(0.0);
+        assert_eq!(
+            window.state.suggestions()[0].action,
+            Action::SwitchTab(docs)
+        );
+        window.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        assert_eq!(window.state.browser.active_tab().unwrap().id(), docs);
+        assert_eq!(window.state.browser.tabs().len(), 3);
+        assert!(window.state.browser.tab(history).is_some());
+        assert!(!window.state.omnibox.open);
+    }
+}
+
+#[test]
 fn a_new_tab_shows_the_omnibox_the_moment_it_opens() {
     let mut window = window_on("https://one.example");
     window.update(crate::app::new_tab);

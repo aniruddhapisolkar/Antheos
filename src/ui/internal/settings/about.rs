@@ -2,10 +2,8 @@
 
 //! Antheos branding, build versions and open source acknowledgements.
 
-use std::sync::{Arc, OnceLock};
-
 use antheos_ui::tok::{space, type_};
-use antheos_ui::{El, Image, ImageCache, Link, LinkPaint, Span, col, el, rich, row, text};
+use antheos_ui::{El, Link, LinkPaint, Span, col, el, rich, row, text};
 
 use crate::app::AppState;
 use crate::ui::internal::PageContext;
@@ -14,7 +12,6 @@ use crate::ui::theme::{self, Theme};
 use super::versions;
 
 const LADYBIRD_URL: &str = "https://ladybird.org";
-const LOGO_SIZE: f32 = 48.0;
 const BUILD_BADGE_HEIGHT: f32 = 16.0;
 const BUILD_BADGE_RIGHT_OVERHANG: f32 = 8.0;
 const BUILD_BADGE_BOTTOM_OVERHANG: f32 = 8.0;
@@ -61,9 +58,9 @@ fn brand_mark(channel: BuildChannel, theme: &Theme) -> El {
     );
     let mut mark = el()
         .key("about-logo")
-        .size(LOGO_SIZE, LOGO_SIZE)
+        .size(theme::BRAND_MARK_SIZE, theme::BRAND_MARK_SIZE)
         .center()
-        .pixels(antheos_logo())
+        .pixels(crate::ui::brand::mark())
         .role("img")
         .label(description);
     if let (Some(label), Some((fill, text_color))) = (label, channel.badge_colors(theme)) {
@@ -120,19 +117,6 @@ fn acknowledgements(theme: &Theme) -> El {
     });
 
     super::settings_rows(theme, [credit])
-}
-
-fn antheos_logo() -> &'static antheos_ui::Pixels {
-    static LOGO: OnceLock<Image> = OnceLock::new();
-    LOGO.get_or_init(|| {
-        let cache = ImageCache::new(Arc::new(crate::engine::wake_all_windows));
-        cache.load_scaled(
-            &include_bytes!("../../../../assets/brand-kit/logo/logo-color.svg")[..],
-            LOGO_SIZE,
-            3.0,
-        )
-    })
-    .pixels()
 }
 
 #[derive(Clone, Copy)]

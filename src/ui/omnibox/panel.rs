@@ -34,21 +34,19 @@ pub(crate) fn view(
         .child(editor(state, &suggestions, theme));
 
     // Only something worth saying takes a line under the input; the keys speak for themselves.
-    let status = match suggestions.len() {
-        0 if state.omnibox.scope == Scope::Bookmarks => Some("No matching bookmarks"),
-        0 if state.omnibox.scope == Scope::Commands => Some("No matching commands"),
-        0 => state.address_error.as_deref(),
-        _ => None,
-    }
-    .map(|message| {
-        row()
-            .key("omnibox-status")
-            .w_full()
-            .h(theme::OMNIBOX_ROW_HEIGHT)
-            .px(theme::ROW_PADDING)
-            .center_y()
-            .child(text(message).font(type_::LABEL).color(theme.text_muted))
-    });
+    let status = suggestions
+        .is_empty()
+        .then(|| super::empty_message(state.omnibox.scope).or(state.address_error.as_deref()))
+        .flatten()
+        .map(|message| {
+            row()
+                .key("omnibox-status")
+                .w_full()
+                .h(theme::OMNIBOX_ROW_HEIGHT)
+                .px(theme::ROW_PADDING)
+                .center_y()
+                .child(text(message).font(type_::LABEL).color(theme.text_muted))
+        });
     let available =
         (height - theme::OMNIBOX_TOP_OFFSET - theme::FIELD_PADDING).min(theme::OMNIBOX_MAX_HEIGHT);
     let results_limit = available - theme::OMNIBOX_INPUT_HEIGHT - 2.0 * theme::OMNIBOX_PADDING;
@@ -67,6 +65,7 @@ pub(crate) fn view(
         .label(match state.omnibox.scope {
             Scope::All => "Search and navigation",
             Scope::Bookmarks => "Search bookmarks",
+            Scope::Tabs => "Search open tabs",
             Scope::Commands => "Command palette",
         })
         .child(input)

@@ -31,8 +31,7 @@ pub(super) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
     let window_size = cx
         .layout_size("window")
         .unwrap_or([super::WINDOW_MIN_SIZE.0, super::WINDOW_MIN_SIZE.1]);
-    let mut window =
-        super::window_surface(state, &theme, cfg!(antheos_ui = "linux"), cx.env().scale);
+    let mut window = super::window_surface(state, &theme, cfg!(antheos_ui = "linux"));
     if fullscreen {
         window = window.child(page);
     } else if cfg!(antheos_ui = "linux") {

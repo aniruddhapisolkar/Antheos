@@ -63,6 +63,7 @@ pub(super) fn results(
         .key(match state.omnibox.scope {
             Scope::All => "omnibox-result-rows",
             Scope::Bookmarks => "omnibox-result-rows-bookmarks",
+            Scope::Tabs => "omnibox-result-rows-tabs",
             Scope::Commands => "omnibox-result-rows-commands",
         })
         .w_full()

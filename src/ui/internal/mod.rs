@@ -99,7 +99,7 @@ fn page(page: InternalPage) -> Page {
 }
 
 pub(crate) use self::menu::context_menu;
-pub(crate) use self::settings::ABOUT_CATEGORY as SETTINGS_ABOUT;
+pub(crate) use self::new_tab::view as new_tab_view;
 
 pub(crate) fn view(
     state: &AppState,
@@ -122,7 +122,7 @@ pub(crate) fn view(
     let page = match route {
         InternalRoute::Page(route) => match page(*route).view {
             Some(view) => view(&mut cx),
-            None => return new_tab::view(&cx),
+            None => return new_tab_view(theme),
         },
         InternalRoute::NotFound(address) => not_found(address, theme),
     };

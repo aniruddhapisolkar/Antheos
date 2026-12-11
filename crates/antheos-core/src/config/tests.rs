@@ -910,32 +910,31 @@ fn site_force_dark_rejects_noncanonical_hosts_and_values() {
 }
 
 #[test]
-fn glass_style_and_grain_default_round_trip_and_reject_bad_values() {
+fn glass_defaults_and_old_grain_keys_remain_compatible() {
     let defaults = parse("").unwrap().settings;
     assert_eq!(defaults.glass_style, GlassStyle::Frosted);
     assert_eq!(defaults.tint_opacity, 20);
-    assert!(!defaults.grain_enabled);
-    assert_eq!(defaults.grain, 40);
+    assert!(!defaults.glass_enabled);
 
     let path = std::env::temp_dir().join(format!(
         "antheos-config-glass-{}-{}.toml",
         std::process::id(),
         NEXT_TEMP_FILE.fetch_add(1, Ordering::Relaxed)
     ));
-    fs::write(&path, DEFAULT_CONFIG).expect("write initial config");
+    fs::write(&path, "[appearance]\ngrain_enabled = true\ngrain = 60\n")
+        .expect("write legacy config");
     write_change(&path, &SettingsChange::GlassStyle(GlassStyle::Liquid)).unwrap();
-    write_change(&path, &SettingsChange::GrainEnabled(true)).unwrap();
-    write_change(&path, &SettingsChange::Grain(60)).unwrap();
     let loaded = load_or_create(&path).expect("reload changed config");
     assert_eq!(loaded.settings.glass_style, GlassStyle::Liquid);
-    assert!(loaded.settings.grain_enabled);
-    assert_eq!(loaded.settings.grain, 60);
+    assert!(loaded.issues.is_empty());
+    let written = fs::read_to_string(&path).unwrap();
+    assert!(written.contains("grain_enabled = true"));
+    assert!(written.contains("grain = 60"));
     fs::remove_file(path).expect("remove glass config");
 
     let invalid = parse("[appearance]\nglass_style = 'clear'\ngrain = 101").unwrap();
     assert_eq!(invalid.settings.glass_style, GlassStyle::Frosted);
-    assert_eq!(invalid.settings.grain, 40);
-    assert_eq!(invalid.issues.len(), 2);
+    assert_eq!(invalid.issues.len(), 1);
 }
 
 #[test]

@@ -325,7 +325,7 @@ pub(super) fn tab_view(state: &AppState, tab: &Tab, theme: &Theme) -> El {
         tab,
     );
     if active {
-        tile = tile.fill(theme.tab_active);
+        tile = tile.fill(theme.tab_active).border(1.0, theme.tab_outline);
     } else if state.tab_selected(id) {
         tile = tile.fill(theme.tab_drag);
     } else if section == TabSection::Favourite {

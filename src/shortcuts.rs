@@ -33,6 +33,7 @@ pub(crate) enum Shortcut {
     TogglePin,
     /// Open the omnibox with the active page address selected.
     FocusOmnibox,
+    SearchTabs,
     /// Copy the active page's address, and confirm with a toast.
     CopyAddress,
     Find,
@@ -108,6 +109,7 @@ const DEFAULTS: &[Binding] = &[
     bind(Shortcut::ClosePinnedTab, 'w', true),
     bind(Shortcut::TogglePin, 'p', true),
     bind(Shortcut::FocusOmnibox, 'l', false),
+    bind(Shortcut::SearchTabs, 'a', true),
     bind(Shortcut::CopyAddress, 'c', true),
     bind(Shortcut::Find, 'f', false),
     bind(Shortcut::FindNext, 'g', false),
@@ -185,6 +187,7 @@ const GROUPS: &[(&str, &[(Shortcut, &str)])] = &[
             (Shortcut::NewWindow, "New window"),
             (Shortcut::NewPrivateWindow, "New private window"),
             (Shortcut::NewTab, "New tab"),
+            (Shortcut::SearchTabs, "Search open tabs"),
             (Shortcut::ReopenClosedTab, "Reopen closed tab"),
             (Shortcut::Close, "Close tab"),
             (Shortcut::SleepTab, "Hibernate tab"),
@@ -264,6 +267,7 @@ const NAMES: &[(Shortcut, &str)] = &[
     (Shortcut::ClosePinnedTab, "close_pinned_tab"),
     (Shortcut::TogglePin, "toggle_pin"),
     (Shortcut::FocusOmnibox, "focus_address_bar"),
+    (Shortcut::SearchTabs, "search_tabs"),
     (Shortcut::CopyAddress, "copy_address"),
     (Shortcut::Find, "find"),
     (Shortcut::FindNext, "find_next"),
@@ -654,6 +658,7 @@ pub(crate) fn dispatch_with_repeat(
         #[cfg(target_os = "macos")]
         Shortcut::OpenHistory if ui::viewport::redo(state, tx) => {}
         Shortcut::FocusOmnibox => focus_omnibox(state, tx),
+        Shortcut::SearchTabs => app::search_tabs(state, tx),
         Shortcut::CopyAddress => copy_address(state, tx),
         Shortcut::Find => state.open_find(tx),
         Shortcut::FindNext | Shortcut::FindPrevious => {

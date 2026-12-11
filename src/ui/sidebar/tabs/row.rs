@@ -307,7 +307,9 @@ pub(super) fn tab_row(
             state.open_context_menu(Some(id), press);
         });
     match style {
-        TabRowStyle::Standalone if active => row = row.fill(theme.tab_active),
+        TabRowStyle::Standalone if active => {
+            row = row.fill(theme.tab_active).border(1.0, theme.tab_outline)
+        }
         TabRowStyle::Standalone if state.tab_drag.is_hidden(id) || state.tab_selected(id) => {
             row = row.fill(theme.tab_drag);
         }
@@ -323,13 +325,6 @@ pub(super) fn tab_row(
             });
         }
         TabRowStyle::Standalone | TabRowStyle::Grouped { .. } => {}
-    }
-    if active && matches!(style, TabRowStyle::Standalone) {
-        row = row.shadow(
-            theme::ACTIVE_SHADOW_Y,
-            theme::ACTIVE_SHADOW_BLUR,
-            theme.tab_active_shadow,
-        );
     }
     if matches!(style, TabRowStyle::Standalone) && split::marked(state, id) {
         row = row.child(split::marker(id, active, false, theme));

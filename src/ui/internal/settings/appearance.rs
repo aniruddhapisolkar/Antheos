@@ -2,10 +2,13 @@
 
 use antheos_ui::tok::space;
 use antheos_ui::tok::type_;
-use antheos_ui::{Drag, El, Key, Phase, col, el, row, text, text_input};
+#[cfg(not(antheos_ui = "linux"))]
+use antheos_ui::{Drag, Phase};
+use antheos_ui::{El, Key, col, el, row, text, text_input};
 use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
+#[cfg(not(antheos_ui = "linux"))]
 use crate::platform::haptics::{self, Haptic};
 use crate::ui::components::menu::Dropdown;
 use crate::ui::components::widgets::{row_title, switch_kit};
@@ -23,9 +26,13 @@ use super::visual;
 const ACCENT_SWATCH_SIZE: f32 = 36.0;
 const ACCENT_DOT_SIZE: f32 = 20.0;
 const ACCENT_GAP: f32 = 5.0;
+#[cfg(not(antheos_ui = "linux"))]
 const SLIDER_HEIGHT: f32 = 22.0;
+#[cfg(not(antheos_ui = "linux"))]
 const SLIDER_TRACK: f32 = 4.0;
+#[cfg(not(antheos_ui = "linux"))]
 const SLIDER_KNOB: f32 = 16.0;
+#[cfg(not(antheos_ui = "linux"))]
 const SLIDER_TRAVEL: f32 = theme::PAGE_CONTROL_WIDTH - SLIDER_KNOB;
 
 const LAYOUT: Entry = Entry::new(
@@ -88,15 +95,6 @@ const TRANSPARENCY: Entry = Entry::new(
 )
 .keywords(&["opacity", "tint", "glass"])
 .when(glass_on);
-const GRAIN: Entry =
-    Entry::new("grain", "Grain", "A still noise over the window.").keywords(&["noise", "texture"]);
-const GRAIN_INTENSITY: Entry = Entry::new(
-    "grain-intensity",
-    "Grain intensity",
-    "How strong the noise is.",
-)
-.keywords(&["noise", "strength"])
-.when(grain_on);
 const FONT: Entry = Entry::new(
     "font",
     "Interface font",
@@ -115,10 +113,6 @@ fn glass_on(state: &AppState) -> bool {
     state.settings.glass_enabled
 }
 
-fn grain_on(state: &AppState) -> bool {
-    state.settings.grain_enabled
-}
-
 pub(super) const ENTRIES: &[&Entry] = &[
     &LAYOUT,
     &PAGE_STYLE,
@@ -131,8 +125,6 @@ pub(super) const ENTRIES: &[&Entry] = &[
     &GLASS_STYLE,
     #[cfg(not(antheos_ui = "linux"))]
     &TRANSPARENCY,
-    &GRAIN,
-    &GRAIN_INTENSITY,
     &FONT,
     &REDUCE_MOTION,
 ];
@@ -142,6 +134,7 @@ pub(super) fn sections(cx: &mut PageContext) -> Vec<El> {
         layout(cx),
         colours(cx),
         window_colour(cx),
+        #[cfg(not(antheos_ui = "linux"))]
         material(cx),
         fonts(cx),
         motion(cx),
@@ -298,38 +291,9 @@ fn glass_rows(cx: &PageContext, kit: &antheos_ui_kit::Kit) -> Vec<El> {
     rows
 }
 
-/// What the window is made of: glass and grain, each with its strength while on.
+#[cfg(not(antheos_ui = "linux"))]
 fn material(cx: &mut PageContext) -> El {
-    let state = cx.state;
-    let kit = switch_kit(&cx.kit);
-    #[cfg(not(antheos_ui = "linux"))]
-    let mut rows = glass_rows(cx, &kit);
-    #[cfg(antheos_ui = "linux")]
-    let mut rows = Vec::new();
-    let grain = antheos_ui_kit::Switch::new(state.settings.grain_enabled)
-        .standard()
-        .label("Grain")
-        .hide_label()
-        .on_toggle_tx(|state: &mut AppState, tx| {
-            state.set_grain_enabled(!state.settings.grain_enabled);
-            tx.animated();
-        })
-        .build(&kit);
-    rows.push(toggle(cx, &GRAIN, grain));
-    if grain_on(state) {
-        rows.push(setting(
-            cx,
-            &GRAIN_INTENSITY,
-            percent_slider(
-                state,
-                cx.theme,
-                "grain-slider",
-                "Intensity",
-                |state| state.settings.grain,
-                |state, value| state.set_grain(value),
-            ),
-        ));
-    }
+    let rows = glass_rows(cx, &switch_kit(&cx.kit));
     section("Material", cx.theme, rows)
 }
 
@@ -517,6 +481,7 @@ fn accent_color_control(selected: AccentColor, theme: &Theme) -> El {
 }
 
 /// Writes a slider value, snapping once as it reaches either end.
+#[cfg(not(antheos_ui = "linux"))]
 fn set_with_haptic(
     state: &mut AppState,
     value: u8,
@@ -531,6 +496,7 @@ fn set_with_haptic(
 }
 
 /// A 0 through 100 slider for the value `get` reads from the state and `set` writes back.
+#[cfg(not(antheos_ui = "linux"))]
 fn percent_slider(
     state: &AppState,
     theme: &Theme,
@@ -590,6 +556,7 @@ fn percent_slider(
 }
 
 /// The 0 through 100 value under a pointer `x` points from the slider's left edge.
+#[cfg(not(antheos_ui = "linux"))]
 fn slider_value_at(x: f32) -> u8 {
     (((x - SLIDER_KNOB / 2.0) / SLIDER_TRAVEL).clamp(0.0, 1.0) * 100.0).round() as u8
 }

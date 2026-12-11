@@ -4,6 +4,7 @@
 //! colours and measurements live in `theme`.
 
 mod bookmarks;
+mod brand;
 pub(crate) mod components;
 mod cpu_notice;
 pub(crate) mod customize;
@@ -119,7 +120,7 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
     let titlebar_inset = cx.titlebar_inset();
     #[cfg(antheos_ui = "linux")]
     let titlebar_inset = 0.0;
-    let mut window = window_surface(state, &theme, horizontal, cx.env().scale);
+    let mut window = window_surface(state, &theme, horizontal);
     #[cfg(antheos_ui = "linux")]
     if !horizontal && state.titlebar.reveals_on_hover() {
         window = sidebar::header::observe_top_edge(window);
@@ -309,7 +310,7 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
 }
 
 /// The window's background, glass included, laid out as a column or a row.
-fn window_surface(state: &AppState, theme: &theme::Theme, vertical: bool, scale: f32) -> El {
+fn window_surface(state: &AppState, theme: &theme::Theme, vertical: bool) -> El {
     let mut window = if vertical { col() } else { row() }
         .key("window")
         .w_full()
@@ -344,11 +345,6 @@ fn window_surface(state: &AppState, theme: &theme::Theme, vertical: bool, scale:
                 .opacity(if glass_enabled { 1.0 } else { 0.0 })
                 .fill(theme.window),
         )
-        .child(components::grain::layer(
-            state.settings.grain_enabled,
-            state.settings.grain,
-            scale,
-        ))
 }
 
 pub(crate) fn glass_material(style: GlassStyle) -> SystemMaterial {

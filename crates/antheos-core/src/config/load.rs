@@ -277,18 +277,6 @@ pub fn parse(contents: &str) -> Result<ConfigLoad, String> {
             defaults.glass_style
         });
     }
-    if let Some(value) = bool_value(&document, "appearance", "grain_enabled", &mut issues) {
-        settings.grain_enabled = value;
-    }
-    if let Some(value) = integer_value(&document, "appearance", "grain", &mut issues) {
-        if (0..=100).contains(&value) {
-            settings.grain = value as u8;
-        } else {
-            issues.push(format!(
-                "Invalid value for [appearance].grain: {value}; expected 0 through 100"
-            ));
-        }
-    }
     if let Some(value) = integer_value(&document, "pages", "zoom", &mut issues) {
         if (30..=500).contains(&value) {
             settings.page_zoom = value as u16;

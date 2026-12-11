@@ -348,8 +348,6 @@ pub fn write_change(path: &Path, change: &SettingsChange) -> Result<(), String> 
         SettingsChange::BackgroundOpacity(value) => {
             ("appearance", "background_opacity", value.to_string())
         }
-        SettingsChange::GrainEnabled(value) => ("appearance", "grain_enabled", value.to_string()),
-        SettingsChange::Grain(value) => ("appearance", "grain", value.to_string()),
         SettingsChange::ForceDark(value) => ("pages", "force_dark", value.to_string()),
         SettingsChange::ReduceMotion(value) => ("performance", "reduce_motion", value.to_string()),
         SettingsChange::MemorySaver(value) => {
@@ -364,7 +362,6 @@ pub fn write_change(path: &Path, change: &SettingsChange) -> Result<(), String> 
     };
     let new_value = if section == "content_blocking"
         || key == "glass"
-        || key == "grain_enabled"
         || key == "reduce_motion"
         || key == "force_dark"
         || key == "bookmarks_bar"
@@ -385,7 +382,7 @@ pub fn write_change(path: &Path, change: &SettingsChange) -> Result<(), String> 
         Value::from(value == "true")
     } else if matches!(
         key,
-        "tint_opacity" | "background_opacity" | "grain" | "max_panes" | "zoom" | "sidebar_width"
+        "tint_opacity" | "background_opacity" | "max_panes" | "zoom" | "sidebar_width"
     ) {
         Value::from(
             value

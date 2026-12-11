@@ -133,6 +133,8 @@ pub(super) fn page(
         if let Some(swipe) = state.browser.swipe().filter(|swipe| swipe.tab == tab.id()) {
             page = page.child(swipe_indicator(swipe, theme));
         }
+    } else if side == 0 && state.browser.tabs().is_empty() && !state.is_mini() {
+        page = page.child(crate::ui::internal::new_tab_view(theme));
     }
     page = page.children(super::arrange::grip(state, theme, side, reduced_motion));
     page = page.child_exit(if reduced_motion {

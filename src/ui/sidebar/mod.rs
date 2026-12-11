@@ -523,6 +523,10 @@ fn body(
                 .center_y()
                 .children(super::downloads::visible_trigger(state, theme))
                 .child(super::bookmarks::sidebar_button(state, theme, overlays))
+                .children(
+                    (!state.browser.tabs().is_empty())
+                        .then(|| super::omnibox::tab_search_button(theme)),
+                )
                 .child(el().grow(1.0))
                 .child(
                     crate::ui::components::controls::icon_button(

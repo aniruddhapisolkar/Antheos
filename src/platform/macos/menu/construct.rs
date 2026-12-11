@@ -244,6 +244,7 @@ pub(crate) fn install(app: antheos_ui::AppHandle<AppState>) {
             shortcut_item("Reset Page Zoom", Shortcut::ResetZoom),
             shortcut_item("View Page Source", Shortcut::ViewSource),
             shortcut_item("Toggle Sidebar", Shortcut::ToggleSidebar),
+            shortcut_item("Search Open Tabs…", Shortcut::SearchTabs),
             separator(),
             item("Split Left", Action::SplitLeft, "", false),
             item("Split Right", Action::SplitRight, "", false),

@@ -53,6 +53,9 @@ pub(super) fn navigation_contents(
 ) -> Vec<El> {
     let mut contents: Vec<_> = header::navigation(state, theme).collect();
     contents.push(omnibox::address_bar(state, cx, theme, reduced, overlays));
+    if !state.browser.tabs().is_empty() {
+        contents.push(omnibox::tab_search_button(theme));
+    }
     contents.extend(bookmarks::expand_button(state, theme));
     contents.extend(downloads::visible_trigger(state, theme));
     contents

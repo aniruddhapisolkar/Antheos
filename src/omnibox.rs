@@ -15,6 +15,7 @@ const MAX_HISTORY_SUGGESTIONS: usize = 3;
 const MAX_BOOKMARK_SUGGESTIONS: usize = 3;
 /// How many bookmarks the bookmarks scope lists at once.
 const MAX_BOOKMARK_SCOPE_RESULTS: usize = 50;
+const MAX_TAB_SCOPE_RESULTS: usize = 40;
 /// How many commands the command palette lists at once.
 const MAX_COMMAND_RESULTS: usize = 50;
 /// How much must be typed before a bookmarked site becomes the top hit, so one letter never
@@ -50,22 +51,23 @@ pub(crate) enum Mode {
     New,
 }
 
-/// What the omnibox searches: everything, only bookmarks, or the browser's commands.
+/// What the omnibox searches.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Scope {
     #[default]
     All,
     Bookmarks,
+    Tabs,
     /// The command palette: every browser action, run by name.
     Commands,
 }
 
 impl Scope {
-    /// Tab swaps everything and bookmarks; the palette goes back to everything.
+    /// Tab swaps everything and bookmarks. From the other scopes it returns to everything.
     pub(crate) fn toggled(self) -> Scope {
         match self {
             Scope::All => Scope::Bookmarks,
-            Scope::Bookmarks | Scope::Commands => Scope::All,
+            Scope::Bookmarks | Scope::Tabs | Scope::Commands => Scope::All,
         }
     }
 }
@@ -141,7 +143,7 @@ impl State {
     /// Whether Enter opens the selected result: once something is typed or the selection moved.
     /// An empty field's first result only suggests, so the highlight waits for this too.
     pub(crate) fn armed(&self) -> bool {
-        !self.input.text.trim().is_empty() || self.selection_moved
+        self.scope == Scope::Tabs || !self.input.text.trim().is_empty() || self.selection_moved
     }
 
     /// The inline completion, while its rest is still selected after what was typed. Moving the
@@ -570,6 +572,28 @@ pub(crate) fn bookmark_suggestions(
                 glyph: Glyph::Bookmark,
                 action,
             }
+        })
+        .collect()
+}
+
+/// Search only tabs in the current window. Sort equal matches in tab order and build rows only
+/// for the matches the UI can display.
+pub(crate) fn tab_suggestions(query: &str, tabs: &[Tab]) -> Vec<Suggestion> {
+    let query = query.trim().to_ascii_lowercase();
+    let mut matching: Vec<_> = tabs
+        .iter()
+        .filter_map(|tab| match_score(&query, tab.label(), &tab.url).map(|score| (score, tab)))
+        .collect();
+    matching.sort_by_key(|(score, _)| *score);
+    matching
+        .into_iter()
+        .take(MAX_TAB_SCOPE_RESULTS)
+        .map(|(_, tab)| Suggestion {
+            section: Section::Navigate,
+            title: tab.label().to_owned(),
+            detail: site_detail(tab.label(), &tab.url),
+            glyph: Glyph::Page,
+            action: Action::SwitchTab(tab.id()),
         })
         .collect()
 }

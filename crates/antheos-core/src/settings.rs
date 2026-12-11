@@ -610,10 +610,6 @@ pub struct Settings {
     pub background_color: Option<BackgroundColor>,
     /// How much of `background_color` shows in the window, 0 through 100.
     pub background_opacity: u8,
-    /// Whether the still noise over the window is shown. It works with or without glass.
-    pub grain_enabled: bool,
-    /// How strong the still noise is, 0 through 100.
-    pub grain: u8,
     pub reduce_motion: bool,
     pub memory_saver: antheos_memory_saver::MemorySaver,
     /// Sites whose tabs Memory Saver never puts to sleep, as [`antheos_memory_saver::site_of`] names them.
@@ -658,19 +654,17 @@ impl Default for Settings {
             show_dock_tag: true,
             split_view_limit: 2,
             split_all_titles: true,
-            accent_color: AccentColor::Blue,
+            accent_color: AccentColor::default(),
             search_engine: SearchEngine::Google,
             custom_search_engines: Vec::new(),
             download_directory: DownloadDirectory::Default,
             hide_idle_downloads_button: false,
             startup: StartupMode::RestoreSession,
-            glass_enabled: true,
+            glass_enabled: false,
             glass_style: GlassStyle::Frosted,
             tint_opacity: 20,
             background_color: None,
             background_opacity: 85,
-            grain_enabled: false,
-            grain: 40,
             reduce_motion: false,
             memory_saver: antheos_memory_saver::MemorySaver::default(),
             keep_awake_sites: Vec::new(),
@@ -802,14 +796,6 @@ impl Settings {
         self.background_opacity = opacity.min(100);
     }
 
-    pub fn set_grain_enabled(&mut self, enabled: bool) {
-        self.grain_enabled = enabled;
-    }
-
-    pub fn set_grain(&mut self, grain: u8) {
-        self.grain = grain.min(100);
-    }
-
     pub fn set_reduce_motion(&mut self, enabled: bool) {
         self.reduce_motion = enabled;
     }
@@ -866,8 +852,6 @@ pub enum SettingsChange {
     TintOpacity(u8),
     BackgroundColor(Option<BackgroundColor>),
     BackgroundOpacity(u8),
-    GrainEnabled(bool),
-    Grain(u8),
     ReduceMotion(bool),
     ForceDark(bool),
     /// Adds or removes one host's force-dark override.
@@ -920,7 +904,7 @@ mod tests {
     #[test]
     fn defaults_are_sensible_and_download_paths_are_validated() {
         let settings = Settings::default();
-        assert_eq!(settings.accent_color, AccentColor::Blue);
+        assert_eq!(settings.accent_color, AccentColor::Purple);
         assert_eq!(settings.search_engine, SearchEngine::Google);
         assert_eq!(settings.download_directory, DownloadDirectory::Default);
         assert_eq!(settings.startup, StartupMode::RestoreSession);

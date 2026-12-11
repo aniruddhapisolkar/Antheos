@@ -118,7 +118,10 @@ pub(crate) fn submit_omnibox(state: &mut AppState, tx: &mut Tx) {
     let suggestions = state.suggestions();
     if let Some(suggestion) = suggestions.get(state.omnibox.selected).cloned() {
         state.choose_suggestion(suggestion, tx);
-    } else if state.omnibox.scope != omnibox::Scope::Commands {
+    } else if !matches!(
+        state.omnibox.scope,
+        omnibox::Scope::Commands | omnibox::Scope::Tabs
+    ) {
         state.submit_omnibox();
         if state.address_error.is_none() {
             state.omnibox.close();
@@ -140,6 +143,11 @@ pub(crate) fn open_from_launcher(state: &mut AppState, tx: &mut Tx) {
 
 pub(crate) fn search_bookmarks(state: &mut AppState, tx: &mut Tx) {
     state.open_bookmark_search();
+    tx.focus("omnibox-input", false);
+}
+
+pub(crate) fn search_tabs(state: &mut AppState, tx: &mut Tx) {
+    state.open_tab_search();
     tx.focus("omnibox-input", false);
 }
 
@@ -227,10 +235,11 @@ pub(crate) fn omnibox_input_key(state: &mut AppState, event: &KeyEvent, tx: &mut
         Key::Tab if plain => {
             let scope = state.omnibox.scope.toggled();
             state.omnibox.set_scope(scope);
+            state.request_history_search();
             tx.animated();
             true
         }
-        // Deleting past the start of an empty query leaves the bookmarks or command scope.
+        // Backspace on an empty scoped query returns to general search.
         Key::Backspace
             if state.omnibox.scope != omnibox::Scope::All
                 && state.omnibox.input.text.is_empty() =>

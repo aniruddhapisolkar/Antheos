@@ -125,8 +125,8 @@ impl BackgroundColor {
 /// The interface accent used for focus, selection and emphasized controls.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AccentColor {
-    #[default]
     Blue,
+    #[default]
     Purple,
     Pink,
     Orange,
@@ -230,7 +230,7 @@ mod tests {
             assert!(!accent.label().is_empty());
             assert!(!accents[index + 1..].contains(&accent));
         }
-        assert_eq!(AccentColor::default(), AccentColor::Blue);
+        assert_eq!(AccentColor::default(), AccentColor::Purple);
         assert_eq!(AccentColor::from_config_key("invalid"), None);
     }
 }
