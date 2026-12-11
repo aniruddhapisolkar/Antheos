@@ -1,5 +1,42 @@
 # Benchmarks
 
+## Milestone 2 shell comparison
+
+This comparison uses the Milestone 1 commit `4daca901` and the Milestone 2 browser source on
+Linux x86_64 with Rust 1.98.0 and Mesa lavapipe software Vulkan. Both executables were built in
+the Cargo debug profile without Ladybird and stripped with `strip --strip-debug`.
+`shell-startup.py` alternates which build runs first. Six fresh and six reopened-profile
+launches per build render the default light shell at 1120 × 720 points, then read the built-in
+startup trace. The reopened case reuses the preceding launch's profile. OS and GPU caches
+remain warm across the comparison.
+
+| Metric | Profile | Milestone 1 | Milestone 2 |
+| --- | --- | ---: | ---: |
+| Application state construction | Fresh | 1.87 ms | 0.90 ms |
+| Application state construction | Reopened | 1.00 ms | 0.67 ms |
+| First UI poll | Fresh | 417.92 ms | 417.01 ms |
+| First UI poll | Reopened | 406.91 ms | 401.30 ms |
+| First offscreen frame | Fresh | 25.42 ms | 31.96 ms |
+| First offscreen frame | Reopened | 25.29 ms | 27.74 ms |
+| Passport load | Fresh | 0.14 ms | Removed |
+| Stripped shell executable | On disk | 143,891,424 bytes | 139,399,320 bytes |
+
+Times are medians. Executable size fell by 4,492,104 bytes, or 3.1%. First-poll timings
+overlapped substantially between the two builds. The new first frame draws the mark,
+wordmark and search control in the previously empty viewport and took longer in this
+software-rendered run. These measurements characterize the shell. Native time to a
+usable window, website rendering, battery use, installed application size and DMG size
+still require an Apple Silicon run with the full engine.
+
+Reproduce the comparison by building both revisions with `cargo build --locked --bin antheos`,
+copying each executable aside, and then running the script on the same host and renderer.
+
+```sh
+python3 benchmarks/shell-startup.py /path/to/before /path/to/after --runs 6 --output /tmp/antheos-shell-startup.json
+```
+
+[Raw samples and host metadata](results/milestone-2-shell-startup.json)
+
 For the alpha.5 restored-tab performance change and its measured limits, see the [alpha.5 performance report](alpha5-performance.md).
 For app launch time, see the [macOS startup benchmark](startup-macos.md) and its reproducible window-timing helper.
 For native browser-chrome profiling, use the [Antheos UI performance-run guide](ui-performance.md).

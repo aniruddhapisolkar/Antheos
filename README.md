@@ -31,6 +31,7 @@ distribution status.
 
 ## Project documentation
 
+- [Native interface and screenshots](docs/ui-design.md)
 - [Architecture](docs/architecture.md) and [configuration](docs/configuration.md)
 - [Private browsing](docs/private-browsing.md) and [content blocking](docs/content-blocking.md)
 - [Engine security maintenance](docs/ladybird-security-maintenance.md) and [release process](docs/release.md)
