@@ -37,7 +37,6 @@ impl Browser {
         if let Some(peek) = &self.peek {
             tab_ids.push(peek.page.id());
         }
-        tab_ids.extend(self.fetch_ids());
         let updates: Vec<Update> = self
             .engine
             .as_ref()
@@ -56,11 +55,6 @@ impl Browser {
                 self.tab(id)
                     .is_some_and(|tab| tab.pending_view_reset.is_some())
             }) {
-                continue;
-            }
-            if let Update::Tab(id, tab_update) = &update
-                && self.fetch_update(*id, tab_update)
-            {
                 continue;
             }
             match update {
@@ -338,8 +332,6 @@ impl Browser {
                 Update::ViewReset(..) => unreachable!("view reset barriers are handled above"),
             }
         }
-        polled.fetched = self.finish_fetches();
-        polled.changed |= !polled.fetched.is_empty();
         for id in self.visible_tabs().into_iter().flatten() {
             if let Some(tab) = self.tab_mut(id) {
                 let frames = tab.surface.frames();

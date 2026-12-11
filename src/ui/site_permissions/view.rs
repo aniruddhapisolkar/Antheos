@@ -70,9 +70,6 @@ pub(crate) fn view(
         theme,
         reduced: reduced_motion,
     };
-    let content = content(&panel, |state: &mut AppState, event, tx| {
-        let site = SiteControlPresentation::from_state(state);
-        state.apply_site_control(event, &site, tx);
-    });
+    let content = content(&panel, AppState::apply_site_control);
     layer.push(shell(theme, reduced_motion, content).absolute(x, y));
 }

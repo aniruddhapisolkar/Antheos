@@ -22,6 +22,8 @@ jobs:
       vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' &&
       ((github.event_name != 'release' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'release' && github.event.action == 'published' &&
+        vars.ANTHEOS_PUBLIC_RELEASE_COMMIT == github.sha &&
+        vars.ANTHEOS_LINUX_RELEASE_COMMIT == github.sha &&
         !contains(github.event.release.tag_name, '-alpha.') &&
         !contains(github.event.release.tag_name, 'canary')))
     runs-on: ubuntu-24.04
@@ -165,6 +167,7 @@ jobs:
     if: >-
       github.event_name == 'release' &&
       github.event.action == 'published' && vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' &&
+      vars.ANTHEOS_PUBLIC_RELEASE_COMMIT == github.sha &&
       !contains(github.event.release.tag_name, '-alpha.') &&
       !contains(github.event.release.tag_name, 'canary')
     runs-on: macos-15
@@ -215,6 +218,9 @@ jobs:
           python3 -m venv "$work/python"
           "$work/python/bin/pip" install --disable-pip-version-check 'cryptography==51.0.1'
           asset="Antheos-${version}-macos-arm64.dmg"
+          release="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          EXPECTED_PRERELEASE="$([[ "$release_channel" == beta ]] && echo true || echo false)" \
+            python3 -c 'import json,os,sys; r=json.load(sys.stdin); assert not r["draft"] and r.get("immutable") is True and r.get("prerelease") is (os.environ["EXPECTED_PRERELEASE"] == "true")' <<<"$release"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$work/assets"
           bundle_url="https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/beta/appcast.xml"
           if [ "$release_channel" = stable ]; then
@@ -275,9 +281,10 @@ jobs:
         !contains(github.event.release.tag_name, '-alpha.') &&
         !contains(github.event.release.tag_name, 'canary')) ||
        (github.event_name != 'release' && github.ref == 'refs/heads/main')) &&
-      needs.linux.result == 'success' &&
-      ((github.event_name == 'release' && needs.macos.result == 'success') ||
-       (github.event_name != 'release' && needs.macos.result == 'skipped'))
+      ((github.event_name == 'release' && needs.macos.result == 'success' &&
+        ((vars.ANTHEOS_LINUX_RELEASE_COMMIT == github.sha && needs.linux.result == 'success') ||
+         (vars.ANTHEOS_LINUX_RELEASE_COMMIT != github.sha && needs.linux.result == 'skipped'))) ||
+       (github.event_name != 'release' && needs.macos.result == 'skipped' && needs.linux.result == 'success'))
     runs-on: ubuntu-24.04
     environment:
       name: github-pages
@@ -301,9 +308,13 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           TAG: ${{ github.event.release.tag_name }}
+          LINUX_APPROVED_COMMIT: ${{ vars.ANTHEOS_LINUX_RELEASE_COMMIT }}
         run: |
           set -euo pipefail
           if [ "$EVENT" = release ]; then
+            test -s "site-artifacts/updates/macos/arm64/$([[ "$TAG" == *-beta.* ]] && echo beta || echo stable)/appcast.xml"
+          fi
+          if [ "$EVENT" = release ] && [ "$LINUX_APPROVED_COMMIT" = "$GITHUB_SHA" ]; then
             channels=(beta stable)
             if [[ "$TAG" == *-beta.* ]]; then
               channels=(beta)

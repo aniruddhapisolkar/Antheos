@@ -139,6 +139,18 @@ features = ["bundled"]
 [dependencies.tempfile]
 version = "3.27"
 
+[dependencies.blake3]
+workspace = true
+optional = true
+
+[dependencies.getrandom]
+version = "0.4"
+optional = true
+
+[dependencies.zeroize]
+workspace = true
+optional = true
+
 [dependencies.serde]
 version = "1"
 features = ["derive", "rc"]
@@ -208,6 +220,7 @@ features = [
 ]
 
 [features]
+password-vault-preview = ["dep:blake3", "dep:getrandom", "dep:zeroize"]
 update-preview = []
 sparkle = ["antheos-updater/sparkle"]
 sparkle-test-feed = ["sparkle", "antheos-updater/sparkle-test-feed"]

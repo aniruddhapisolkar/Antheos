@@ -58,8 +58,6 @@ pub(crate) struct BookmarksState {
     pub(crate) page: Page,
     /// Why the last change could not be made.
     pub(crate) error: Option<String>,
-    /// Pages fetched this run for their title and icon, which are never fetched again.
-    fetched: std::collections::HashSet<String>,
     /// Icons as the interface draws them, by bookmark, with the hash of the pixels they show.
     icons: std::cell::RefCell<std::collections::HashMap<BookmarkId, (u64, antheos_ui::Pixels)>>,
 }
@@ -318,118 +316,47 @@ impl AppState {
         }
     }
 
-    /// Fills in bookmarks' missing titles and icons: from what fetched pages found, from open tabs
-    /// showing bookmarked pages, and by fetching the pages of bookmarks on show that still lack
-    /// them. Reports whether any changed.
-    pub(super) fn poll_bookmark_details(&mut self, polled: &Polled, tx: &mut Tx) -> bool {
-        if self.browser.private || !self.bookmarks_ready() {
+    /// Learns missing bookmark details from regular tabs the user opened.
+    pub(super) fn poll_bookmark_details(&mut self, polled: &Polled) -> bool {
+        if self.browser.private || !self.bookmarks_ready() || !polled.changed {
             return false;
         }
-        let mut found: Vec<(String, Option<String>, Option<Favicon>)> = polled
-            .fetched
-            .iter()
-            .map(|fetched| {
-                (
-                    fetched.url.clone(),
-                    fetched.title.clone(),
-                    fetched.favicon.clone(),
-                )
-            })
-            .collect();
-        // Tabs only gain titles and icons in polls that changed something.
-        if polled.changed {
-            let bookmarks = self.bookmarks();
+        let mut changed = false;
+        {
+            let mut bookmarks = self.bookmarks();
             for tab in self.browser.tabs() {
-                if tab.loading || tab.is_internal() {
+                if tab.loading
+                    || tab.load_failed
+                    || tab.is_internal()
+                    || tab.committed_url.is_empty()
+                    || tab.committed_url != tab.url
+                {
                     continue;
                 }
-                let missing = bookmarks
-                    .links()
-                    .any(|link| link.url() == Some(tab.url.as_str()) && link.missing_details());
-                if missing {
-                    let favicon = tab
-                        .favicon_data
-                        .as_ref()
-                        .and_then(|icon| Favicon::new(icon.width, icon.height, &icon.rgba));
-                    let title = (!tab.title.trim().is_empty()).then(|| tab.title.clone());
-                    if title.is_some() || favicon.is_some() {
-                        found.push((tab.url.clone(), title, favicon));
-                    }
+                let missing = bookmarks.links().any(|link| {
+                    link.url() == Some(tab.committed_url.as_str()) && link.missing_details()
+                });
+                if !missing {
+                    continue;
                 }
+                let favicon = tab
+                    .favicon_data
+                    .as_ref()
+                    .and_then(|icon| Favicon::new(icon.width, icon.height, &icon.rgba));
+                let title = (!tab.title.trim().is_empty()).then_some(tab.title.as_str());
+                changed |= bookmarks.fill_details(&tab.committed_url, title, favicon.as_ref());
             }
-        }
-        let mut changed = false;
-        if !found.is_empty() {
+            if changed
+                && let Some(storage) = &self.storage
+                && let Err(error) = storage.save_bookmark_details(bookmarks.encode_toml())
             {
-                let mut bookmarks = self.bookmarks();
-                for (url, title, favicon) in &found {
-                    changed |= bookmarks.fill_details(url, title.as_deref(), favicon.as_ref());
-                }
-                if changed
-                    && let Some(storage) = &self.storage
-                    && let Err(error) = storage.save_bookmark_details(bookmarks.encode_toml())
-                {
-                    eprintln!("Antheos: {error}");
-                }
-            }
-            if changed {
-                self.bookmarks_changed();
+                eprintln!("Antheos: {error}");
             }
         }
-        let wanted: Vec<String> = self
-            .bookmarks_on_show()
-            .into_iter()
-            .filter(|url| !self.bookmarks.fetched.contains(url))
-            .collect();
-        for url in wanted {
-            if self.browser.fetch_page(&url) {
-                self.bookmarks.fetched.insert(url);
-            }
-        }
-        if self.browser.fetching() {
-            tx.wake_after(std::time::Duration::from_millis(500));
+        if changed {
+            self.bookmarks_changed();
         }
         changed
-    }
-
-    /// The addresses of links on show in the bar, the sidebar's menu or the bookmarks page that
-    /// still lack a title or icon.
-    fn bookmarks_on_show(&self) -> Vec<String> {
-        let bookmarks = self.bookmarks();
-        let mut shown: Vec<&Bookmark> = Vec::new();
-        let menu_open = self.bookmarks.sidebar_menu || !self.bookmarks.open_folders.is_empty();
-        if (self.horizontal_tabs() && !bookmarks.bar().is_empty()) || menu_open {
-            shown.extend(bookmarks.bar());
-        }
-        if let Some(folder) = self
-            .bookmarks
-            .open_folders
-            .last()
-            .and_then(|id| bookmarks.get(*id))
-        {
-            shown.extend(folder.children());
-        }
-        let on_page = self.browser.active_tab().is_some_and(|tab| {
-            tab.internal
-                == Some(antheos_core::internal::InternalRoute::Page(
-                    InternalPage::Bookmarks,
-                ))
-        });
-        if on_page {
-            let query = self.bookmarks.page.search.text.trim();
-            if query.is_empty() {
-                if let Some(folder) = bookmarks.get(self.bookmarks.page.folder) {
-                    shown.extend(folder.children());
-                }
-            } else {
-                shown.extend(bookmarks.search(query));
-            }
-        }
-        shown
-            .into_iter()
-            .filter(|bookmark| bookmark.missing_details())
-            .filter_map(|bookmark| bookmark.url().map(str::to_owned))
-            .collect()
     }
 
     /// A bookmark's icon as the interface draws it, made once per icon.

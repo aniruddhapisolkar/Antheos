@@ -214,6 +214,8 @@ impl AppState {
             tab_drag: crate::ui::TabDragState::default(),
             page_category: None,
             settings_search: TextEdit::default(),
+            #[cfg(feature = "password-vault-preview")]
+            passwords: super::passwords::Passwords::default(),
             site_filter: TextEdit::default(),
             shortcut_filter: TextEdit::default(),
             settings_reset_confirm: false,

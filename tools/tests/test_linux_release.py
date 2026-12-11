@@ -38,22 +38,28 @@ class LinuxReleaseTests(unittest.TestCase):
                 digest = hashlib.sha256(package.read_bytes()).hexdigest()
                 self.write(linux + suffix + ".sha256", f"{digest}  {package.name}\n".encode())
 
+    def test_publication_defaults_to_macos_even_when_linux_artifacts_exist(self):
+        self.stage_release()
+        self.assertEqual(
+            {path.parent.name for path in release_assets(self.root, VERSION)}, {"macos"}
+        )
+
     def test_both_linux_architectures_are_required(self):
         self.stage_release()
         self.write("macos/SIGNING-INFO.txt", b"internal signing marker")
-        assets = release_assets(self.root, VERSION)
+        assets = release_assets(self.root, VERSION, include_linux=True)
         self.assertEqual(len(assets), 13)
         self.assertNotIn("SIGNING-INFO.txt", {path.name for path in assets})
         arm = next(path for path in assets if path.name.endswith("-aarch64.AppImage"))
         arm.unlink()
         with self.assertRaisesRegex(ValueError, "Missing, empty, or invalid"):
-            release_assets(self.root, VERSION)
+            release_assets(self.root, VERSION, include_linux=True)
 
     def test_rejects_wrong_linux_checksum(self):
         self.stage_release()
         self.write(f"linux/Antheos-{VERSION}-linux-aarch64.AppImage", b"not the verified image")
         with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
-            release_assets(self.root, VERSION)
+            release_assets(self.root, VERSION, include_linux=True)
 
     def test_packager_uses_the_native_architecture(self):
         prefix = self.root / "prefix"

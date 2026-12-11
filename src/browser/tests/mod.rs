@@ -8,7 +8,6 @@ use crate::engine::FakeEngine;
 mod clipboard;
 mod downloads;
 mod engine;
-mod fetch;
 mod find;
 mod navigation;
 mod sleep;

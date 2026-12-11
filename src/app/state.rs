@@ -167,6 +167,8 @@ pub(crate) struct AppState {
     pub(crate) page_category: Option<&'static str>,
     /// The query typed into Settings' search field.
     pub(crate) settings_search: TextEdit,
+    #[cfg(feature = "password-vault-preview")]
+    pub(crate) passwords: super::passwords::Passwords,
     /// The host filter above Settings' list of saved site settings.
     pub(crate) site_filter: TextEdit,
     /// The filter above Settings' list of keyboard shortcuts.

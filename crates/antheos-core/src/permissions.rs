@@ -187,42 +187,13 @@ impl PermissionStore {
     }
 
     pub fn origin(url: &str) -> Option<String> {
-        let (scheme, rest) = url.trim().split_once("://")?;
-        let scheme = scheme.to_ascii_lowercase();
-        if scheme != "http" && scheme != "https" {
-            return None;
-        }
-        // On web addresses a backslash counts as a slash: any run of them before the host is
-        // skipped, and the next one ends it.
-        let rest = rest.trim_start_matches(['/', '\\']);
-        let authority = rest.split(['/', '\\', '?', '#']).next()?;
-        let authority = authority.rsplit('@').next()?;
-        if authority.is_empty() {
-            return None;
-        }
-        let authority = authority.to_ascii_lowercase();
-        let authority = match (
-            scheme.as_str(),
-            authority.strip_suffix(":80"),
-            authority.strip_suffix(":443"),
-        ) {
-            ("http", Some(host), _) => host,
-            ("https", _, Some(host)) => host,
-            _ => authority.as_str(),
-        };
-        Some(format!("{scheme}://{authority}"))
+        let url = http_url(url)?;
+        Some(url.origin().ascii_serialization())
     }
 
     /// Returns the canonical host from an HTTP(S) URL, matching host-scoped engine settings.
     pub fn host(url: &str) -> Option<String> {
-        let origin = Self::origin(url)?;
-        let (_, authority) = origin.split_once("://")?;
-        if authority.starts_with('[') {
-            let end = authority.find(']')?;
-            Some(authority[..=end].to_owned())
-        } else {
-            Some(authority.split(':').next()?.to_owned())
-        }
+        http_url(url)?.host_str().map(str::to_owned)
     }
 
     pub fn state(&self, origin: &str, kind: PermissionKind) -> PermissionState {
@@ -263,6 +234,11 @@ impl PermissionStore {
     }
 }
 
+fn http_url(input: &str) -> Option<url::Url> {
+    let url = url::Url::parse(input.trim()).ok()?;
+    matches!(url.scheme(), "http" | "https").then_some(url)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -297,6 +273,29 @@ mod tests {
             PermissionStore::host("https://\\user@home.example/"),
             Some("home.example".to_owned())
         );
+    }
+
+    #[test]
+    fn canonical_origins_keep_nondefault_ports_and_reject_invalid_addresses() {
+        for (address, expected) in [
+            (
+                "https://Bücher.example:443/a",
+                "https://xn--bcher-kva.example",
+            ),
+            ("https://[2001:0db8::1]:8443/", "https://[2001:db8::1]:8443"),
+            ("http://example.com:080/", "http://example.com"),
+        ] {
+            assert_eq!(PermissionStore::origin(address).as_deref(), Some(expected));
+        }
+        for address in [
+            "https://",
+            "https://example.com:65536/",
+            "https://bad host.example/",
+            "https://[not-an-address]/",
+            "blob:https://example.com/resource",
+        ] {
+            assert_eq!(PermissionStore::origin(address), None, "{address}");
+        }
     }
 
     #[test]

@@ -24,10 +24,7 @@ fn panel(state: &AppState, _: &mut Cx<AppState>) -> El {
             theme: &theme,
             reduced: true,
         },
-        |state: &mut AppState, event, tx| {
-            let site = SiteControlPresentation::from_state(state);
-            state.apply_site_control(event, &site, tx);
-        },
+        AppState::apply_site_control,
     );
     // Sized by its content, as the popover's root is.
     antheos_ui::row()
@@ -193,4 +190,72 @@ fn every_page_is_as_tall_as_the_native_popover_is_told() {
             );
         }
     }
+}
+
+#[test]
+fn stale_site_controls_cannot_change_the_replacement_origin() {
+    use crate::site_controls::SiteControlEvent;
+
+    const NEXT: &str = "https://other.example";
+    let mut runtime = open();
+    let old_panel = SiteControlPresentation::from_state(&runtime.state);
+    runtime.update(|state, _| {
+        let tab = state.browser.active_tab().unwrap().id();
+        state
+            .browser
+            .tab_mut(tab)
+            .unwrap()
+            .update(TabUpdate::NavigationCommitted(NEXT.into()));
+        state
+            .permission_store
+            .set(NEXT, PermissionKind::Camera, PermissionState::Block);
+        state
+            .permission_store
+            .set_autoplay(NEXT, Some(AutoplayPolicy::Block));
+        state.site_permissions_open = true;
+    });
+    runtime.update(move |state, tx| {
+        for event in [
+            SiteControlEvent::Permission(PermissionKind::Camera, PermissionState::Allow),
+            SiteControlEvent::Autoplay(Some(AutoplayPolicy::Allow)),
+            SiteControlEvent::ForceDark(SiteForceDark::ForceOn),
+            SiteControlEvent::Reset,
+        ] {
+            state.apply_site_control(event, &old_panel, tx);
+        }
+    });
+    let state = &runtime.state;
+    assert_eq!(
+        state.permission_store.state(NEXT, PermissionKind::Camera),
+        PermissionState::Block
+    );
+    assert_eq!(
+        state.permission_store.autoplay(NEXT),
+        Some(AutoplayPolicy::Block)
+    );
+    assert!(state.settings.site_force_dark.is_empty());
+    assert!(!state.site_permissions_open);
+}
+
+#[test]
+fn failed_https_navigation_has_no_connection_status() {
+    use crate::site_controls::Connection;
+
+    let mut runtime = open();
+    assert_eq!(
+        SiteControlPresentation::from_state(&runtime.state).connection,
+        Connection::Https
+    );
+    runtime.update(|state, _| {
+        let tab = state.browser.active_tab().unwrap().id();
+        state
+            .browser
+            .tab_mut(tab)
+            .unwrap()
+            .update(TabUpdate::LoadError("Page load failed".into()));
+    });
+    assert_eq!(
+        SiteControlPresentation::from_state(&runtime.state).connection,
+        Connection::Unavailable
+    );
 }

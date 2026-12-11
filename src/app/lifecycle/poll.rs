@@ -129,6 +129,8 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
     crate::ui::form_picker::poll(state, &mut polled, tx);
     let peek_changed = update_peek(state, previous_peek, clock, tx);
     close_site_controls_after_navigation(state, &polled);
+    #[cfg(feature = "password-vault-preview")]
+    let idle_changed = idle_changed | state.poll_passwords(clock, tx);
 
     let context_menu_changed = crate::ui::components::menu::poll_highlight(state, tx);
     let context_menu_open = state.context_menu().is_some()
@@ -175,7 +177,7 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
     state.note_tab_memory(&polled);
     let task_manager_changed = state.poll_task_manager(&mut polled, tx);
     state.poll_memory_saver(tx);
-    let bookmarks_changed = state.poll_bookmarks() | state.poll_bookmark_details(&polled, tx);
+    let bookmarks_changed = state.poll_bookmarks() | state.poll_bookmark_details(&polled);
     let fonts_changed = state.poll_installed_fonts();
     apply_page_updates(state, &mut polled, tx);
     // A poll commit lands at once unless asked, which would snap the load bar to its progress.

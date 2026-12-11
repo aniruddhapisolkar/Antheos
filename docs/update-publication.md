@@ -200,12 +200,14 @@ The normal release workflow continues to create a draft release after builds pas
 owner publishes that release, `release.published` triggers the update workflow. It accepts
 only valid beta or stable tags and requires the GitHub Release to be public, immutable, and to
 contain the exact versioned artifact with the expected digest and size. Alpha, canary, draft,
-missing-asset, and incomplete-architecture releases are never advertised.
+missing-asset, and incomplete Linux architecture sets are never advertised.
 
 For beta, metadata advances only the beta feeds. For stable, it advances both stable feeds and
 beta feeds; beta metadata allows a newer stable target. macOS stable publication signs the
 same notarized DMG separately for beta and stable appcasts. The workflows publish the Pages
-tree only after both Linux architecture jobs and the macOS validation have succeeded.
+tree after macOS validation. If `ANTHEOS_LINUX_RELEASE_COMMIT` names that release commit,
+both Linux architecture jobs must also succeed. For a macOS-only release, prior Linux feeds remain
+intact and scheduled Linux refreshes continue where a feed already exists.
 
 The scheduled workflow refreshes Linux timestamp/snapshot metadata every eight hours without
 building Antheos or Ladybird or changing target identities. It is disabled unless the explicit

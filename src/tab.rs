@@ -105,6 +105,7 @@ pub(crate) struct Tab {
     pub(crate) committed_url: String,
     pub(crate) title: String,
     pub(crate) loading: bool,
+    pub(crate) load_failed: bool,
     pub(crate) load_progress: LoadProgress,
     pub(crate) ime_caret: Option<[i32; 4]>,
     pub(crate) hovered_link: String,
@@ -211,6 +212,7 @@ impl Tab {
             committed_url: "about:blank".to_owned(),
             title: String::new(),
             loading: false,
+            load_failed: false,
             load_progress: LoadProgress::default(),
             ime_caret: None,
             hovered_link: String::new(),
@@ -269,6 +271,7 @@ impl Tab {
             committed_url: String::new(),
             title: route.title().to_owned(),
             loading: false,
+            load_failed: false,
             load_progress: LoadProgress::default(),
             ime_caret: None,
             hovered_link: String::new(),
@@ -515,6 +518,7 @@ impl Tab {
                 self.thumbnail = None;
                 self.clear_page_hover();
                 self.url = url;
+                self.load_failed = false;
                 self.error = None;
             }
             TabUpdate::NavigationCommitted(url) => {
@@ -522,6 +526,7 @@ impl Tab {
                 self.clear_page_hover();
                 self.url.clone_from(&url);
                 self.committed_url = url;
+                self.load_failed = false;
                 self.load_progress.reach(LoadProgress::COMMITTED);
                 self.private_site_permissions = None;
                 self.private_site_force_dark = SiteForceDark::FollowGlobal;
@@ -554,7 +559,7 @@ impl Tab {
                 self.can_go_back = back;
                 self.can_go_forward = forward;
             }
-            TabUpdate::LoadError(_) => {}
+            TabUpdate::LoadError(_) => self.load_failed = true,
             TabUpdate::Error(error) => self.error = Some(error),
         }
         true

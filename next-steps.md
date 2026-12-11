@@ -107,7 +107,41 @@ Read [the inherited readiness audit](docs/public-beta-readiness.md) and [engine 
   executable stripping on Apple Silicon. Measure the full installed bundle and signed DMG
   on that target.
 
-## Milestone 3 — security, privacy, credentials and release
+## Milestone 3 — implementation and release status
+
+The source now includes the threat model, privacy inventory, defensive fixes, a
+manual Keychain preview, and commit-specific distribution gates. Native release
+verification and the browser-to-engine credential integration remain open.
+
+| Area | Implemented | Still required |
+| --- | --- | --- |
+| Origin and UI authority | Shared HTTP(S) origin normalization uses WHATWG URL parsing. Site-control events use the tab, session mode and origin displayed by the panel. Superseded panels cannot apply permissions or autoplay to a replacement page. Connection details distinguish HTTP, HTTPS address and unavailable status. | Record signed-build sandbox and site isolation evidence. Verify TLS errors, redirects, mixed content, HTTPS upgrade behavior, local-file boundaries, download handling, and device prompts on native fixtures. |
+| Privacy | Removed hidden bookmark page loads. Regular open tabs still contribute titles and icons. Private windows remain outside ordinary bookmark enrichment, history and sessions. Security details show the content-blocking setting. | Run native filter, storage, cookie and worker isolation scenarios and clear-data flows. Capture automatic traffic and confirm destination, trigger, and fields for each request. |
+| Credentials | Opt-in local vault implements manual save, search, edit, delete, reuse detection, generation, and bounded JSON import/export. Operations request fresh device-owner authentication. The vault excludes private and headless sessions. | Test real Keychain and biometric/fallback authentication in a signed Mac build. Add an engine-backed credential-form contract with browser-owned frame and document identity before enabling automatic capture or autofill. |
+| Distribution | Public tags require recorded approval for the candidate commit. Linux packaging runs separately, and the exact approved commit controls Linux publication. Wrote a private reporting policy and reviewed update provenance instructions. | Verify reporting is enabled in GitHub administration. Build, sign, notarize, staple and install the exact Apple Silicon DMG. Record runtime and compatibility results, bundle size and performance. Publish only after the corresponding gates pass. |
+
+[Threat model](docs/threat-model.md) · [Network activity](docs/network-activity.md) ·
+[Password vault preview](docs/password-vault-preview.md) · [Release procedure](docs/release.md)
+
+### Milestone 3 verification
+
+- Linux x86_64 passed 868 default Rust tests with 1 ignored. The preview adds
+  3 isolated vault tests, all passing. Locked metadata, formatting, Cargo check,
+  Clippy with warnings denied, and the UI source check passed.
+- The contributor and packaging suite ran 144 tests with 1 skipped and no
+  failures. The modified workflow YAML and shell scripts parsed, and all 11
+  Ladybird patches apply to the recorded pin.
+- An Apple Silicon Rust cross-check passed with the password preview enabled.
+  This used a Linux cross-compiler and the Rust target, without linking or
+  running an Apple Silicon application. No DMG or signed update was published.
+- The default Linux shell gained two dependency-graph entries for the URL parser.
+  With both UI-only builds stripped, the shell went from 80,704,640 to 80,766,464
+  bytes. Three interleaved runs per build and profile on software Vulkan gave
+  first-poll medians of 426.39 → 431.00 ms for fresh profiles and
+  398.44 → 423.97 ms for reopened profiles, relative to `90243a88`. These
+  small samples do not establish a native startup trend.
+
+### Milestone 3 acceptance criteria
 
 1. **Write the threat model and close security gates.** Give engine helpers the minimum privileges and document broker boundaries. Verify actual sandbox and site isolation under native packaging. Keep OS processes, privileged UI, internal routes, downloads and local files separated from page content. Review FFI entry points, lifetime ownership, Rust `unsafe`, generated IPC message handling and authority for origin, frame and session identifiers. Verify HTTPS-first, cert errors, mixed content, cookie behavior, redirect and origin display, parseable external protocols, download safety and permissions. Evaluate a privacy-preserving phishing and malware reputation mechanism. Use negative and fuzz tests at the input-validation boundaries. If the current engine cannot meet the release gates, document the blocker and evaluate a mature alternative with its compatibility, security and licensing costs. Keep the checked-in pin explicit through that decision.
 2. **Prove the default privacy model.** Test filter updates, tracking protection, third-party cookies, storage partitioning, browser fingerprints, site exceptions and clear-data flows against fixtures and representative sites. Show accurate status in the site panel. Verify that private windows avoid normal history, suggestions, permissions persistence and credentials. Verify the documented behavior of files a user explicitly saves. Record every automatic network call, its trigger, destination, purpose and transmitted fields. Start with filter list downloads and authenticated updates, then capture DNS, certificate-related traffic and background engine requests. Keep telemetry and mandatory cloud services out.

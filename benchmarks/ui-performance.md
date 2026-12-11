@@ -4,15 +4,15 @@ Use the full native release browser with Ladybird for end-to-end runs. Keep an i
 
 ```sh
 run_dir="$(mktemp -d)"
-export ELARIS_LADYBIRD_LIB_DIR="/path/to/prebuilt/cpp-ladybird/lib"
-export ELARIS_LADYBIRD_RESOURCE_DIR="/path/to/prebuilt/Ladybird.app/Contents/Resources"
-export DYLD_LIBRARY_PATH="$ELARIS_LADYBIRD_LIB_DIR:/path/to/prebuilt/vcpkg_installed/arm64-osx-dynamic/lib"
+export ANTHEOS_LADYBIRD_LIB_DIR="/path/to/prebuilt/cpp-ladybird/lib"
+export ANTHEOS_LADYBIRD_RESOURCE_DIR="/path/to/prebuilt/Ladybird.app/Contents/Resources"
+export DYLD_LIBRARY_PATH="$ANTHEOS_LADYBIRD_LIB_DIR:/path/to/prebuilt/vcpkg_installed/arm64-osx-dynamic/lib"
 cargo build --release --locked --features 'ladybird-bridge,elaris-ui/frame-profile'
 
-ELARIS_DATA_DIR="$run_dir/data" \
-ELARIS_LADYBIRD_PROFILE_DIR="$run_dir/ladybird-profile" \
+ANTHEOS_DATA_DIR="$run_dir/data" \
+ANTHEOS_LADYBIRD_PROFILE_DIR="$run_dir/ladybird-profile" \
 RUNE_PERF_CAPTURE="$run_dir/raw-capture.json" \
-target/release/elaris "file://$PWD/docs/performance/captures/fixtures/static.html"
+target/release/antheos "file://$PWD/docs/performance/captures/fixtures/static.html"
 ```
 
 This builds the Rust browser against an existing Ladybird bridge and resources; it does not invoke the combined Ladybird build. Set the library, resource, and dependency paths to the artifacts for the machine under test.

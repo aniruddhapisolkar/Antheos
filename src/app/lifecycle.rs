@@ -49,6 +49,8 @@ pub(crate) fn start_workers(state: &mut AppState, waker: antheos_ui::Waker) {
     state.images = antheos_ui::ImageCache::new(waker.clone());
     state.filter_file_import.set_waker(waker.clone());
     state.custom_filter_validation.set_waker(waker.clone());
+    #[cfg(feature = "password-vault-preview")]
+    state.passwords.set_waker(waker.clone());
     // Rune's real-time replays call both the headless setup and the native ready hook.
     if std::mem::replace(&mut state.workers_started, true) {
         return;

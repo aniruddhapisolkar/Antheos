@@ -81,6 +81,9 @@ jobs:
         run: ./antheos patches check
       - name: Check package
         run: cargo check --locked
+      - name: Check the Keychain vault preview
+        if: runner.os == 'macOS'
+        run: cargo check --locked -p antheos --features password-vault-preview
       - name: Verify contributor UI setup
         if: github.event_name != 'workflow_dispatch' && matrix.os == 'ubuntu-26.04'
         run: ./antheos setup --ui --skip-system-deps

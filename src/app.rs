@@ -74,6 +74,8 @@ pub(crate) use memory_saver::freed as memory_saver_freed;
 mod fonts;
 mod mini;
 mod omnibox_actions;
+#[cfg(feature = "password-vault-preview")]
+pub(crate) mod passwords;
 mod performance_inspector;
 mod search_engines;
 mod session;

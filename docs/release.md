@@ -12,6 +12,18 @@ The [Release workflow](../.github/workflows/release.yml) builds macOS (Apple Sil
 Signed-in readers of this public repo can download Actions artifacts until expiration, even if
 there is no published release. Use a private delivery path for invited testers only.
 
+## Distribution gates
+
+Linux packages are built and tested as workflow artifacts. The publication jobs
+include them in GitHub Releases only when `ANTHEOS_LINUX_RELEASE_COMMIT` equals
+the tested commit and both Linux packaging jobs pass. Apply that approval after
+the Linux runtime and distribution checks for both architectures.
+
+Beta and stable tags require `ANTHEOS_PUBLIC_RELEASE_COMMIT` to name the approved
+source commit and `ANTHEOS_ENABLE_PUBLIC_UPDATES=approved`. Apply that approval
+after the [public beta gates](public-beta-readiness.md) pass. Signed test builds
+and draft alpha artifacts can be used for candidate verification.
+
 ## Cut a release
 
 1. Set the version in `Cargo.toml`, then merge it to `main` with CI green.
@@ -25,13 +37,14 @@ there is no published release. Use a private delivery path for invited testers o
 
 ## Manual updates and security releases
 
-Until Antheos has a signed updater, users update from the versioned GitHub Release linked by the official Antheos site:
+For manual updates, use the versioned GitHub Release linked by the official Antheos site:
 quit Antheos, download the newest platform artifact and its `.sha256` file, verify the checksum, then install or extract
 the new version over the old application. Keep the profile directory intact. For macOS, also verify the app signature
 and Gatekeeper assessment after mounting the DMG:
 
 ```sh
 shasum -a 256 -c Antheos-<version>-macos-arm64.dmg.sha256
+xcrun stapler validate Antheos-<version>-macos-arm64.dmg
 codesign --verify --deep --strict --verbose=2 /Applications/Antheos.app
 spctl --assess --type execute --verbose=2 /Applications/Antheos.app
 ```
@@ -50,6 +63,11 @@ Antheos reviews Ladybird advisories and upstream security fixes weekly, and revi
 dependency changes monthly. Critical fixes trigger a patch release as soon as the fix and targeted tests are ready;
 the release notes name affected Antheos versions, the fixed version and the Ladybird revision. The complete cadence,
 triage priorities, pin mapping and emergency release steps are in [Ladybird security maintenance](ladybird-security-maintenance.md).
+
+Match the application and engine revisions in `BUILD-INFO.txt` against the
+release tag and its `vendor/ladybird` gitlink. Verify the package checksum before
+installation. Record the DMG size, installed size, and benchmark inputs in the
+candidate evidence linked from [the gate register](public-beta-readiness.md).
 
 ## Executable symbols
 

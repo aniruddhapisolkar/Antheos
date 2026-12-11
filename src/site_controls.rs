@@ -91,16 +91,22 @@ impl SiteControlAction {
     }
 }
 
+/// What the browser can report from the committed address and current load state.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Connection {
+    Https,
+    Http,
+    Unavailable,
+}
+
 /// A page and its current saved settings, ready to render in either platform host.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SiteControlPresentation {
     pub(crate) tab: Option<TabId>,
     pub(crate) url: Option<String>,
     pub(crate) origin: Option<String>,
-    /// The committed page loaded over HTTPS. Ladybird's RequestServer fails any load whose
-    /// certificate does not verify and offers no bypass, so this implies a validated certificate.
-    /// It does not cover subresources or certificate details, which Ladybird does not expose.
-    pub(crate) https_scheme: bool,
+    pub(crate) connection: Connection,
+    pub(crate) content_blocking: Option<bool>,
     pub(crate) permissions: [(PermissionKind, PermissionState); 4],
     pub(crate) private: bool,
     pub(crate) permissions_ready: bool,
@@ -125,9 +131,21 @@ impl SiteControlPresentation {
             .map(|tab| tab.committed_url.clone())
             .filter(|url| !url.is_empty() && url != "about:blank");
         let origin = url.as_deref().and_then(PermissionStore::origin);
-        let https_scheme = url
-            .as_deref()
-            .is_some_and(|url| url.starts_with("https://"));
+        let connection = match state.browser.active_tab() {
+            Some(tab)
+                if tab.error.is_none()
+                    && tab.crash.is_none()
+                    && !tab.loading
+                    && !tab.load_failed =>
+            {
+                match origin.as_deref() {
+                    Some(origin) if origin.starts_with("https://") => Connection::Https,
+                    Some(_) => Connection::Http,
+                    None => Connection::Unavailable,
+                }
+            }
+            _ => Connection::Unavailable,
+        };
         let private = state.browser.private;
         let private_permissions = state
             .browser
@@ -176,7 +194,11 @@ impl SiteControlPresentation {
             tab: state.browser.active_tab().map(|tab| tab.id()),
             url,
             origin,
-            https_scheme,
+            connection,
+            content_blocking: state
+                .browser
+                .engine_ready()
+                .then_some(state.settings.content_blocking.enabled),
             permissions,
             private,
             permissions_ready,
@@ -185,29 +207,29 @@ impl SiteControlPresentation {
 }
 
 impl AppState {
-    /// Applies an edit from the site controls. `site` is the page they showed, so a private
-    /// site's permissions aren't changed on whichever tab became active since.
+    /// Applies an edit to the site displayed when the control was rendered.
     pub(crate) fn apply_site_control(
         &mut self,
         event: SiteControlEvent,
         site: &SiteControlPresentation,
         tx: &mut Tx,
     ) {
+        if !site.matches_active_site(self) {
+            self.site_controls_page = SiteControlsPage::Main;
+            self.site_permissions_open = false;
+            return;
+        }
         self.site_controls_page = event.page(self.site_controls_page);
-        let current = !site.private || site.matches_active_site(self);
         match event {
             SiteControlEvent::Page(_) => {}
             SiteControlEvent::Close => self.site_permissions_open = false,
-            SiteControlEvent::Permission(kind, permission) if current => {
+            SiteControlEvent::Permission(kind, permission) => {
                 self.set_site_permission(kind, permission);
             }
-            SiteControlEvent::ForceDark(choice) if site.matches_active_site(self) => {
+            SiteControlEvent::ForceDark(choice) => {
                 self.set_site_force_dark(choice);
             }
-            SiteControlEvent::Reset if current => self.reset_site_permissions(),
-            SiteControlEvent::Permission(..)
-            | SiteControlEvent::ForceDark(_)
-            | SiteControlEvent::Reset => {}
+            SiteControlEvent::Reset => self.reset_site_permissions(),
             SiteControlEvent::Autoplay(policy) => self.set_site_autoplay(policy),
             SiteControlEvent::CopyAddress => {
                 if let Some(url) = &site.url {

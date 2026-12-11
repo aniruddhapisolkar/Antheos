@@ -10,7 +10,7 @@ from pathlib import Path
 LINUX_ARCHES = ("x86_64", "aarch64")
 
 
-def release_assets(directory: Path, version: str) -> list[Path]:
+def release_assets(directory: Path, version: str, *, include_linux: bool = False) -> list[Path]:
     if not re.fullmatch(r"[A-Za-z0-9._-]+", version):
         raise ValueError("Invalid release version")
 
@@ -18,7 +18,7 @@ def release_assets(directory: Path, version: str) -> list[Path]:
     # Notarization and the DMG checksum are checked by the macOS verifier.
     files = [dmg, dmg.with_suffix(".dmg.sha256"), dmg.with_suffix(".BUILD-INFO.txt")]
     linux_packages = []
-    for arch in LINUX_ARCHES:
+    for arch in LINUX_ARCHES if include_linux else ():
         stem = directory / "linux" / f"Antheos-{version}-linux-{arch}"
         files.append(stem.with_name(stem.name + ".BUILD-INFO.txt"))
         for suffix in (".tar.gz", ".AppImage"):
@@ -48,9 +48,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("version")
+    parser.add_argument("--include-linux", action="store_true")
     args = parser.parse_args()
     try:
-        print(*release_assets(args.directory, args.version), sep="\n")
+        print(*release_assets(args.directory, args.version, include_linux=args.include_linux), sep="\n")
     except (OSError, ValueError) as error:
         print(f"Release asset validation failed: {error}", file=sys.stderr)
         return 1

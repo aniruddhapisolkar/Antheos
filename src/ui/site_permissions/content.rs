@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
+use std::rc::Rc;
+
 use antheos_ui::tok::type_;
 use antheos_ui::{El, Shape, Transition, Tx, el, icon, row, text};
 
 use crate::app::AppState;
 use crate::site_controls::{
-    SiteControlAction, SiteControlEvent, SiteControlPresentation, SiteControlsPage,
+    Connection, SiteControlAction, SiteControlEvent, SiteControlPresentation, SiteControlsPage,
 };
 use crate::ui::components::controls;
 use crate::ui::components::rule::hairline;
@@ -17,7 +19,12 @@ use antheos_core::settings::SiteForceDark;
 
 /// Where the controls send their edits, so the same panel drives the app's state or a native
 /// popover's copy of it.
-pub(crate) type Apply<S> = fn(&mut S, SiteControlEvent, &mut Tx);
+type Edit<S> = fn(&mut S, SiteControlEvent, &SiteControlPresentation, &mut Tx);
+
+struct Apply<S> {
+    edit: Edit<S>,
+    site: Rc<SiteControlPresentation>,
+}
 
 /// What the panel draws.
 pub(crate) struct Panel<'a> {
@@ -56,10 +63,14 @@ pub(super) fn shell(theme: &Theme, reduced_motion: bool, child: El) -> El {
 }
 
 /// The page the panel is on. Its width is the popover's less its padding.
-pub(crate) fn content<S: 'static>(panel: &Panel, apply: Apply<S>) -> El {
+pub(crate) fn content<S: 'static>(panel: &Panel, edit: Edit<S>) -> El {
     let Panel {
         site, page, theme, ..
     } = *panel;
+    let apply = &Apply {
+        edit,
+        site: Rc::new(site.clone()),
+    };
     let transition = if panel.reduced {
         Transition::none()
     } else {
@@ -88,7 +99,7 @@ fn page_key(page: SiteControlsPage) -> &'static str {
     }
 }
 
-fn main_page<S: 'static>(panel: &Panel, apply: Apply<S>) -> El {
+fn main_page<S: 'static>(panel: &Panel, apply: &Apply<S>) -> El {
     let Panel { site, theme, .. } = *panel;
     let mut main = antheos_ui::col().w_full().gap(0.0);
     main = main.child(action_tiles(panel, apply));
@@ -150,15 +161,17 @@ fn main_page<S: 'static>(panel: &Panel, apply: Apply<S>) -> El {
 }
 
 /// `button` sending `event` when pressed.
-fn press<S: 'static>(button: El, apply: Apply<S>, event: SiteControlEvent) -> El {
-    button.on_press_tx(move |state: &mut S, tx: &mut Tx| apply(state, event, tx))
+fn press<S: 'static>(button: El, apply: &Apply<S>, event: SiteControlEvent) -> El {
+    let site = Rc::clone(&apply.site);
+    let edit = apply.edit;
+    button.on_press_tx(move |state: &mut S, tx: &mut Tx| edit(state, event, &site, tx))
 }
 
 /// The site's host and connection status at the bottom of its controls.
 fn site_footer<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let (status, glyph) = connection(presentation);
     let chip = row()
@@ -222,7 +235,7 @@ fn header_button(
 }
 
 /// A subpage's header: a way back, the title and the site, and a way to close the controls.
-fn page_header<S: 'static>(theme: &Theme, title: &str, subtitle: &str, apply: Apply<S>) -> El {
+fn page_header<S: 'static>(theme: &Theme, title: &str, subtitle: &str, apply: &Apply<S>) -> El {
     let back = header_button(
         "site-controls-back",
         "Back to site settings",
@@ -257,7 +270,7 @@ fn subpage<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
     title: &str,
-    apply: Apply<S>,
+    apply: &Apply<S>,
     body: El,
 ) -> El {
     antheos_ui::col()
@@ -271,13 +284,17 @@ fn subpage<S: 'static>(
 fn security_page<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let (status, glyph) = connection(presentation);
-    let description = if presentation.https_scheme {
-        "Your information, such as passwords and payment details, is encrypted when sent to this site."
-    } else {
-        "Avoid sending passwords or payment information to this site."
+    let description = match presentation.connection {
+        Connection::Https => {
+            "This page uses an HTTPS address. Certificate and embedded resource details are unavailable."
+        }
+        Connection::Http => {
+            "HTTP can expose data in transit. Avoid entering passwords or payment details."
+        }
+        Connection::Unavailable => "Connection details are unavailable for this page.",
     };
     let body = row()
         .key("site-security-status")
@@ -301,7 +318,21 @@ fn security_page<S: 'static>(
                         .h(design::EXPLANATION_HEIGHT),
                 ),
         );
-    subpage(theme, presentation, "Security", apply, body)
+    let blocking = match presentation.content_blocking {
+        Some(true) => "Content blocking is enabled in Settings.",
+        Some(false) => "Content blocking is turned off in Settings.",
+        None => "Content blocking requires an active browser engine.",
+    };
+    subpage(
+        theme,
+        presentation,
+        "Security",
+        apply,
+        antheos_ui::col()
+            .w_full()
+            .child(body)
+            .child(note(blocking, theme)),
+    )
 }
 
 /// The choices for a permission, in the order they are listed.
@@ -315,7 +346,7 @@ fn permission_page<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
     kind: PermissionKind,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let selected = presentation.permissions[kind.index()].1;
     let choices = PERMISSION_CHOICES.map(|(permission, label)| {
@@ -337,7 +368,7 @@ fn permission_page<S: 'static>(
 fn autoplay_page<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let default = format!("Default ({})", presentation.autoplay_default.label());
     let choices = std::iter::once((None, default))
@@ -365,7 +396,7 @@ fn autoplay_page<S: 'static>(
 fn force_dark_page<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let choices = SiteForceDark::ALL.map(|choice| {
         let label = match choice {
@@ -391,7 +422,7 @@ fn force_dark_page<S: 'static>(
 fn force_dark_row<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let label = match presentation.force_dark {
         SiteForceDark::FollowGlobal => "Global setting",
@@ -487,7 +518,8 @@ pub(crate) fn height(site: &SiteControlPresentation, page: SiteControlsPage) -> 
             design::SECTION_GAP * 2.0
                 + design::TITLE.line_height
                 + design::ROW_GAP * 2.0
-                + design::EXPLANATION_HEIGHT,
+                + design::EXPLANATION_HEIGHT
+                + design::NOTE_HEIGHT,
         ),
         SiteControlsPage::Permission(_) => subpage(rows(PERMISSION_CHOICES.len())),
         SiteControlsPage::Autoplay => subpage(rows(1 + AutoplayPolicy::ALL.len())),
@@ -499,7 +531,7 @@ pub(crate) fn height(site: &SiteControlPresentation, page: SiteControlsPage) -> 
 fn more_page<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let actions = more_choices(presentation);
     subpage(
@@ -516,7 +548,7 @@ fn choices_list<S: 'static>(
     theme: &Theme,
     key: &str,
     choices: impl IntoIterator<Item = (String, bool, SiteControlEvent)>,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     antheos_ui::col()
         .w_full()
@@ -613,14 +645,14 @@ fn hostname(presentation: &SiteControlPresentation) -> &str {
 }
 
 fn connection(presentation: &SiteControlPresentation) -> (&'static str, &'static antheos_ui::Icon) {
-    if presentation.https_scheme {
-        ("Connection is secure", &icons::LOCK)
-    } else {
-        ("Connection is not secure", &icons::INFO)
+    match presentation.connection {
+        Connection::Https => ("HTTPS address", &icons::LOCK),
+        Connection::Http => ("HTTP connection", &icons::INFO),
+        Connection::Unavailable => ("Status unavailable", &icons::INFO),
     }
 }
 
-fn action_tiles<S: 'static>(panel: &Panel, apply: Apply<S>) -> El {
+fn action_tiles<S: 'static>(panel: &Panel, apply: &Apply<S>) -> El {
     let Panel {
         done,
         theme,
@@ -692,7 +724,7 @@ fn permission_row<S: 'static>(
     theme: &Theme,
     kind: PermissionKind,
     permission: PermissionState,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let glyph = match kind {
         PermissionKind::Microphone => &icons::MICROPHONE,
@@ -728,7 +760,7 @@ fn permission_label(permission: PermissionState) -> &'static str {
 fn autoplay_row<S: 'static>(
     theme: &Theme,
     presentation: &SiteControlPresentation,
-    apply: Apply<S>,
+    apply: &Apply<S>,
 ) -> El {
     let policy = presentation
         .autoplay

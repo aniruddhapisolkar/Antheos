@@ -19,6 +19,8 @@ mod keycap;
 mod layout;
 mod memory;
 mod nav;
+#[cfg(feature = "password-vault-preview")]
+mod passwords;
 mod privacy;
 mod row;
 mod search;
@@ -131,6 +133,17 @@ static CATEGORIES: &[Category] = &[
         summary: "Content blocking, browsing data and what is cleared when Antheos quits.",
         entries: privacy::ENTRIES,
         sections: privacy::sections,
+    },
+    #[cfg(feature = "password-vault-preview")]
+    Category {
+        nav: NavItem {
+            key: crate::app::passwords::CATEGORY,
+            title: "Passwords",
+            icon: &icons::LOCK,
+        },
+        summary: "Manage logins stored in the macOS Keychain.",
+        entries: &[],
+        sections: passwords::sections,
     },
     Category {
         nav: NavItem {

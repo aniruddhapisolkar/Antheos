@@ -23,9 +23,9 @@ const SECTIONS: &[(&str, &[&str])] = &[
         "Data sent to websites and providers",
         &[
             "When you visit a website, Antheos and Ladybird make network requests to that site and its embedded resources. The site receives the request data needed to provide its content, such as your IP address and browser request details.",
-            "When you show bookmarks in an ordinary window, Antheos may load bookmarked pages in the background to fill in missing titles or icons. Private windows do not do this.",
+            "Opening the bookmarks list does not load bookmarked pages. Ordinary tabs can fill in missing bookmark titles and icons when you visit a page.",
             "Search terms entered in the address bar are sent to your selected search provider when you choose a search suggestion or submit the search. Antheos does not send typed queries for remote autocomplete.",
-            "When content blocking is enabled, Antheos downloads filter lists and refreshes them daily. Your browsing history is not sent to Antheos.",
+            "With content blocking enabled, the browser downloads its enabled filter lists from the providers. Authenticated update checks run in builds configured for automatic updates.",
         ],
     ),
     (
@@ -39,7 +39,7 @@ const SECTIONS: &[(&str, &[&str])] = &[
         "Diagnostics and contact",
         &[
             "Antheos does not use telemetry, analytics, or automatic crash reporting. If you report a problem, include only diagnostic details you are comfortable sharing; do not attach history or session files.",
-            "This notice describes the current alpha and may change as Antheos develops. Report privacy questions or concerns at github.com/aniruddhapisolkar/Antheos/issues.",
+            "For security concerns, use the private reporting link on Antheos’s GitHub Security page. Use GitHub Issues for other feedback.",
         ],
     ),
 ];

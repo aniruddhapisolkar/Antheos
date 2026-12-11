@@ -9,12 +9,14 @@
 | Contribute a change | [Contributing](../CONTRIBUTING.md) |
 | Build or test the native engine | [Ladybird bridge](../bridge/README.md) |
 | Package or publish a release | [Release procedure](release.md), [macOS signing](macos-signing.md), [update publication setup](update-publication.md) |
+| Report a vulnerability | [Private reporting](../SECURITY.md) |
 | Check public beta gates | [Public beta readiness](public-beta-readiness.md) |
 
 ## How Antheos works
 
 - [Architecture](architecture.md): code map, browser threads, and local storage.
 - [UI design and checks](ui-design.md): layout, controls, and graphical verification.
+- [Threat model](threat-model.md), [network activity](network-activity.md), and [password vault preview](password-vault-preview.md).
 - [Private browsing](private-browsing.md) and [downloads](downloads.md): behavior, boundaries, and tests.
 - [Passkeys](passkeys.md): what works today, Apple's entitlement requirement, and open work.
 - [Multiple windows](multi-window.md) and [live tab transfers](live-tab-transfer.md): ownership, restoration, and platform limits.

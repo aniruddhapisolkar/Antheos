@@ -5,7 +5,7 @@ evidence that a gate has passed. Record a dated result and the tested commit or 
 each gate before changing its status. `Open` means evidence is missing; it does not mean the
 feature is absent. This checklist is maintained here while the Linear workspace is at capacity.
 
-The audit and test results below are upstream baseline evidence. Record fresh Antheos results in [next-steps.md](../next-steps.md) before changing release status.
+The [current Antheos threat model](threat-model.md) identifies the checked-in pin and its remaining release gates. The audit below is historical upstream evidence. Record fresh Antheos results in [next-steps.md](../next-steps.md) before changing release status.
 
 ## Security and privacy audit — 2026-12-04
 

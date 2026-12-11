@@ -31,6 +31,9 @@ path = "../antheos-migrator"
 [dependencies.toml_edit]
 version = "0.25"
 
+[dependencies.url]
+version = "2.5"
+
 [features]
 ladybird-bridge = []
 
