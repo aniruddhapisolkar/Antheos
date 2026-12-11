@@ -199,7 +199,6 @@ impl Tab {
         self.find.invalidate();
         self.accessibility = Default::default();
         self.accessibility_events.clear();
-        self.translation = Default::default();
         // What the page was doing ends with its view, which a forced sleep closes even mid-way.
         self.web_fullscreen = false;
         self.playing_audio = false;

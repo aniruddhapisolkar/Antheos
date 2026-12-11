@@ -876,7 +876,6 @@ impl Runtime {
                 Event::WebFullscreen(active) => TabUpdate::WebFullscreen(active),
                 Event::PlayingAudio(playing) => TabUpdate::PlayingAudio(playing),
                 Event::Crashed(crash) => TabUpdate::Crashed(crash),
-                Event::Translation(translation) => TabUpdate::Translation(translation),
                 Event::Discarded { kept, blockers } => TabUpdate::Slept { kept, blockers },
                 Event::WheelResult {
                     cancelled,
@@ -1141,7 +1140,6 @@ fn apply_to_view(view: &mut View, command: ViewCommand, timing: &mut Timing) -> 
             Ok(true) => Ok(()),
             _ => web.load(&url),
         },
-        ViewCommand::Translate { language, download } => web.translate(&language, download),
         ViewCommand::Edit(edit) => web.edit(&edit),
         ViewCommand::Load(url) => web.load(&url),
         ViewCommand::Reload => web.reload(),

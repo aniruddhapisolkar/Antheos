@@ -28,8 +28,6 @@ pub(crate) fn scope(state: &AppState) -> &'static str {
         .is_some_and(|editor| editor.folder_menu_open)
     {
         "bookmark-editor-folder-item"
-    } else if state.translate_menu.is_some() {
-        "translate-menu-item"
     } else {
         ""
     }

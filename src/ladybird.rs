@@ -215,8 +215,6 @@ pub enum Event {
     WebFullscreen(bool),
     /// Whether the page is playing audio.
     PlayingAudio(bool),
-    /// What the page can be translated into.
-    Translation(Translation),
     /// Ladybird kept what the tab holds so its view can close, or kept the tab loaded for the
     /// reasons its `DiscardBlockers` bits give.
     Discarded {
@@ -485,23 +483,4 @@ pub struct Crash {
     /// The page that was showing, which a reload loads again.
     pub url: String,
     pub out_of_memory: bool,
-}
-
-/// What a page can be translated into, as Ladybird's translation menu offers it.
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Deserialize)]
-pub struct Translation {
-    /// The page is in a language the user doesn't read, and the platform can translate it.
-    pub offered: bool,
-    pub translated: bool,
-    pub items: Vec<TranslationItem>,
-}
-
-/// One choice: translate into a language, or download what translating into it needs.
-#[derive(Clone, Debug, PartialEq, Eq, serde::Deserialize)]
-pub struct TranslationItem {
-    pub language: String,
-    pub label: String,
-    pub checked: bool,
-    pub download: bool,
-    pub enabled: bool,
 }

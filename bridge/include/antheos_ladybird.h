@@ -61,9 +61,6 @@ typedef enum {
     ANTHEOS_LADYBIRD_CRASHED = 35,
     /* A screenshot was saved, its path in text, with value 1; or it failed, the reason in text, with value 0. */
     ANTHEOS_LADYBIRD_SCREENSHOT = 36,
-    /* What the page can be translated into, as JSON in text: {"offered","translated","items":[{"language","label",
-     * "checked","download","enabled"}]}. */
-    ANTHEOS_LADYBIRD_TRANSLATION = 37,
     /* Answers antheos_ladybird_discard: value 1 once the tab's state is kept and its view may close, 0 when the tab
      * stays loaded, with Ladybird's DiscardBlockers bits saying why in request_id. */
     ANTHEOS_LADYBIRD_DISCARD = 38,
@@ -94,7 +91,7 @@ int32_t antheos_ladybird_set_permissions(AntheosLadybird*, char const* json);
 int32_t antheos_ladybird_set_permission_default(AntheosLadybird*, char const* key, int32_t blocked);
 /* Bind a popup opened by source to a host view id. */
 int32_t antheos_ladybird_adopt_popup(AntheosLadybird*, uint64_t source, uint64_t request_id, uint64_t view_id,
-                                    AntheosLadybirdView**);
+                                     AntheosLadybirdView**);
 int32_t antheos_ladybird_exit_web_fullscreen(AntheosLadybirdView*);
 /* Starts or stops reporting the page's accessibility tree as ACCESSIBILITY events. Starting asks for
  * the whole tree again, which also recovers from a change that did not apply. */
@@ -114,7 +111,7 @@ int32_t antheos_ladybird_reply_to_passkey_pin(AntheosLadybirdView*, uint64_t req
 int32_t antheos_ladybird_set_permission(AntheosLadybird*, char const* origin, char const* key, int32_t choice);
 /* Private view only. Choice -1 reads; 0 resets, 1 allows, 2 blocks. A stale origin returns -1 in result. */
 int32_t antheos_ladybird_private_site_permission(AntheosLadybirdView*, char const* origin, char const* key,
-                                                int32_t choice, int32_t* result);
+                                                 int32_t choice, int32_t* result);
 
 typedef enum {
     ANTHEOS_LADYBIRD_DIALOG_CLOSED = 0,
@@ -335,16 +332,16 @@ void antheos_ladybird_request_gpu_frames(int32_t requested);
 void antheos_ladybird_set_presentation_device(uint64_t device, const uint64_t* modifiers, size_t count);
 /* All calls, including callbacks, run on the thread that initializes the bridge. resource_dir may be NULL to use
  * the resources Ladybird finds beside its helper processes. */
-int32_t antheos_ladybird_create(const char* resource_dir, const char* profile_dir, AntheosLadybirdEventCallback callback,
-                               void* context, AntheosLadybird** out_bridge);
+int32_t antheos_ladybird_create(const char* resource_dir, const char* profile_dir,
+                                AntheosLadybirdEventCallback callback, void* context, AntheosLadybird** out_bridge);
 /* An optional per-application destination override. NULL restores the operating system Downloads directory. */
 int32_t antheos_ladybird_set_download_directory(AntheosLadybird* bridge, const char* path);
 /* Starts an HTTP(S) URL through Ladybird's request server and returns its Ladybird-side ID. */
 int32_t antheos_ladybird_start_download(AntheosLadybird* bridge, const char* url, const char* suggested_filename,
-                                       uint64_t* out_download_id);
+                                        uint64_t* out_download_id);
 /* Starts an HTTP(S) URL to a destination the user chose, replacing any file already there. */
 int32_t antheos_ladybird_start_download_to(AntheosLadybird* bridge, const char* url, const char* destination,
-                                          uint64_t* out_download_id);
+                                           uint64_t* out_download_id);
 int32_t antheos_ladybird_cancel_download(AntheosLadybird* bridge, uint64_t download_id);
 /* Cancels every in-flight download. */
 int32_t antheos_ladybird_cancel_active_downloads(AntheosLadybird* bridge);
@@ -475,10 +472,10 @@ int32_t antheos_ladybird_find_next(AntheosLadybirdView*, uint64_t request_id);
 int32_t antheos_ladybird_find_previous(AntheosLadybirdView*, uint64_t request_id);
 /* PAGE_DIALOG events carry the dialog kind in value and prompt default in selection. */
 int32_t antheos_ladybird_reply_to_dialog(AntheosLadybirdView*, uint64_t request_id, int32_t accepted,
-                                        const uint8_t* response, size_t response_size);
+                                         const uint8_t* response, size_t response_size);
 /* A null response cancels. File paths use the platform filesystem encoding, separated by NUL bytes. */
 int32_t antheos_ladybird_reply_to_picker(AntheosLadybirdView*, uint64_t request_id, const uint8_t* response,
-                                        size_t response_size);
+                                         size_t response_size);
 int32_t antheos_ladybird_preflight_close(AntheosLadybirdView*);
 int32_t antheos_ladybird_find_end(AntheosLadybirdView*);
 /* Reads the current webpage selection and returns it asynchronously with the request ID. */
@@ -495,9 +492,6 @@ int32_t antheos_ladybird_discard(AntheosLadybirdView*, int32_t memory_pressure, 
 int32_t antheos_ladybird_restore_discarded(AntheosLadybirdView*);
 /* Forgets what a sleeping tab had, when it closes without waking. */
 void antheos_ladybird_forget_discarded(uint64_t view_id);
-/* Translates the page into language, or downloads what that needs when download is nonzero. An empty language shows
- * the page as it was. */
-int32_t antheos_ladybird_translate(AntheosLadybirdView*, char const* language, int32_t download);
 int32_t antheos_ladybird_key_event(AntheosLadybirdView* view, const AntheosLadybirdKeyEvent* event);
 int32_t antheos_ladybird_set_focus(AntheosLadybirdView* view, int32_t focused);
 /* Sets the colour scheme every page sees through prefers-color-scheme: nonzero for dark, zero for light. It is

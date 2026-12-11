@@ -240,8 +240,6 @@ pub(crate) struct AppState {
     /// The page title the window shows.
     pub(super) window_title: Option<String>,
     pub(crate) zoom_menu: Option<TabId>,
-    /// The tab whose translate menu is open in the address field.
-    pub(crate) translate_menu: Option<TabId>,
     pub(crate) bookmarks: super::bookmarks::BookmarksState,
     /// Importing bookmarks from other browsers, and the page that offers it.
     pub(crate) bookmark_import: super::bookmark_import::BookmarkImport,

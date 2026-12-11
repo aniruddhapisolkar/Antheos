@@ -17,6 +17,7 @@ SHA256 = "1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27"
 FRAMEWORK = "Sparkle.framework"
 PRODUCTION_ID = "io.github.aniruddhapisolkar.Antheos"
 FIXTURE_ID = "io.github.aniruddhapisolkar.Antheos.SparkleFixture"
+APPCAST_BASE = "https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64"
 
 
 def fetch(destination: Path) -> None:
@@ -49,11 +50,15 @@ def configure(app: Path, sdk: Path, version: str, feed: str, key: str, fixture: 
     if len(base64.b64decode(key, validate=True)) != 32:
         raise ValueError("Expected a 32-byte Sparkle public key")
     url = urlsplit(feed)
-    if ((url.scheme, url.hostname) != ("http", "localhost") if fixture else
-            url.scheme != "https" or not url.hostname or url.hostname in {"localhost", "127.0.0.1", "::1"}):
-        raise ValueError("Invalid Sparkle feed origin")
-    if url.username or url.password or url.fragment:
-        raise ValueError("Unexpected URL credentials or fragment")
+    if fixture:
+        if (url.scheme, url.hostname) != ("http", "localhost"):
+            raise ValueError("Expected the localhost Sparkle fixture feed")
+        if url.username or url.password or url.fragment:
+            raise ValueError("Unexpected URL credentials or fragment")
+    else:
+        channel = "beta" if "-beta." in version else "stable"
+        if "-alpha." in version or feed != f"{APPCAST_BASE}/{channel}/appcast.xml":
+            raise ValueError("Expected the Antheos appcast for this release channel")
     framework = sdk / FRAMEWORK
     info = plistlib.loads((framework / "Resources/Info.plist").read_bytes())
     if info["CFBundleShortVersionString"] != VERSION or not (framework / "Versions/Current").is_symlink():

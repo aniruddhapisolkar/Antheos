@@ -1,5 +1,5 @@
-// Checks engine behaviours that Antheos relies on: the bundled site compatibility rules load and override the user agent
-// for the sites they name, a PDF opens in Ladybird's pdf.js viewer instead of downloading, and enabling content
+// Checks engine behaviours that Antheos relies on: the bundled site compatibility rules load and override the user
+// agent for the sites they name, a PDF opens in Ladybird's pdf.js viewer instead of downloading, and enabling content
 // blocking starts a filter-list download even when background updates are disabled, and custom
 // filters and imported lists reach Ladybird's content blocker.
 

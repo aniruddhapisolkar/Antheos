@@ -8,7 +8,7 @@ use super::results::results;
 use crate::app::{self, AppState};
 use crate::omnibox::Suggestion;
 use crate::ui::theme::{self, Theme};
-use crate::ui::{bookmarks, loading_bar, permission_prompt, sidebar, translate, viewport};
+use crate::ui::{bookmarks, loading_bar, permission_prompt, sidebar, viewport};
 use antheos_ui::tok::type_;
 use antheos_ui::{Cx, El, Spring, Transition, col, el, row, text};
 
@@ -85,7 +85,6 @@ fn launcher(bar: El, state: &AppState, theme: &Theme, reduced: bool, overlays: &
     let label = address
         .map(antheos_core::address::compact_address)
         .unwrap_or("Search or type a URL");
-    let translate = translate::button(state, theme, overlays);
     let star = bookmarks::star(state, theme, overlays);
     // Standing in for the sidebar's launcher, the vertical layout's bar keeps its copy button.
     let copy_link = address
@@ -129,7 +128,6 @@ fn launcher(bar: El, state: &AppState, theme: &Theme, reduced: bool, overlays: &
                         .grow(1.0),
                 )
                 .children(activity)
-                .children(translate)
                 .children(star)
                 .children(copy_link)
                 .children(zoom),

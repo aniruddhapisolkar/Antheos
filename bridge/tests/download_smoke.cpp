@@ -460,7 +460,7 @@ static bool test_private_session(AntheosLadybird* bridge, HttpFixture const& fix
     }
     auto active_path = downloads_dir / "private-active.bin";
     if (!check(antheos_ladybird_test_start_private_download(second.get(), fixture.url("/slow").c_str(),
-                                                           "private-active.bin"),
+                                                            "private-active.bin"),
                "start active private download") ||
         !pump_until(bridge, [&] { return has_temporary_download(downloads_dir, 1); }) ||
         std::filesystem::exists(active_path)) {
@@ -633,10 +633,11 @@ int main(int argc, char** argv) {
 
     AntheosLadybirdView* link_view = nullptr;
     if (passed)
-        passed = check(antheos_ladybird_create_view(bridge, 98, &link_view), "create download link tab") &&
-                 check(antheos_ladybird_resize(link_view, 640, 480, 1), "size download link tab") &&
-                 check(antheos_ladybird_load(link_view, fixture.url("/link-page").c_str()), "load download link page") &&
-                 pump_until(bridge, [&] { return events.titles[98] == "Download Link" && events.frames[98] > 0; });
+        passed =
+            check(antheos_ladybird_create_view(bridge, 98, &link_view), "create download link tab") &&
+            check(antheos_ladybird_resize(link_view, 640, 480, 1), "size download link tab") &&
+            check(antheos_ladybird_load(link_view, fixture.url("/link-page").c_str()), "load download link page") &&
+            pump_until(bridge, [&] { return events.titles[98] == "Download Link" && events.frames[98] > 0; });
     if (passed) {
         AntheosLadybirdMouseEvent click{};
         click.type = ANTHEOS_LADYBIRD_MOUSE_DOWN;
@@ -689,8 +690,9 @@ int main(int argc, char** argv) {
                         it->second.bytes > 0;
              });
     if (passed)
-        passed = check(antheos_ladybird_cancel_download(bridge, cancelled_id), "cancel download") &&
-                 pump_until(bridge, [&] { return finished(events, cancelled_id, ANTHEOS_LADYBIRD_DOWNLOAD_CANCELLED); });
+        passed =
+            check(antheos_ladybird_cancel_download(bridge, cancelled_id), "cancel download") &&
+            pump_until(bridge, [&] { return finished(events, cancelled_id, ANTHEOS_LADYBIRD_DOWNLOAD_CANCELLED); });
     if (passed && (std::filesystem::exists(events.downloads[cancelled_id].destination) ||
                    has_temporary_download(downloads_dir))) {
         std::cerr << "cancelled download left a final or temporary file behind\n";
@@ -771,8 +773,8 @@ int main(int argc, char** argv) {
     if (passed)
         passed = start(bridge, fixture.url("/slow"), "destroy.bin", destroy_id) && pump_until(bridge, [&] {
                      auto it = events.downloads.find(destroy_id);
-                     return it != events.downloads.end() && it->second.status == ANTHEOS_LADYBIRD_DOWNLOAD_IN_PROGRESS &&
-                            it->second.bytes > 0;
+                     return it != events.downloads.end() &&
+                            it->second.status == ANTHEOS_LADYBIRD_DOWNLOAD_IN_PROGRESS && it->second.bytes > 0;
                  });
 
     if (passed) {

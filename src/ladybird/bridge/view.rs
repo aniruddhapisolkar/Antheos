@@ -229,17 +229,6 @@ impl WebView {
         })
     }
 
-    /// Translates the page into `language`, or downloads what that needs; with no language, shows
-    /// the page as it was.
-    pub fn translate(&mut self, language: &str, download: bool) -> Result<(), String> {
-        let language = CString::new(language)
-            .map_err(|_| "language contains an interior NUL byte".to_owned())?;
-        // SAFETY: The view is live on its owner's thread, and the string outlives the call.
-        status_result(unsafe {
-            antheos_ladybird_translate(self.raw.as_ptr(), language.as_ptr(), i32::from(download))
-        })
-    }
-
     /// Asks Ladybird to keep what this hidden tab holds so its view can close. It answers with
     /// [`Event::Discarded`](crate::ladybird::Event::Discarded). A forced request sleeps any hidden
     /// tab, even one Ladybird would keep loaded.

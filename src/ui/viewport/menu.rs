@@ -431,7 +431,6 @@ pub(crate) fn view(state: &AppState, theme: &Theme, layer: &mut Vec<El>, window_
             }))
             .separator();
         menu = bookmark_item(menu, state, tab).separator();
-        menu = translation_items(menu, tab);
     }
     if !info.selection.is_empty() {
         if info.url.is_empty() && info.media.is_none() {
@@ -485,25 +484,6 @@ pub(crate) fn view(state: &AppState, theme: &Theme, layer: &mut Vec<El>, window_
         }));
     }
     menu.build(state, theme, layer);
-}
-
-/// The page's translation choices, as the address field's translate button offers them.
-fn translation_items(mut menu: Menu, tab: &Tab) -> Menu {
-    if !crate::ui::translate::offered(tab) {
-        return menu;
-    }
-    let id = tab.id();
-    menu = menu.group_label("Translate");
-    for choice in crate::ui::translate::choices(tab) {
-        let (checked, enabled) = (choice.checked, choice.enabled);
-        let label = choice.label.clone();
-        menu = menu.item(
-            item(id, &label, move |s, _| s.browser.send(id, choice.command()))
-                .checked(checked)
-                .disabled(!enabled),
-        );
-    }
-    menu.separator()
 }
 
 /// Where else the link a menu was opened on can open: another window, a private window, split

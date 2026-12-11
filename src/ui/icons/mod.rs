@@ -74,7 +74,6 @@ icon_module!(split_view, SPLIT_VIEW);
 icon_module!(star, STAR, STAR_FILLED);
 icon_module!(system, SYSTEM);
 mod tick;
-icon_module!(translate, TRANSLATE);
 
 pub(crate) use tick::TICK;
 

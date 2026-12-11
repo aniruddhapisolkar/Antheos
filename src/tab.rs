@@ -133,8 +133,6 @@ pub(crate) struct Tab {
     /// When a crash last reloaded this page by itself, so a page that keeps crashing isn't
     /// reloaded in a loop.
     pub(crate) crash_reloaded: Option<std::time::Instant>,
-    /// What the page can be translated into.
-    pub(crate) translation: antheos::ladybird::Translation,
     /// Memory Saver closed the page's view; it loads again when next shown.
     pub(crate) asleep: bool,
     /// Why Ladybird last kept the tab loaded when asked to put it to sleep, until it is next shown.
@@ -232,7 +230,6 @@ impl Tab {
             muted: false,
             crash: None,
             crash_reloaded: None,
-            translation: Default::default(),
             asleep: false,
             kept_awake: Vec::new(),
             last_seen: std::time::Instant::now(),
@@ -291,7 +288,6 @@ impl Tab {
             muted: false,
             crash: None,
             crash_reloaded: None,
-            translation: Default::default(),
             asleep: false,
             kept_awake: Vec::new(),
             last_seen: std::time::Instant::now(),
@@ -437,7 +433,6 @@ impl Tab {
             }
             TabUpdate::WebFullscreen(active) => self.web_fullscreen = active,
             TabUpdate::PlayingAudio(playing) => self.playing_audio = playing,
-            TabUpdate::Translation(translation) => self.translation = translation,
             // The browser takes these before they reach a tab.
             TabUpdate::Slept { .. } => return false,
             TabUpdate::Crashed(crash) => {
@@ -817,19 +812,6 @@ mod tests {
         assert!(tab.dodge_hovered_link([700.0, 590.0], page));
         assert!(!tab.hovered_link_right);
         assert!(!tab.dodge_hovered_link([100.0, 300.0], page));
-    }
-
-    #[test]
-    fn takes_in_what_the_page_can_be_translated_into() {
-        let json = r#"{"offered":true,"translated":false,"items":[
-            {"language":"en","label":"Translate to English","checked":false,"download":false,"enabled":true},
-            {"language":"de","label":"Download German to Translate…","checked":false,"download":true,"enabled":true}]}"#;
-        let translation: antheos::ladybird::Translation = serde_json::from_str(json).unwrap();
-        let mut tab = tab("https://example.fr/");
-        tab.update(TabUpdate::Translation(translation));
-        assert!(tab.translation.offered && !tab.translation.translated);
-        assert_eq!(tab.translation.items[0].label, "Translate to English");
-        assert!(tab.translation.items[1].download);
     }
 
     #[test]

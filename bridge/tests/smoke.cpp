@@ -172,8 +172,8 @@ static bool page_dialogs(AntheosLadybird* bridge, AntheosLadybirdView* view, Eve
     };
     auto reply = [&](bool accepted, std::string const& response = {}) {
         return check(antheos_ladybird_reply_to_dialog(view, events.dialog_id, accepted,
-                                                     reinterpret_cast<uint8_t const*>(response.data()),
-                                                     response.size()),
+                                                      reinterpret_cast<uint8_t const*>(response.data()),
+                                                      response.size()),
                      "reply to page dialog");
     };
     // Script continues only when each individual reply has been delivered back to the page.
@@ -217,7 +217,8 @@ static bool page_before_unload(AntheosLadybird* bridge, AntheosLadybirdView* vie
         return check(antheos_ladybird_load(view, next), "navigate from beforeunload page") &&
                pump_until(bridge, [&] { return events.dialog_kind == ANTHEOS_LADYBIRD_DIALOG_BEFORE_UNLOAD; });
     };
-    if (!navigate() || !check(antheos_ladybird_reply_to_dialog(view, events.dialog_id, 0, nullptr, 0), "stay on page") ||
+    if (!navigate() ||
+        !check(antheos_ladybird_reply_to_dialog(view, events.dialog_id, 0, nullptr, 0), "stay on page") ||
         !pump_until(bridge, [&] { return events.dialog_kind == ANTHEOS_LADYBIRD_DIALOG_CLOSED; }) ||
         events.last_title != "Unsaved edits")
         return false;
@@ -308,7 +309,7 @@ static bool page_form_pickers(AntheosLadybird* bridge, AntheosLadybirdView* view
     auto current_request = events.picker_id;
     auto file_path = upload.string();
     if (!check(antheos_ladybird_reply_to_picker(view, stale_request, reinterpret_cast<uint8_t const*>(file_path.data()),
-                                               file_path.size()),
+                                                file_path.size()),
                "ignore stale file selection") ||
         events.picker_id != current_request || !reply({}, "upload canceled:empty"))
         return false;
@@ -348,7 +349,8 @@ static bool page_find(AntheosLadybird* bridge, AntheosLadybirdView* view, Events
 }
 
 // Viewing source opens a tab the host adopts, holding the page's highlighted markup.
-static bool page_source(AntheosLadybird* bridge, AntheosLadybirdView* view, uint64_t view_id, EventsByView& all_events) {
+static bool page_source(AntheosLadybird* bridge, AntheosLadybirdView* view, uint64_t view_id,
+                        EventsByView& all_events) {
     constexpr uint64_t source_id = 900;
     auto& events = all_events[view_id];
     if (!check(antheos_ladybird_view_source(view), "view source") ||
@@ -787,7 +789,8 @@ int main(int argc, char** argv) {
     antheos_ladybird_destroy(bridge);
     bridge = nullptr;
     if (passed) {
-        passed = check(antheos_ladybird_create(argv[1], profile_dir.c_str(), nullptr, nullptr, &bridge), "reinitialize");
+        passed =
+            check(antheos_ladybird_create(argv[1], profile_dir.c_str(), nullptr, nullptr, &bridge), "reinitialize");
         if (passed)
             antheos_ladybird_destroy(bridge);
     }

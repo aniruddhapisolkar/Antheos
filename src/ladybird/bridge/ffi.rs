@@ -364,11 +364,6 @@ unsafe extern "C" {
     ) -> i32;
     pub(super) fn antheos_ladybird_restore_discarded(view: *mut RawView) -> i32;
     pub(super) fn antheos_ladybird_forget_discarded(view_id: u64);
-    pub(super) fn antheos_ladybird_translate(
-        view: *mut RawView,
-        language: *const c_char,
-        download: i32,
-    ) -> i32;
     pub(super) fn antheos_ladybird_edit(
         view: *mut RawView,
         command: i32,

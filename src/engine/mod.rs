@@ -413,12 +413,6 @@ pub(crate) enum ViewCommand {
     },
     /// Wakes a sleeping tab in its new view: the history it had, or the page loaded afresh.
     Restore(String),
-    /// Translates the page into `language`, or downloads what that needs; an empty language shows
-    /// the page as it was.
-    Translate {
-        language: String,
-        download: bool,
-    },
     /// Saves a PNG of the visible page, or the whole page, to the download directory.
     Screenshot {
         full: bool,
@@ -584,7 +578,6 @@ pub(crate) enum TabUpdate {
     WebFullscreen(bool),
     PlayingAudio(bool),
     Crashed(Option<antheos::ladybird::Crash>),
-    Translation(antheos::ladybird::Translation),
     /// Whether Ladybird kept what the tab holds, so its view may close, and if not, its reasons.
     Slept {
         kept: bool,

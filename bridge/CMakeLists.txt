@@ -76,16 +76,6 @@ function(antheos_add_ladybird_bridge)
             "${ANTHEOS_BRIDGE_DIR}/src/picture_in_picture_macos.mm"
             "${ANTHEOS_BRIDGE_DIR}/src/media_controls_macos.mm"
             "${LADYBIRD_SOURCE_DIR}/UI/Qt/CaptureAuthorizerMacOS.mm")
-        # Ladybird's macOS translator reaches Apple's Translation framework through its Swift library, which Ladybird's
-        # UI builds only with Swift and a recent enough SDK. Without it, pages are not offered translation.
-        if(TARGET ladybird_translation_service)
-            list(APPEND objc_sources
-                "${LADYBIRD_SOURCE_DIR}/UI/Qt/TranslatorMac.mm"
-                "${LADYBIRD_SOURCE_DIR}/UI/Qt/Conversions.mm")
-            target_link_libraries(antheos_ladybird PRIVATE ladybird_translation_service "-framework NaturalLanguage")
-            target_link_options(antheos_ladybird PRIVATE "LINKER:-weak_framework,Translation")
-            target_compile_definitions(antheos_ladybird PRIVATE ANTHEOS_HAS_TRANSLATOR)
-        endif()
         target_sources(antheos_ladybird PRIVATE ${objc_sources})
         set_source_files_properties(${objc_sources} PROPERTIES COMPILE_FLAGS "-fobjc-arc")
         target_link_libraries(antheos_ladybird PRIVATE

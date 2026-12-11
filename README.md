@@ -1,5 +1,7 @@
 # Antheos
 
+<img src="assets/brand-kit/logo/logo-color.svg" width="72" alt="">
+
 **The browser for thinkers.**
 
 Antheos is an experimental desktop browser built in Rust with a native interface

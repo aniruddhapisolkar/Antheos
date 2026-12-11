@@ -79,7 +79,7 @@ void run_checks() {
     BareView view;
     std::vector<Published> published;
     Antheos::PasskeyPrompter prompter(view,
-                                     [&](uint64_t id, std::string const& json) { published.push_back({id, json}); });
+                                      [&](uint64_t id, std::string const& json) { published.push_back({id, json}); });
 
     // A choice publishes its options, and an answer reaches the engine once.
     Optional<u32> chosen;

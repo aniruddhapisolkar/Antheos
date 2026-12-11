@@ -27,7 +27,6 @@ mod shortcuts_panel;
 mod sidebar;
 mod tab_preview;
 mod toast;
-mod translate;
 pub(crate) mod updates;
 pub(crate) use sidebar::hover::{
     dismiss as dismiss_tab_preview, displayed as displayed_tab_preview, poll as poll_tab_preview,

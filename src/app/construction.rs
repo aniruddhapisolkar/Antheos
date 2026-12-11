@@ -267,7 +267,6 @@ impl AppState {
             shortcut_recorder: Default::default(),
             window_title: None,
             zoom_menu: None,
-            translate_menu: None,
             bookmarks: Default::default(),
             bookmark_import: Default::default(),
             passport: Default::default(),

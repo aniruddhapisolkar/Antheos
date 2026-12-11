@@ -126,14 +126,19 @@ bool antheos_sparkle_start(Event event, const char *installedVersion) {
         readOnly.boolValue) return false;
     NSString *feedString = [bundle objectForInfoDictionaryKey:@"SUFeedURL"];
     if (![feedString isKindOfClass:NSString.class]) return false;
-    NSURL *feed = [NSURL URLWithString:feedString];
 #ifdef ANTHEOS_SPARKLE_TEST_FEED
+    NSURL *feed = [NSURL URLWithString:feedString];
     if (![bundle.bundleIdentifier isEqualToString:@"io.github.aniruddhapisolkar.Antheos.SparkleFixture"] ||
         ![feed.scheme isEqualToString:@"http"] ||
         ![feed.host isEqualToString:@"localhost"]) return false;
 #else
+    NSString *release = [bundle objectForInfoDictionaryKey:@"AntheosVersion"];
+    if (![release isKindOfClass:NSString.class] || [release containsString:@"-alpha."]) return false;
+    NSString *expectedFeed = [release containsString:@"-beta."]
+        ? @"https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/beta/appcast.xml"
+        : @"https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/stable/appcast.xml";
     if (![bundle.bundleIdentifier isEqualToString:@"io.github.aniruddhapisolkar.Antheos"] ||
-        ![feed.scheme isEqualToString:@"https"] || feed.host.length == 0) return false;
+        ![feedString isEqualToString:expectedFeed]) return false;
 #endif
     if (![bundle.bundlePath.pathExtension isEqualToString:@"app"] ||
         [bundle.bundlePath containsString:@"/AppTranslocation/"] ||

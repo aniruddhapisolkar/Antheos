@@ -35,7 +35,6 @@
 #include <LibHTTP/Header.h>
 #include <LibURL/Parser.h>
 #include <LibURL/URL.h>
-#include <LibUnicode/DisplayNames.h>
 #include <LibWebCommon/HTML/ColorPickerUpdateState.h>
 #include <LibWebCommon/Loader/DownloadFilename.h>
 #include <LibWebCommon/Page/InputEvent.h>
@@ -53,7 +52,6 @@
 #include <LibWebView/FileDownloader.h>
 #include <LibWebView/HeadlessWebView.h>
 #include <LibWebView/PageBackingStores.h>
-#include <LibWebView/PageTranslation.h>
 #include <LibWebView/PermissionManager.h>
 #include <LibWebView/ProcessManager.h>
 #include <LibWebView/ProcessSnapshot.h>
@@ -63,9 +61,6 @@
 #include <LibWebView/WebWorkerClient.h>
 #include <LibWebView/WorkerAgentManager.h>
 
-#if defined(ANTHEOS_HAS_TRANSLATOR)
-#include <UI/Qt/TranslatorMac.h>
-#endif
 #if defined(AK_OS_MACOS)
 #include <UI/Qt/CaptureAuthorizerMacOS.h>
 
@@ -350,7 +345,7 @@ static void post_to_owner(std::shared_ptr<OwnerLink> const& link, AK::Function<v
 class AntheosWebView final : public WebView::HeadlessWebView {
   public:
     static AK::NonnullOwnPtr<AntheosWebView> create(Core::AnonymousBuffer theme, Web::DevicePixelSize size,
-                                                   WebView::IsPrivate mode, WebView::CanonicalTraversable* popup) {
+                                                    WebView::IsPrivate mode, WebView::CanonicalTraversable* popup) {
         auto view = AK::adopt_own(*new AntheosWebView(AK::move(theme), size, mode));
         if (popup)
             MUST(view->initialize_tab(Web::HTML::VisibilityState::Visible, *popup));
@@ -646,8 +641,6 @@ struct AntheosLadybirdView {
     bool accessibility_whole_tree_pending{};
     // A Picture-in-Picture window's own view. Rust never sees it, and media keys leave it out.
     bool picture_in_picture{};
-    // The translation state last reported, so only changes are sent.
-    std::string translation_state{};
     // Antheos asked to put the tab to sleep; any other discard request, such as from Ladybird's own discarder, is
     // declined.
     bool discard_requested_by_host{};
@@ -822,8 +815,8 @@ static bool on_owner_thread(AntheosLadybird const* bridge) {
     return bridge->owner_thread == std::this_thread::get_id();
 }
 
-static void emit(AntheosLadybirdView const* view, AntheosLadybirdEventKind kind, std::string text = {}, int32_t value = 0,
-                 uint64_t request_id = 0) {
+static void emit(AntheosLadybirdView const* view, AntheosLadybirdEventKind kind, std::string text = {},
+                 int32_t value = 0, uint64_t request_id = 0) {
     if (!view->bridge->callback)
         return;
     AntheosLadybirdEvent event{};
@@ -833,92 +826,6 @@ static void emit(AntheosLadybirdView const* view, AntheosLadybirdEventKind kind,
     event.value = value;
     event.request_id = request_id;
     view->bridge->callback(view->bridge->context, &event);
-}
-
-// Antheos's own strings are English, so languages are named in English, as Ladybird's menu names them.
-static String language_display_name(StringView language) {
-    auto primary_language = WebView::primary_language_subtag(language);
-    if (auto name = Unicode::language_display_name("en"sv, primary_language, Unicode::LanguageDisplay::Standard);
-        name.has_value())
-        return name->to_utf8();
-    return MUST(String::from_utf8(primary_language));
-}
-
-// What the page menu offers to translate the page into, as {"offered","translated","items":[{"language","label",
-// "checked","download","enabled"}]}. The items are worded as Ladybird's own translation menu words them.
-static void emit_translation(AntheosLadybirdView& handle) {
-    auto& translation = handle.view->page_translation();
-    auto target_language = translation.target_language();
-    JsonArray items;
-    for (auto const& target : translation.target_languages()) {
-        auto name = language_display_name(target.language);
-        if (!target.needs_download) {
-            JsonObject item;
-            item.set("language"sv, target.language);
-            item.set("label"sv, MUST(String::formatted("Translate to {}", name)));
-            item.set("checked"sv,
-                     target_language.has_value() && WebView::is_same_language(*target_language, target.language));
-            item.set("download"sv, false);
-            item.set("enabled"sv, true);
-            MUST(items.append(move(item)));
-        }
-        if (!target.needs_download && !target.faster_after_download)
-            continue;
-        // "Download Dutch to Translate to English…" for a Dutch page, but "Download Italian to Translate…" for an
-        // English one.
-        String names = "Languages"_string;
-        auto suffix = MUST(String::formatted(" to {}", name));
-        if (!target.languages_to_download.is_empty()) {
-            Vector<String> download_names;
-            for (auto const& language : target.languages_to_download)
-                download_names.append(language_display_name(language));
-            names = MUST(String::join(" and "sv, download_names));
-            if (any_of(target.languages_to_download,
-                       [&](auto const& language) { return WebView::is_same_language(language, target.language); }))
-                suffix = {};
-        }
-        auto verb = target.downloading ? "Downloading"sv : "Download"sv;
-        auto purpose = target.needs_download ? "Translate"sv : "Faster Translation"sv;
-        JsonObject item;
-        item.set("language"sv, target.language);
-        item.set("label"sv, MUST(String::formatted("{} {} for {}{}…", verb, names, purpose, suffix)));
-        if (target.needs_download)
-            item.set("label"sv, MUST(String::formatted("{} {} to Translate{}…", verb, names, suffix)));
-        item.set("checked"sv, false);
-        item.set("download"sv, true);
-        item.set("enabled"sv, !target.downloading);
-        MUST(items.append(move(item)));
-    }
-    JsonObject state;
-    state.set("offered"sv, translation.is_offered());
-    state.set("translated"sv, translation.is_translated());
-    state.set("items"sv, move(items));
-    auto json = state.serialized().to_byte_string();
-    std::string text{json.characters(), json.length()};
-    if (text == handle.translation_state)
-        return;
-    handle.translation_state = text;
-    emit(&handle, ANTHEOS_LADYBIRD_TRANSLATION, text);
-}
-
-extern "C" int32_t antheos_ladybird_translate(AntheosLadybirdView* handle, char const* language, int32_t download) {
-    if (!handle)
-        return fail("view is required");
-    if (!on_owner_thread(handle->bridge))
-        return fail("translation must be asked for on the initialization thread");
-    auto& translation = handle->view->page_translation();
-    if (!language || !*language) {
-        translation.show_original();
-        return succeed();
-    }
-    auto target = String::from_utf8(StringView{language, strlen(language)});
-    if (target.is_error())
-        return fail("invalid language");
-    if (download)
-        translation.download_languages_for(target.release_value());
-    else
-        translation.translate_to(target.release_value());
-    return succeed();
 }
 
 static void set_web_fullscreen(AntheosLadybirdView& handle, bool fullscreen) {
@@ -972,7 +879,7 @@ static void cancel_external_url(AntheosLadybirdView& handle) {
 }
 
 extern "C" int32_t antheos_ladybird_reply_to_external_url(AntheosLadybirdView* handle, uint64_t request_id,
-                                                         int32_t open) {
+                                                          int32_t open) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("external link replies require the view owner thread");
     if (!request_id || handle->external_url.id != request_id)
@@ -997,7 +904,7 @@ extern "C" int32_t antheos_ladybird_reply_to_passkey(AntheosLadybirdView* handle
 }
 
 extern "C" int32_t antheos_ladybird_reply_to_passkey_pin(AntheosLadybirdView* handle, uint64_t request_id,
-                                                        char const* pin) {
+                                                         char const* pin) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("passkey replies require the view owner thread");
     if (!pin)
@@ -1137,7 +1044,8 @@ extern "C" int32_t antheos_ladybird_set_accessibility(AntheosLadybirdView* handl
     return succeed();
 }
 
-extern "C" int32_t antheos_ladybird_accessibility_action(AntheosLadybirdView* handle, int64_t node, char const* action) {
+extern "C" int32_t antheos_ladybird_accessibility_action(AntheosLadybirdView* handle, int64_t node,
+                                                         char const* action) {
     if (!handle || !on_owner_thread(handle->bridge) || !action)
         return fail("invalid accessibility action");
     auto name = AK::StringView{action, strlen(action)};
@@ -1148,7 +1056,7 @@ extern "C" int32_t antheos_ladybird_accessibility_action(AntheosLadybirdView* ha
 }
 
 extern "C" int32_t antheos_ladybird_accessibility_select(AntheosLadybirdView* handle, int64_t node, int32_t start,
-                                                        int32_t end) {
+                                                         int32_t end) {
     if (!handle || !on_owner_thread(handle->bridge) || start < 0 || end < 0)
         return fail("invalid accessibility selection");
     auto action = start == end ? "set_caret_offset"_string : "set_selection"_string;
@@ -1279,7 +1187,7 @@ static Optional<WebView::PermissionDecision> permission_choice(int32_t choice) {
 }
 
 extern "C" int32_t antheos_ladybird_set_permission(AntheosLadybird* bridge, char const* site, char const* key,
-                                                  int32_t choice) {
+                                                   int32_t choice) {
     if (!bridge || !on_owner_thread(bridge) || !site || !key || choice < 0 || choice > 2)
         return fail("invalid site permission");
     auto name = permission_name(AK::StringView{key, strlen(key)});
@@ -1291,7 +1199,7 @@ extern "C" int32_t antheos_ladybird_set_permission(AntheosLadybird* bridge, char
 }
 
 extern "C" int32_t antheos_ladybird_private_site_permission(AntheosLadybirdView* handle, char const* site,
-                                                           char const* key, int32_t choice, int32_t* result) {
+                                                            char const* key, int32_t choice, int32_t* result) {
     if (!handle || !site || !key || !result || choice < -1 || choice > 2)
         return fail("invalid private site permission");
     if (!on_owner_thread(handle->bridge) || handle->view->is_private() != WebView::IsPrivate::Yes)
@@ -1622,8 +1530,8 @@ static std::string to_utf8(URL::URL const& url) {
 }
 
 void AntheosApplication::open_navigation_in_new_tab(Web::HTML::PreparedNavigationDescriptor navigation,
-                                                   Web::HTML::ActivateTab activate,
-                                                   WebView::ViewImplementation const* source) const {
+                                                    Web::HTML::ActivateTab activate,
+                                                    WebView::ViewImplementation const* source) const {
     // Only registered Antheos views receive input. Auxiliary headless views have no Antheos tab.
     if (!host)
         return;
@@ -1741,8 +1649,8 @@ extern "C" void antheos_ladybird_request_gpu_frames(int32_t requested) {
 }
 
 extern "C" int32_t antheos_ladybird_create(char const* resource_dir, char const* profile_dir,
-                                          AntheosLadybirdEventCallback callback, void* context,
-                                          AntheosLadybird** out_bridge) {
+                                           AntheosLadybirdEventCallback callback, void* context,
+                                           AntheosLadybird** out_bridge) {
     if (out_bridge)
         *out_bridge = nullptr;
     if (!profile_dir || !out_bridge)
@@ -1774,10 +1682,8 @@ extern "C" int32_t antheos_ladybird_create(char const* resource_dir, char const*
     };
     // Emulated x86_64 containers cannot start the sandbox's file broker, so their tests opt out of it.
     AK::StringView sandbox_free_arguments[]{
-        "antheos"sv,
-        "--headless=manual"sv,
-        "--profile-path"sv,
-        AK::StringView(profile_dir, std::char_traits<char>::length(profile_dir)),
+        "antheos"sv,           "--headless=manual"sv,
+        "--profile-path"sv,    AK::StringView(profile_dir, std::char_traits<char>::length(profile_dir)),
         "--disable-sandbox"sv,
     };
     bool const sandbox_free = (s_dev_options & ANTHEOS_LADYBIRD_DEV_SANDBOX_OFF) != 0;
@@ -1798,10 +1704,6 @@ extern "C" int32_t antheos_ladybird_create(char const* resource_dir, char const*
         WebView::s_ladybird_resource_root = resource_dir;
     s_event_loop = &Core::EventLoop::current();
     s_event_loop_thread = std::this_thread::get_id();
-#if defined(ANTHEOS_HAS_TRANSLATOR)
-    // The translator answers on the event loop, which only exists once the application does.
-    s_application->set_translator(Ladybird::create_platform_translator());
-#endif
     *out_bridge = new AntheosLadybird{
         .callback = callback,
         .context = context,
@@ -1848,7 +1750,7 @@ extern "C" int32_t antheos_ladybird_set_download_directory(AntheosLadybird* brid
 }
 
 extern "C" int32_t antheos_ladybird_start_download(AntheosLadybird* bridge, char const* input_url,
-                                                  char const* suggested_filename, uint64_t* out_download_id) {
+                                                   char const* suggested_filename, uint64_t* out_download_id) {
     if (out_download_id)
         *out_download_id = 0;
     if (!bridge || !input_url || !out_download_id)
@@ -1874,7 +1776,7 @@ extern "C" int32_t antheos_ladybird_start_download(AntheosLadybird* bridge, char
 }
 
 extern "C" int32_t antheos_ladybird_start_download_to(AntheosLadybird* bridge, char const* input_url,
-                                                     char const* destination, uint64_t* out_download_id) {
+                                                      char const* destination, uint64_t* out_download_id) {
     if (out_download_id)
         *out_download_id = 0;
     if (!bridge || !input_url || !destination || !destination[0] || !out_download_id)
@@ -1950,7 +1852,7 @@ static int32_t create_view(AntheosLadybird* bridge, uint64_t view_id, WebView::I
 
     auto view = AntheosWebView::create(theme.release_value(), {1024, 768}, mode, popup);
     auto* handle = new AntheosLadybirdView{bridge, view_id, AK::move(view),   {}, 0,  0,  {},   {},
-                                          {},     {},      FormPicker::None, 0,  {}, {}, false};
+                                           {},     {},      FormPicker::None, 0,  {}, {}, false};
     bridge->views.push_back(handle);
     if (mode == WebView::IsPrivate::Yes) {
         auto const& content_settings = WebView::Application::settings().content_settings();
@@ -2097,7 +1999,9 @@ static int32_t create_view(AntheosLadybird* bridge, uint64_t view_id, WebView::I
         auto name = Gfx::standard_cursor_to_string(standard ? *standard : Gfx::StandardCursor::Arrow);
         emit(handle, ANTHEOS_LADYBIRD_CURSOR, {name.characters_without_null_termination(), name.length()});
     };
-    handle->view->on_url_change = [handle](auto const& url) { emit(handle, ANTHEOS_LADYBIRD_NAVIGATION, to_utf8(url)); };
+    handle->view->on_url_change = [handle](auto const& url) {
+        emit(handle, ANTHEOS_LADYBIRD_NAVIGATION, to_utf8(url));
+    };
     handle->view->on_title_change = [handle](auto const& title) {
         emit(handle, ANTHEOS_LADYBIRD_TITLE, to_utf8(title));
     };
@@ -2131,7 +2035,6 @@ static int32_t create_view(AntheosLadybird* bridge, uint64_t view_id, WebView::I
         emit(handle, ANTHEOS_LADYBIRD_REMOTE_LAYER, {}, 0, context_id);
     };
     handle->view->on_navigation_state_change = [handle] {
-        emit_translation(*handle);
         auto const& view = *handle->view;
         emit(handle, ANTHEOS_LADYBIRD_HISTORY, {},
              (view.can_navigate_back() ? ANTHEOS_LADYBIRD_HISTORY_BACK : 0) |
@@ -2352,7 +2255,7 @@ AK::OwnPtr<WebView::PictureInPictureWindow> AntheosApplication::create_picture_i
 #else
 AK::OwnPtr<WebView::PictureInPictureWindow>
 AntheosApplication::create_picture_in_picture_window(WebView::WebContentPage&, WebView::CanonicalTraversable&,
-                                                    Gfx::IntSize) {
+                                                     Gfx::IntSize) {
     return {};
 }
 #endif
@@ -2382,7 +2285,7 @@ AntheosApplication::open_blank_new_tab(Web::HTML::ActivateTab, WebView::ViewImpl
 }
 
 extern "C" int32_t antheos_ladybird_adopt_popup(AntheosLadybird* bridge, uint64_t source, uint64_t request_id,
-                                               uint64_t id, AntheosLadybirdView** out_view) {
+                                                uint64_t id, AntheosLadybirdView** out_view) {
     if (!bridge || !on_owner_thread(bridge) || !out_view || !id)
         return fail("invalid popup adoption");
     *out_view = nullptr;
@@ -2415,12 +2318,12 @@ extern "C" int32_t antheos_ladybird_adopt_popup(AntheosLadybird* bridge, uint64_
 }
 
 extern "C" int32_t antheos_ladybird_create_view(AntheosLadybird* bridge, uint64_t view_id,
-                                               AntheosLadybirdView** out_view) {
+                                                AntheosLadybirdView** out_view) {
     return create_view(bridge, view_id, WebView::IsPrivate::No, out_view);
 }
 
 extern "C" int32_t antheos_ladybird_clear_browsing_data(AntheosLadybird* bridge, int64_t since_ms, int32_t flags,
-                                                       uint64_t request_id) {
+                                                        uint64_t request_id) {
     if (!bridge || !s_application || !on_owner_thread(bridge))
         return fail("clearing browsing data requires the bridge owner thread");
     using Options = WebView::Application::ClearBrowsingDataOptions;
@@ -2722,7 +2625,7 @@ extern "C" int32_t antheos_ladybird_remove_content_blocker_list(AntheosLadybird*
 }
 
 extern "C" int32_t antheos_ladybird_import_content_blocker_list(AntheosLadybird* bridge, char const* raw_name,
-                                                               char const* raw_contents) {
+                                                                char const* raw_contents) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !raw_name || !raw_contents)
         return fail("content blocker imports require the bridge owner thread");
     auto name = String::from_utf8(StringView{raw_name, strlen(raw_name)});
@@ -2735,7 +2638,8 @@ extern "C" int32_t antheos_ladybird_import_content_blocker_list(AntheosLadybird*
     return succeed();
 }
 
-extern "C" int32_t antheos_ladybird_set_custom_content_blocker_filters(AntheosLadybird* bridge, char const* raw_filters) {
+extern "C" int32_t antheos_ladybird_set_custom_content_blocker_filters(AntheosLadybird* bridge,
+                                                                       char const* raw_filters) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !raw_filters)
         return fail("custom content filters require the bridge owner thread");
     auto filters = String::from_utf8(StringView{raw_filters, strlen(raw_filters)});
@@ -2746,7 +2650,7 @@ extern "C" int32_t antheos_ladybird_set_custom_content_blocker_filters(AntheosLa
 }
 
 extern "C" int32_t antheos_ladybird_create_private_view(AntheosLadybird* bridge, uint64_t view_id,
-                                                       AntheosLadybirdView** out_view) {
+                                                        AntheosLadybirdView** out_view) {
     return create_view(bridge, view_id, WebView::IsPrivate::Yes, out_view);
 }
 
@@ -2764,7 +2668,7 @@ extern "C" int32_t antheos_ladybird_reset_private_session(AntheosLadybird* bridg
 
 #ifdef ANTHEOS_BUILD_SMOKE_TESTS
 extern "C" int32_t antheos_ladybird_test_create_private_view(AntheosLadybird* bridge, uint64_t view_id,
-                                                            AntheosLadybirdView** out_view) {
+                                                             AntheosLadybirdView** out_view) {
     return antheos_ladybird_create_private_view(bridge, view_id, out_view);
 }
 
@@ -2772,7 +2676,7 @@ extern "C" int32_t antheos_ladybird_test_reset_private_session(AntheosLadybird* 
     return antheos_ladybird_reset_private_session(bridge);
 }
 extern "C" int32_t antheos_ladybird_test_start_private_download(AntheosLadybirdView* view, char const* url,
-                                                               char const* filename) {
+                                                                char const* filename) {
     if (!view || !url || !filename || !on_owner_thread(view->bridge) ||
         view->view->is_private() != WebView::IsPrivate::Yes)
         return fail("private download probe requires a private view");
@@ -2805,7 +2709,7 @@ extern "C" int32_t antheos_ladybird_set_display_refresh_rate(AntheosLadybirdView
 }
 
 extern "C" int32_t antheos_ladybird_set_display_metadata(AntheosLadybirdView* view, uint32_t display_id,
-                                                        double refresh_rate) {
+                                                         double refresh_rate) {
     if (!view || !(refresh_rate > 0.0) || !std::isfinite(refresh_rate))
         return fail("a view and positive finite display refresh rate are required");
     if (!on_owner_thread(view->bridge))
@@ -2855,7 +2759,8 @@ extern "C" int32_t antheos_ladybird_load_prepared(AntheosLadybirdView* target, u
     return fail("the prepared link is no longer available");
 }
 
-extern "C" int32_t antheos_ladybird_open_context_target(AntheosLadybirdView* handle, uint64_t request, int32_t new_tab) {
+extern "C" int32_t antheos_ladybird_open_context_target(AntheosLadybirdView* handle, uint64_t request,
+                                                        int32_t new_tab) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     if (handle->menu_request == request && handle->menu_target.has_value()) {
@@ -2952,7 +2857,7 @@ extern "C" int32_t antheos_ladybird_find_previous(AntheosLadybirdView* handle, u
 }
 
 extern "C" int32_t antheos_ladybird_reply_to_dialog(AntheosLadybirdView* handle, uint64_t request_id, int32_t accepted,
-                                                   uint8_t const* response, size_t response_size) {
+                                                    uint8_t const* response, size_t response_size) {
     if (!handle || !on_owner_thread(handle->bridge) || (response_size && !response))
         return fail("invalid page dialog response");
     if (!request_id || handle->dialog.id != request_id)
@@ -2966,7 +2871,7 @@ extern "C" int32_t antheos_ladybird_reply_to_dialog(AntheosLadybirdView* handle,
 }
 
 extern "C" int32_t antheos_ladybird_reply_to_picker(AntheosLadybirdView* handle, uint64_t request_id,
-                                                   uint8_t const* response, size_t response_size) {
+                                                    uint8_t const* response, size_t response_size) {
     if (!handle || !on_owner_thread(handle->bridge) || (!response && response_size))
         return fail("invalid form picker response");
     if (!request_id || handle->picker_id != request_id)
@@ -3128,7 +3033,7 @@ extern "C" int32_t antheos_ladybird_selected_text(AntheosLadybirdView* handle, u
 }
 
 extern "C" int32_t antheos_ladybird_edit(AntheosLadybirdView* handle, AntheosEdit command, uint8_t const* bytes,
-                                        size_t length) {
+                                         size_t length) {
     if (!handle || !on_owner_thread(handle->bridge) || (!bytes && length))
         return fail("invalid edit");
     auto text = AK::StringView(reinterpret_cast<char const*>(bytes), length);
@@ -3266,7 +3171,7 @@ extern "C" int32_t antheos_ladybird_set_visible(AntheosLadybirdView* handle, int
 }
 
 extern "C" int32_t antheos_ladybird_resize(AntheosLadybirdView* handle, int32_t width, int32_t height,
-                                          double device_pixel_ratio) {
+                                           double device_pixel_ratio) {
     if (!handle || width <= 0 || height <= 0 || !(device_pixel_ratio > 0))
         return fail("view, positive dimensions and a positive device pixel ratio are required");
     if (!on_owner_thread(handle->bridge))

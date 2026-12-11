@@ -404,8 +404,6 @@ pub(crate) fn escape(state: &mut AppState) -> bool {
         state.reload_menu = None;
     } else if state.zoom_menu.is_some() {
         state.zoom_menu = None;
-    } else if state.translate_menu.is_some() {
-        state.translate_menu = None;
     } else if state.bookmarks.row_menu.is_some() {
         state.bookmarks.row_menu = None;
     } else if state.bookmarks.sidebar_menu || !state.bookmarks.open_folders.is_empty() {
