@@ -20,12 +20,12 @@
 - [Multiple windows](multi-window.md) and [live tab transfers](live-tab-transfer.md): ownership, restoration, and platform limits.
 - [Antheos UI](AntheosUI.md): the in-repo UI framework, its Rune provenance and upstream patch adoption.
 - [Simpler Antheos UI API plan](antheos-ui-api-plan.md): a component-first application API with automatic theming and semantics.
-- [Archived WebExtensions research](archive/webextensions/README.md): historical compatibility notes for future Ladybird native integration.
 - [Architecture decisions](adr/): why major structural choices were made.
 - [Benchmarks](../benchmarks/README.md), [webview performance](performance/webview.md), and [memory audit](performance/memory-audit.md): methods, results, and limits.
 
 ## Historical notes
 
+- [Archived WebExtensions research](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/archive/webextensions/README.md): historical compatibility notes for future Ladybird native integration.
 - [Ladybird embedding research](ladybird-embedding.md): initial design and investigation, not the current build guide.
 - [Quality audit](quality-audit.md): earlier findings and verification results.
 - [0.1.0-alpha.2](release-notes/0.1.0-alpha.2.md), [0.1.0-alpha.1](release-notes/0.1.0-alpha.1.md): release-specific notes. See [Install Antheos](install.md) for current package instructions.

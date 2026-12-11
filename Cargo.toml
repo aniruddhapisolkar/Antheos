@@ -113,10 +113,11 @@ rust-version.workspace = true
 [dependencies.antheos-ui]
 path = "crates/antheos-ui"
 default-features = false
-features = ["accessibility", "embedded-fonts", "frame-profile", "metal-backend", "native-file-dialog", "svg", "tooling"]
+features = ["accessibility", "embedded-fonts", "frame-profile", "metal-backend", "native-file-dialog"]
 
 [dependencies.antheos-ui-kit]
 path = "crates/antheos-ui-kit"
+default-features = false
 
 [dependencies.antheos-updater]
 path = "crates/antheos-updater"
@@ -144,9 +145,6 @@ features = ["derive", "rc"]
 
 [dependencies.serde_json]
 version = "1"
-
-[dependencies.png]
-workspace = true
 
 # Installed font families for the interface font picker; Rune already builds it.
 [dependencies.fontique]
@@ -232,6 +230,10 @@ required-features = ["ladybird-bridge"]
 
 [lints]
 workspace = true
+
+# Omit static symbol tables in distributed executables.
+[profile.release]
+strip = "symbols"
 
 # Keep Antheos easy to debug while reducing the cold-start cost of its large UI dependencies.
 [profile.dev.package."*"]

@@ -1,33 +1,30 @@
 # Native UI design and verification
 
-The Antheos palette uses warm, muted surfaces and a purple focus accent drawn from its mark.
-Vertical chrome defaults to a 236-point sidebar. Both tab layouts distinguish selection with
-a solid fill and a thin accent outline. The default window is opaque. On macOS, glass remains
-available through Appearance and the shared platform material. New profiles use the revised
-defaults. Explicit theme choices and saved sidebar widths still apply.
-
-Ardia informed the compact control row and the proportion of sidebar to page. Aster informed
-the use of warm surfaces and a concise tab-search panel. Antheos applies these cues through
-its own tokens and native components. [Ardia](https://ardia.dev/) · [Aster](https://aster.aryan.am/)
+Antheos follows the system's light or dark appearance and uses grayscale chrome by default.
+Both tab layouts use a solid fill and a thin outline to mark selection. The vertical sidebar
+starts at 236 points, and the window starts opaque. Appearance settings offer custom accents,
+window colors and macOS glass. Saved appearance choices and sidebar widths apply on launch.
 
 Use the tab-search button in the sidebar or toolbar, or press Command+Shift+A on macOS or
 Control+Shift+A on Linux to search the open tabs in the current window. Matches update from
 titles and addresses without querying history. Use the arrow keys and Enter to switch tabs
 or Escape to dismiss the panel.
 
+## Grayscale captures
+
+The Linux UI-only build rendered these at 1120 × 720 points. The captures cover both system
+appearances and both tab layouts with native pages and clean profiles.
+
+| Capture | Layout | Appearance |
+| --- | --- | --- |
+| [New Tab](screenshots/grayscale-new-tab-light.png) | Vertical | Light |
+| [New Tab](screenshots/grayscale-new-tab-dark.png) | Vertical | Dark |
+| [Settings](screenshots/grayscale-settings-dark.png) | Horizontal | Dark |
+
 ## Milestone 2 captures
 
-The UI-only executable rendered these images on Linux using the built-in offscreen renderer
-and a temporary profile with built-in pages. The captures exercise the real Antheos view tree.
-They leave Ladybird page rendering, native macOS window chrome and system accessibility out of
-the comparison.
-
-| Capture | Layout | Viewport |
-| --- | --- | --- |
-| [New Tab](screenshots/new-tab-light.png) | Vertical, light | 1120 × 720 pt |
-| [Settings](screenshots/settings-horizontal-dark.png) | Horizontal, dark | 1120 × 720 pt |
-| [Tab search](screenshots/tab-search-dark.png) | Vertical, dark | 1120 × 720 pt |
-| [Compact Settings](screenshots/settings-compact-light.png) | Vertical, light | 740 × 600 pt |
+The [earlier captures](https://github.com/aniruddhapisolkar/Antheos/tree/d79a95ed87b15345783aa3518f552ed5541ece57/docs/screenshots)
+document the previous palette, compact Settings and the open-tab search overlay.
 
 `src/ui/theme.rs` owns chrome surfaces, foregrounds and interaction colours. Window, page and
 floating surfaces provide stable backgrounds for text. Hover and press use restrained alpha

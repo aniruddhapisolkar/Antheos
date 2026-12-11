@@ -20,19 +20,8 @@ const LINE: f32 = 4.0;
 const FIELD: f32 = 14.0;
 /// The room a pane folded to its icon keeps.
 const FOLDED: f32 = ICON + 2.0 * ROW_PAD;
-/// Stand-in site colours for the sketched tabs' icons.
-const SITES: [(f32, f32, f32); 5] = [
-    (0.70, 0.16, 250.0),
-    (0.75, 0.15, 60.0),
-    (0.72, 0.15, 150.0),
-    (0.68, 0.16, 310.0),
-    (0.74, 0.12, 20.0),
-];
-
-fn site(index: usize) -> Color {
-    let (l, c, h) = SITES[index];
-    oklch(l, c, h)
-}
+/// Grayscale placeholders distinguish the example tabs by shade.
+const SITE_SHADES: [f32; 5] = [0.65, 0.78, 0.60, 0.72, 0.54];
 
 /// The Sidebar section's preview: the window with its sidebar shown, and with it hidden.
 pub(super) fn sidebar(state: &AppState, theme: &Theme) -> El {
@@ -126,7 +115,7 @@ fn line(share: f32, theme: &Theme) -> [El; 2] {
 fn icon(site_index: usize) -> El {
     el().size(ICON, ICON)
         .radius(ICON / 4.0)
-        .fill(site(site_index))
+        .fill(oklch(SITE_SHADES[site_index], 0.0, 0.0))
 }
 
 fn tab(site_index: usize, share: f32, active: bool, theme: &Theme) -> El {

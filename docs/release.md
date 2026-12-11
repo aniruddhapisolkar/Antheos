@@ -51,6 +51,12 @@ dependency changes monthly. Critical fixes trigger a patch release as soon as th
 the release notes name affected Antheos versions, the fixed version and the Ladybird revision. The complete cadence,
 triage priorities, pin mapping and emergency release steps are in [Ladybird security maintenance](ladybird-security-maintenance.md).
 
+## Executable symbols
+
+Cargo strips static symbols from release executables. For a local profiling build that needs
+function names, set `CARGO_PROFILE_RELEASE_STRIP=none` when building. The executable cache
+accounts for this profile override.
+
 ## Fast rebuilds
 
 Each architecture keeps its own pair of exact caches:

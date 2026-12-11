@@ -60,7 +60,7 @@ fn brand_mark(channel: BuildChannel, theme: &Theme) -> El {
         .key("about-logo")
         .size(theme::BRAND_MARK_SIZE, theme::BRAND_MARK_SIZE)
         .center()
-        .pixels(crate::ui::brand::mark())
+        .child(crate::ui::brand::mark())
         .role("img")
         .label(description);
     if let (Some(label), Some((fill, text_color))) = (label, channel.badge_colors(theme)) {

@@ -12,8 +12,6 @@ use antheos_ui_kit::{Kit, PaletteFocus, PaletteSeed};
 use antheos_core::appearance::{AccentColor, BackgroundColor, GlassStyle};
 use antheos_core::settings::Settings;
 
-/// The default chrome uses warm, low-chroma neutrals.
-const HUE: f32 = 56.0;
 /// The most a glass window's tint covers, at full blur: the glass stays visible through it.
 const GLASS_MAX_TINT: f32 = 0.55;
 /// Native internal pages sit just above the window tint while still letting glass show through.
@@ -49,6 +47,7 @@ pub(crate) struct Theme {
     pub(crate) icon: Color,
     /// The selected colour for emphasized controls and indicators.
     pub(crate) accent: Color,
+    accent_choice: AccentColor,
     /// Development build chip colours, shared by the About page in both appearance modes.
     pub(crate) build_badge_dev_fill: Color,
     pub(crate) build_badge_dev_text: Color,
@@ -113,6 +112,28 @@ impl Theme {
         kit.c.icon_faint = self.icon;
         kit.c.hover = self.hover;
         kit.c.pressed = self.press;
+        if self.accent_choice == AccentColor::Gray {
+            let gray = |color: Color| {
+                let value = color.luminance();
+                Color {
+                    r: value,
+                    g: value,
+                    b: value,
+                    ..color
+                }
+            };
+            for status in [
+                &mut kit.c.danger,
+                &mut kit.c.warning,
+                &mut kit.c.success,
+                &mut kit.c.info,
+            ] {
+                status.bg = gray(status.bg);
+                status.fg = gray(status.fg);
+                status.border = gray(status.border);
+                status.icon = gray(status.icon);
+            }
+        }
         kit
     }
 }
@@ -207,27 +228,17 @@ pub(crate) fn background_color(color: BackgroundColor) -> Color {
     antheos_ui_kit::Hsv::new(hue, saturation, value).to_color()
 }
 
-/// The hue every neutral leans toward, and how far beyond its own chroma.
-#[derive(Clone, Copy)]
+/// Optional tint contributed by the chosen window background.
+#[derive(Clone, Copy, Default)]
 struct Neutral {
     hue: f32,
     chroma: f32,
 }
 
-impl Default for Neutral {
-    fn default() -> Self {
-        Self {
-            hue: HUE,
-            chroma: 0.0,
-        }
-    }
-}
-
 fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: AccentColor) -> Theme {
-    let neutral = |lightness: f32, chroma: f32| oklch(lightness, chroma + tint.chroma, tint.hue);
-    // Copy keeps nearly neutral, so it reads the same over any colour.
-    let ink =
-        |lightness: f32, chroma: f32| oklch(lightness, chroma + tint.chroma * INK_TINT, tint.hue);
+    let neutral = |lightness| oklch(lightness, tint.chroma, tint.hue);
+    // Keep copy close to gray so it reads over a tinted background.
+    let ink = |lightness| oklch(lightness, tint.chroma * INK_TINT, tint.hue);
     let accent_swatch = accent_color(accent_choice);
     let accent = accent_focus_color(accent_choice, dark);
     let selection = if dark {
@@ -251,45 +262,45 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
     if dark {
         Theme {
             dark,
-            window: neutral(0.195, 0.014).alpha(alpha),
-            page: neutral(0.232, 0.010),
-            internal_page: neutral(0.232, 0.010)
-                .alpha((alpha + INTERNAL_PAGE_OPACITY_BOOST).min(1.0)),
-            settings_surface: neutral(0.267, 0.012),
+            window: neutral(0.195).alpha(alpha),
+            page: neutral(0.232),
+            internal_page: neutral(0.232).alpha((alpha + INTERNAL_PAGE_OPACITY_BOOST).min(1.0)),
+            settings_surface: neutral(0.267),
             separator: oklcha(1.0, 0.0, 0.0, 0.07),
-            text: ink(0.963, 0.011),
-            text_muted: ink(0.81, 0.018),
-            icon: ink(0.82, 0.006),
+            text: ink(0.963),
+            text_muted: ink(0.81),
+            icon: ink(0.82),
             accent,
-            build_badge_dev_fill: oklch(0.85, 0.18, 90.0),
-            build_badge_dev_text: neutral(0.24, 0.012),
-            build_badge_alpha_fill: oklch(0.74, 0.14, 255.0),
-            build_badge_alpha_text: oklch(0.22, 0.06, 255.0),
+            accent_choice,
+            build_badge_dev_fill: oklch(0.85, 0.0, 0.0),
+            build_badge_dev_text: oklch(0.24, 0.0, 0.0),
+            build_badge_alpha_fill: oklch(0.74, 0.0, 0.0),
+            build_badge_alpha_text: oklch(0.22, 0.0, 0.0),
             build_badge_edge: oklch(1.0, 0.0, 0.0).alpha(0.5),
             #[cfg(not(antheos_ui = "linux"))]
             window_control: oklcha(1.0, 0.0, 0.0, 0.16),
-            address_field: neutral(0.265, 0.012).alpha(field_alpha),
-            control_border: neutral(0.56, 0.015),
+            address_field: neutral(0.265).alpha(field_alpha),
+            control_border: neutral(0.56),
             focus: accent,
-            danger: oklch(0.72, 0.16, 25.0),
+            danger: oklch(0.72, 0.0, 0.0),
             selection,
-            hover: neutral(0.66, 0.008).alpha(0.08),
-            press: neutral(0.66, 0.008).alpha(0.13),
-            tab_active: neutral(0.345, 0.014).alpha(chrome_alpha),
+            hover: neutral(0.66).alpha(0.08),
+            press: neutral(0.66).alpha(0.13),
+            tab_active: neutral(0.345).alpha(chrome_alpha),
             tab_outline: accent.alpha(0.48),
             tab_active_shadow: oklcha(0.0, 0.0, 0.0, 0.3),
-            tab_drag: neutral(0.32, 0.009).alpha(chrome_alpha),
+            tab_drag: neutral(0.32).alpha(chrome_alpha),
             tab_drop_indicator: accent,
             overlay_scrim: oklcha(0.0, 0.0, 0.0, 0.16),
-            overlay_panel: neutral(0.255, 0.014),
-            overlay_glass: neutral(0.255, 0.014).alpha(OVERLAY_GLASS_ALPHA),
+            overlay_panel: neutral(0.255),
+            overlay_glass: neutral(0.255).alpha(OVERLAY_GLASS_ALPHA),
             overlay_border: oklcha(1.0, 0.0, 0.0, 0.11),
             overlay_shadow: oklcha(0.0, 0.0, 0.0, 0.55),
             // Translucent so the glass beneath reads through. Rune blends in linear light, where a
             // little white lifts a dark surface a lot: this lands near the solid grey it replaced.
             overlay_selected: oklcha(1.0, 0.0, 0.0, 0.02),
             overlay_well: oklcha(1.0, 0.0, 0.0, 0.015),
-            overlay_header: neutral(0.215, 0.005),
+            overlay_header: neutral(0.215),
             overlay_control: oklcha(1.0, 0.0, 0.0, 0.055),
             overlay_control_hover: oklcha(1.0, 0.0, 0.0, 0.1),
             disabled_opacity: 0.35,
@@ -297,45 +308,45 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
     } else {
         Theme {
             dark,
-            window: neutral(0.936, 0.018).alpha(alpha),
+            window: neutral(0.936).alpha(alpha),
             page: oklch(1.0, 0.0, 0.0),
-            internal_page: neutral(0.988, 0.008)
-                .alpha((alpha + INTERNAL_PAGE_OPACITY_BOOST).min(1.0)),
-            settings_surface: neutral(0.967, 0.013),
-            separator: neutral(0.2, 0.02).alpha(0.08),
-            text: ink(0.2, 0.008),
-            text_muted: ink(0.38, 0.016),
-            icon: ink(0.32, 0.01),
+            internal_page: neutral(0.988).alpha((alpha + INTERNAL_PAGE_OPACITY_BOOST).min(1.0)),
+            settings_surface: neutral(0.967),
+            separator: neutral(0.2).alpha(0.08),
+            text: ink(0.2),
+            text_muted: ink(0.38),
+            icon: ink(0.32),
             accent,
-            build_badge_dev_fill: oklch(0.85, 0.18, 90.0),
-            build_badge_dev_text: neutral(0.24, 0.012),
-            build_badge_alpha_fill: oklch(0.74, 0.14, 255.0),
-            build_badge_alpha_text: oklch(0.22, 0.06, 255.0),
+            accent_choice,
+            build_badge_dev_fill: oklch(0.85, 0.0, 0.0),
+            build_badge_dev_text: oklch(0.24, 0.0, 0.0),
+            build_badge_alpha_fill: oklch(0.74, 0.0, 0.0),
+            build_badge_alpha_text: oklch(0.22, 0.0, 0.0),
             build_badge_edge: oklch(1.0, 0.0, 0.0).alpha(0.5),
             #[cfg(not(antheos_ui = "linux"))]
-            window_control: neutral(0.2, 0.02).alpha(0.16),
-            address_field: neutral(0.975, 0.010).alpha(field_alpha),
-            control_border: neutral(0.55, 0.015),
+            window_control: neutral(0.2).alpha(0.16),
+            address_field: neutral(0.975).alpha(field_alpha),
+            control_border: neutral(0.55),
             focus: accent,
-            danger: oklch(0.55, 0.2, 27.0),
+            danger: oklch(0.55, 0.0, 0.0),
             selection,
-            hover: neutral(0.2, 0.02).alpha(0.06),
-            press: neutral(0.2, 0.02).alpha(0.1),
-            tab_active: neutral(0.989, 0.006).alpha(chrome_alpha),
+            hover: neutral(0.2).alpha(0.06),
+            press: neutral(0.2).alpha(0.1),
+            tab_active: neutral(0.989).alpha(chrome_alpha),
             tab_outline: accent.alpha(0.34),
-            tab_active_shadow: neutral(0.2, 0.02).alpha(0.18),
-            tab_drag: neutral(0.968, 0.009).alpha(chrome_alpha),
+            tab_active_shadow: neutral(0.2).alpha(0.18),
+            tab_drag: neutral(0.968).alpha(chrome_alpha),
             tab_drop_indicator: accent,
-            overlay_scrim: neutral(0.2, 0.02).alpha(0.12),
-            overlay_panel: neutral(0.99, 0.009),
-            overlay_glass: neutral(0.99, 0.009).alpha(OVERLAY_GLASS_ALPHA),
-            overlay_border: neutral(0.2, 0.02).alpha(0.12),
-            overlay_shadow: neutral(0.2, 0.02).alpha(0.2),
-            overlay_selected: neutral(0.2, 0.02).alpha(0.07),
-            overlay_well: neutral(0.2, 0.02).alpha(0.05),
-            overlay_header: neutral(0.955, 0.005),
-            overlay_control: neutral(0.2, 0.02).alpha(0.05),
-            overlay_control_hover: neutral(0.2, 0.02).alpha(0.09),
+            overlay_scrim: neutral(0.2).alpha(0.12),
+            overlay_panel: neutral(0.99),
+            overlay_glass: neutral(0.99).alpha(OVERLAY_GLASS_ALPHA),
+            overlay_border: neutral(0.2).alpha(0.12),
+            overlay_shadow: neutral(0.2).alpha(0.2),
+            overlay_selected: neutral(0.2).alpha(0.07),
+            overlay_well: neutral(0.2).alpha(0.05),
+            overlay_header: neutral(0.955),
+            overlay_control: neutral(0.2).alpha(0.05),
+            overlay_control_hover: neutral(0.2).alpha(0.09),
             disabled_opacity: 0.3,
         }
     }
@@ -381,7 +392,7 @@ fn accent_values(accent: AccentColor) -> (f32, f32, f32) {
         AccentColor::Pink => (0.67, 0.18, 350.0),
         AccentColor::Orange => (0.69, 0.15, 62.0),
         AccentColor::Green => (0.67, 0.16, 150.0),
-        AccentColor::Gray => (0.65, 0.015, HUE),
+        AccentColor::Gray => (0.65, 0.0, 0.0),
     }
 }
 
@@ -1150,10 +1161,45 @@ mod tests {
     }
 
     #[test]
-    fn default_theme_follows_the_system_appearance() {
-        let settings = Settings::default();
+    fn default_theme_follows_the_system_appearance_in_grayscale() {
+        let assert_gray = |color: Color| {
+            assert!((color.r - color.g).abs() < 1e-5, "{color:?}");
+            assert!((color.g - color.b).abs() < 1e-5, "{color:?}");
+        };
         for system_dark in [false, true] {
-            assert_eq!(for_settings(&settings, system_dark).dark, system_dark);
+            let theme = for_settings(&Settings::default(), system_dark);
+            assert_eq!(theme.dark, system_dark);
+            let kit = theme.kit(theme.settings_surface);
+            for color in [
+                theme.window,
+                theme.page,
+                theme.internal_page,
+                theme.settings_surface,
+                theme.text,
+                theme.icon,
+                theme.focus,
+                theme.selection,
+                theme.danger,
+                theme.tab_active,
+                theme.address_field,
+                theme.overlay_panel,
+                theme.build_badge_dev_fill,
+                theme.build_badge_alpha_fill,
+                kit.c.surface_raised,
+                kit.c.border_focus,
+                kit.c.bg_accent,
+                kit.c.danger.fg,
+                kit.c.warning.fg,
+                kit.c.success.fg,
+                kit.c.info.fg,
+            ] {
+                assert_gray(color);
+            }
+        }
+        let (light, dark) = page_selection_colors(Settings::default().accent_color);
+        for color in [light, dark] {
+            let [_, r, g, b] = color.to_be_bytes();
+            assert_eq!([r, g, b], [r; 3]);
         }
     }
 }

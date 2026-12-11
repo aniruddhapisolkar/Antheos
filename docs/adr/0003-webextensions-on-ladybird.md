@@ -7,7 +7,7 @@
 
 Elaris temporarily implemented WebExtensions support in its browser and Ladybird bridge while upstream support was unavailable. Ladybird is now actively prioritising native browser extension support. Maintaining a parallel runtime, API surface, worker infrastructure, and engine patch set would increase divergence and duplicate upstream work.
 
-The historical compatibility research and architecture notes are retained in [`docs/archive/webextensions`](../archive/webextensions/README.md). They are reference material only.
+The historical compatibility research and architecture notes are retained in [`docs/archive/webextensions`](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/archive/webextensions/README.md). They are reference material only.
 
 ## Decision
 

@@ -67,7 +67,7 @@ Read [the inherited readiness audit](docs/public-beta-readiness.md) and [engine 
 
 | Area | Implemented and verified | Remaining native evidence |
 | --- | --- | --- |
-| Chrome and native pages | The shared palette now uses warm, muted surfaces with a purple focus accent. The default sidebar is 236 points wide, and selected rows share an accent outline across both tab layouts. New profiles default to opaque chrome. Existing explicit appearance settings, sidebar widths and macOS glass remain supported. The New Tab and empty-window surfaces share a search entry and original mark. [Interface captures](docs/ui-design.md#milestone-2-captures) | Recheck both layouts, native title bars and menus, icon compilation, accessibility, translucency and real display performance on macOS. The Linux captures include wide and compact viewports and both appearances. |
+| Chrome and native pages | The milestone introduced warm chrome and a purple accent. The follow-up below replaced the defaults with grayscale. The default sidebar is 236 points wide, and selected rows share an accent outline across both tab layouts. New profiles default to opaque chrome. Existing explicit appearance settings, sidebar widths and macOS glass remain supported. The New Tab and empty-window surfaces share a search entry and original mark. [Interface captures](docs/ui-design.md#milestone-2-captures) | Recheck both layouts, native title bars and menus, icon compilation, accessibility, translucency and real display performance on macOS. The Linux captures include wide and compact viewports and both appearances. |
 | Tab search and workflows | The sidebar and toolbar expose Search Open Tabs. Command+Shift+A or Control+Shift+A opens it from either layout. Ranking matches the current window's titles and URLs. The scoped editor handles keyboard selection, cancellation and empty results without issuing browsing-history searches. Both layouts have a regression test from text entry to tab activation. The Rust suite exercises existing session, private windows, drag and collapse, bookmarks, history, downloads, find, permissions and native UI logic. | Run the same actions with engine-backed pages, multiple real windows and native keyboard and accessibility services. Exercise authentication, fullscreen media, crash recovery and DevTools with local and representative sites. |
 | Simplification | Removed Passport, its bundled stamps, profile writes, export dialogs and background UI polling. Existing Passport files survive a launch. Removed decorative window grain and its settings. Existing grain keys are ignored and preserved during other configuration writes. Peek, split panes and advanced settings with active browsing or accessibility uses are still available. Workspace package dependencies were kept stable. | Keep extensions deferred. Confirm installed assets and runtime feature flags on a full release. A reader mode needs a supported hosted-view extraction path at the engine pin. |
 | Performance | The benchmark now runs interleaved comparisons against the Milestone 1 executable on the same machine with isolated fresh and reopened profiles. It records raw timings and executable sizes. Passport loading is gone from the startup trace. Scoped tab and command searches bypass bookmark and history result construction. [Method and results](benchmarks/README.md#milestone-2-shell-comparison) | Measure cold and warm native startup, tab creation and switching, omnibox latency, scroll frame time, per-process CPU/GPU and memory, battery, installed size and DMG size on matched Apple Silicon builds. Use the existing Swift and many-tabs benchmarks, and compare Safari and Chrome only where the scenario matches. |
@@ -78,6 +78,34 @@ Read [the inherited readiness audit](docs/public-beta-readiness.md) and [engine 
 - Linux x86_64 passed 867 Rust tests with 1 ignored. The contributor and packaging suite ran 143 tests with 1 skipped and no failures. Clippy with warnings denied passed for the default build, and all 11 Ladybird patches still apply to the pin.
 - The built UI-only shell rendered the vertical and horizontal layouts in light, dark and compact configurations. The foot of the sidebar and the toolbar lead to the same tab search. A scripted run picked an existing History tab through this search. Native macOS accessibility and site-backed workflows still need verification.
 - The stripped Linux UI-only executable shrank by 4,492,104 bytes. Tracked app assets fell from 7,130,360 to 1,816 bytes after removing the Passport artwork. Fresh shell first-poll median was 417.01 ms versus 417.92 ms at Milestone 1. The first offscreen frame took longer with the new default home. See the [full measurements](benchmarks/README.md#milestone-2-shell-comparison).
+
+### Grayscale and footprint follow-up
+
+- Fresh profiles use a gray accent and grayscale chrome in both system appearances. Focus,
+  selection, dialogs, settings sketches, build badges, launcher artwork and Dock progress use
+  neutral shades. The color picker starts at gray. Existing configured accents and backgrounds
+  still apply. [Design and captures](docs/ui-design.md)
+- New Tab and About draw the mark through the native monochrome icon path. The browser build
+  drops the general-purpose SVG rasterizer and UI Kit's optional syntax highlighter. The app's
+  unused direct PNG dependency was removed. Release builds strip static symbols, and the
+  package icons use grayscale. [Release build settings](docs/release.md#executable-symbols)
+- Removed 34 historical files totaling 13,124,765 bytes, including completed animation plans,
+  extension research, outdated UI screenshots and diagnostic captures. Relevant docs link
+  to the evidence in the previous commit. The live benchmark HTML fixture remains in use.
+  After adding the new captures, the tracked checkout is about 12.5 MiB smaller.
+- With Rust 1.98.0, `CARGO_PROFILE_DEV_DEBUG=0` and `strip -s` applied to both Linux x86_64
+  UI-only builds, the executable fell from 82,151,680 to 80,704,640 bytes. The reduction was
+  1,447,040 bytes (1.76%) against commit `d79a95ed`.
+- The default Linux x86_64 UI-only Cargo graph decreased from 315 to 300 package entries,
+  counting unique name/version entries in `cargo tree -e normal -p antheos`. Ladybird
+  and the active UI, graphics and platform libraries are still required by the full browser.
+- Linux passed locked Cargo metadata, formatting, check, Clippy with warnings denied, and
+  867 Rust tests with 1 ignored. The contributor and packaging suite passed 142 tests with
+  1 skipped. Three UI-only captures checked grayscale in both appearances and both tab layouts.
+  A separate capture confirmed a saved purple accent still renders.
+- Verify the packaged browser's appearance, icon compilation, download progress badge and
+  executable stripping on Apple Silicon. Measure the full installed bundle and signed DMG
+  on that target.
 
 ## Milestone 3 — security, privacy, credentials and release
 

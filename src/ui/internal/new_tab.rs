@@ -3,7 +3,7 @@
 //! Search and navigation share the ordinary address editor.
 
 use antheos_ui::tok::space;
-use antheos_ui::{El, col, el, text};
+use antheos_ui::{El, col, text};
 use antheos_ui_kit::{Button, ControlSize};
 
 use crate::app::{self, APP_NAME};
@@ -17,11 +17,7 @@ pub(crate) fn view(theme: &theme::Theme) -> El {
         .px(space::S3)
         .center()
         .gap(space::S3)
-        .child(
-            el().size(theme::BRAND_MARK_SIZE, theme::BRAND_MARK_SIZE)
-                .pixels(brand::mark())
-                .a11y_hidden(),
-        )
+        .child(brand::mark())
         .child(
             text(APP_NAME)
                 .font(theme::NEW_TAB_TITLE)

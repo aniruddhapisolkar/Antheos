@@ -52,8 +52,8 @@ pub struct BackgroundColor {
 impl Default for BackgroundColor {
     fn default() -> Self {
         Self {
-            hue: 2570,
-            saturation: 275,
+            hue: 0,
+            saturation: 0,
             value: 287,
         }
     }
@@ -126,11 +126,11 @@ impl BackgroundColor {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum AccentColor {
     Blue,
-    #[default]
     Purple,
     Pink,
     Orange,
     Green,
+    #[default]
     Gray,
 }
 
@@ -195,7 +195,7 @@ mod tests {
 
     #[test]
     fn background_colors_round_trip_through_hex() {
-        let purple = BackgroundColor::default();
+        let purple = BackgroundColor::from_hsv(257.0, 0.275, 0.287);
         assert_eq!(
             BackgroundColor::from_hex(&purple.hex()).unwrap().hex(),
             purple.hex()
@@ -212,10 +212,10 @@ mod tests {
     }
 
     #[test]
-    fn default_background_color_matches_the_customize_preset() {
+    fn customize_starts_from_a_gray_background() {
         assert_eq!(
             BackgroundColor::default(),
-            BackgroundColor::from_hsv(257.0, 0.275, 0.287)
+            BackgroundColor::from_hsv(0.0, 0.0, 0.287)
         );
     }
 
@@ -230,7 +230,7 @@ mod tests {
             assert!(!accent.label().is_empty());
             assert!(!accents[index + 1..].contains(&accent));
         }
-        assert_eq!(AccentColor::default(), AccentColor::Purple);
+        assert_eq!(AccentColor::default(), AccentColor::Gray);
         assert_eq!(AccentColor::from_config_key("invalid"), None);
     }
 }

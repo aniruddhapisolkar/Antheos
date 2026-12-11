@@ -11,7 +11,7 @@ The visible inspector process used about 7.3 MiB more RSS in this run. macOS `to
 
 ## UI-only release run
 
-The release UI-only app opened the Performance Inspector from the Developer menu. I started and paused capture, opened the Frames section, and selected a frame. The [saved native screenshot](screenshots/inspector-ui-only-release.png) shows a 392-sample UI-only capture with one frame selected. That frame reports 2.18 ms CPU time, 15.76 ms wall time, a 16.67 ms target, 3.73 ms request-to-processing delay, 0.03 ms drawable acquisition, and 0.01 ms CPU submission. GPU execution and presentation feedback are explicitly unavailable in this run. It contains no Ladybird page workload and is not a browser benchmark baseline.
+The release UI-only app opened the Performance Inspector from the Developer menu. I started and paused capture, opened the Frames section, and selected a frame. The [saved native screenshot](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/performance/screenshots/inspector-ui-only-release.png) shows a 392-sample UI-only capture with one frame selected. That frame reports 2.18 ms CPU time, 15.76 ms wall time, a 16.67 ms target, 3.73 ms request-to-processing delay, 0.03 ms drawable acquisition, and 0.01 ms CPU submission. GPU execution and presentation feedback are explicitly unavailable in this run. It contains no Ladybird page workload and is not a browser benchmark baseline.
 
 The UI-only validation above did not verify export, display-update pause, browser interactions, or active resource metrics. A later full release-browser run reused the prebuilt Ladybird bridge and dependencies from the main checkout. The native Overview, Frames, Invalidation, and Resources sections opened; the utility window resized; frame selection and resource values updated while the browser remained responsive. The screenshots and 600-frame capture are exploratory artifacts linked below and in [inspector usage](inspector.md). Their raw capture metadata omits the build revision and rendering backend, and its resource panel shows unsupported Metal byte counters as zero; do not use them as a revision-pinned baseline or as evidence of supported byte counts. Exporting to a user-selected path while the browser remains open, independent display-update pause, and the full interaction matrix still need verification. One orderly Cmd+Q shutdown did not reproduce the reported SIGBUS and is not enough to rule it out.
 
@@ -29,9 +29,9 @@ The capture contains pointer, keyboard, animation, and unclassified invalidation
 
 ## Screenshots
 
-- [Light appearance, empty capture](screenshots/inspector-light.png)
-- [Dark appearance, empty capture](screenshots/inspector-dark.png)
-- [UI-only release capture, frame graph and selected frame](screenshots/inspector-ui-only-release.png)
-- [Full-browser release overview with GPU samples](screenshots/inspector-macos-release-browser-gpu.png)
-- [Full-browser frame inspection](screenshots/inspector-macos-release-browser-frames.png)
-- [Full-browser GPU resource inspection](screenshots/inspector-macos-release-browser-resources.png)
+- [Light appearance, empty capture](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/performance/screenshots/inspector-light.png)
+- [Dark appearance, empty capture](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/performance/screenshots/inspector-dark.png)
+- [UI-only release capture, frame graph and selected frame](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/performance/screenshots/inspector-ui-only-release.png)
+- [Full-browser release overview with GPU samples](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/performance/screenshots/inspector-macos-release-browser-gpu.png)
+- [Full-browser frame inspection](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/performance/screenshots/inspector-macos-release-browser-frames.png)
+- [Full-browser GPU resource inspection](https://github.com/aniruddhapisolkar/Antheos/blob/d79a95ed87b15345783aa3518f552ed5541ece57/docs/performance/screenshots/inspector-macos-release-browser-resources.png)

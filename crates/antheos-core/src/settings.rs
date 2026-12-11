@@ -904,7 +904,7 @@ mod tests {
     #[test]
     fn defaults_are_sensible_and_download_paths_are_validated() {
         let settings = Settings::default();
-        assert_eq!(settings.accent_color, AccentColor::Purple);
+        assert_eq!(settings.accent_color, AccentColor::Gray);
         assert_eq!(settings.search_engine, SearchEngine::Google);
         assert_eq!(settings.download_directory, DownloadDirectory::Default);
         assert_eq!(settings.startup, StartupMode::RestoreSession);

@@ -13,11 +13,10 @@ use objc2_foundation_02::{NSBundle, NSPoint, NSRect, NSSize, NSString};
 
 const CHANNEL_KEY: &str = "AntheosChannel";
 
-/// Brand colours as (r, g, b): the logo's yellow for the pill and the icon background for the text.
-const TAG_FILL: (f64, f64, f64) = (1.0, 0.788, 0.122);
+const TAG_FILL: (f64, f64, f64) = (0.86, 0.86, 0.86);
 /// How strongly the pill's inner edge catches light.
 const TAG_EDGE_ALPHA: f64 = 0.35;
-const TAG_INK: (f64, f64, f64) = (0.161, 0.169, 0.2);
+const TAG_INK: (f64, f64, f64) = (0.16, 0.16, 0.16);
 
 /// Tag geometry as fractions of the Dock tile. The icon's rounded square ends about 10% in from the tile's
 /// edge, so a tag ending at 98% sits over the corner.
@@ -241,9 +240,9 @@ unsafe fn draw_tag(path_class: &AnyClass, size: NSSize, label: &str) {
 
 /// Draws a count inside a progress ring in the build pill's lower-right slot.
 unsafe fn draw_download(path_class: &AnyClass, size: NSSize, progress: PublicProgress) {
-    const FILL: (f64, f64, f64) = (0.94, 0.97, 1.0);
-    const TRACK: (f64, f64, f64) = (0.64, 0.78, 0.96);
-    const ACCENT: (f64, f64, f64) = (0.10, 0.42, 0.89);
+    const FILL: (f64, f64, f64) = (0.96, 0.96, 0.96);
+    const TRACK: (f64, f64, f64) = (0.72, 0.72, 0.72);
+    const ACCENT: (f64, f64, f64) = (0.27, 0.27, 0.27);
 
     let edge = size.width.min(size.height);
     let center = NSPoint::new(edge * 0.80, edge * 0.23);
