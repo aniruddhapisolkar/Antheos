@@ -9,7 +9,6 @@ use std::sync::{Arc, Mutex, OnceLock};
 
 use antheos_core::bookmarks::Bookmarks;
 use antheos_core::config::{self, ConfigLoad};
-use antheos_core::passport::{Passport, PassportId};
 use antheos_core::paths::{Paths, display_path};
 use antheos_core::permissions::{PermissionKind, PermissionState};
 use antheos_core::settings::SettingsChange;
@@ -51,16 +50,6 @@ pub(crate) struct Storage {
 pub(crate) struct StartupData {
     pub(crate) download_history: Vec<antheos_core::downloads::Download>,
     pub(crate) bookmarks: Bookmarks,
-    pub(crate) passport: LoadedPassport,
-}
-
-/// The profile's Passport as launch found it.
-pub(crate) struct LoadedPassport {
-    pub(crate) passport: Passport,
-    /// False when the file is from a newer Antheos, which this one must not overwrite.
-    pub(crate) writable: bool,
-    /// Made this launch, so its first stamp is newly awarded.
-    pub(crate) created: bool,
 }
 
 pub(crate) enum ConfigEvent {
@@ -254,12 +243,6 @@ impl Storage {
         pending
             .recv()
             .map_err(|_| "Bookmarks storage worker has stopped".to_owned())?
-    }
-
-    pub(crate) fn save_passport(&self, encoded: String) -> Result<(), String> {
-        self.metrics
-            .enqueue(&self.commands, Command::SavePassport(encoded))
-            .map_err(|_| "passport storage worker has stopped".to_owned())
     }
 
     pub(crate) fn take_sessions(&self) -> Option<Vec<Session>> {
@@ -489,10 +472,6 @@ impl Storage {
     pub(crate) fn take_bookmarks(&self) -> Option<Bookmarks> {
         self.wait_startup_data().map(|data| data.bookmarks)
     }
-
-    pub(crate) fn take_passport(&self) -> Option<LoadedPassport> {
-        self.wait_startup_data().map(|data| data.passport)
-    }
 }
 
 impl Drop for Storage {
@@ -514,64 +493,5 @@ impl Drop for Storage {
                 worker.thread.join().expect("storage worker completes");
             }
         }
-    }
-}
-
-/// Reads the Passport, or creates and saves one on first launch. Nothing here stops the browser
-/// from starting: an unreadable file is kept aside and replaced, and a file from a newer Antheos is
-/// left untouched while this run uses a Passport it doesn't save.
-pub(super) fn load_passport(path: &std::path::Path) -> LoadedPassport {
-    let create = || {
-        Passport::new(
-            PassportId::generate(),
-            antheos_core::passport::now(),
-            env!("ANTHEOS_BUILD_VERSION"),
-        )
-    };
-    let passport = match Passport::load(path) {
-        Ok(Some(passport)) => {
-            return LoadedPassport {
-                passport,
-                writable: true,
-                created: false,
-            };
-        }
-        Ok(None) => create(),
-        Err(error) if error.kind() == io::ErrorKind::Unsupported => {
-            eprintln!(
-                "Antheos: Passport {} is from a newer Antheos ({error}); it is left as it is",
-                display_path(path)
-            );
-            return LoadedPassport {
-                passport: create(),
-                writable: false,
-                created: false,
-            };
-        }
-        Err(error) => {
-            let aside = path.with_file_name("passport.unreadable.json");
-            match std::fs::rename(path, &aside) {
-                Ok(()) => eprintln!(
-                    "Antheos: Passport {} could not be read ({error}); kept as {}",
-                    display_path(path),
-                    display_path(&aside)
-                ),
-                Err(rename) => eprintln!(
-                    "Antheos: Passport {} could not be read ({error}) or kept aside ({rename})",
-                    display_path(path)
-                ),
-            }
-            create()
-        }
-    };
-    if let Err(error) =
-        super::session::write_private_atomic(path, passport.encode().as_bytes(), "passport")
-    {
-        eprintln!("Antheos: could not save the new Passport: {error}");
-    }
-    LoadedPassport {
-        passport,
-        writable: true,
-        created: true,
     }
 }

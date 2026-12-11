@@ -94,7 +94,7 @@ From `ARCHITECTURE.md` and the code:
 - animation runs between commits without re-running views, and is retargeted from the current pose, which makes it
   interruptible.
 
-Antheos already uses matched geometry in `src/ui/sidebar`, `src/ui/passport`, `src/ui/components/widgets.rs` and
+Antheos already uses matched geometry in `src/ui/sidebar`, `src/ui/components/widgets.rs` and
 `src/browser/swipe.rs`, and springs in the downloads progress track.
 
 ## Rendering instrumentation

@@ -269,7 +269,6 @@ impl AppState {
             zoom_menu: None,
             bookmarks: Default::default(),
             bookmark_import: Default::default(),
-            passport: Default::default(),
             zoom_chip: None,
             toasts: Default::default(),
             close_prompt: None,
@@ -293,9 +292,6 @@ impl AppState {
             state.bookmarks = super::bookmarks::BookmarksState::with_list(
                 super::bookmarks::shared(state.storage.as_deref()),
             );
-            state.passport = super::passport::PassportState::with_shared(super::passport::shared(
-                state.storage.as_deref(),
-            ));
         }
         state.open_start_page(start, initial_session.as_ref());
         if start.is_none()

@@ -25,7 +25,6 @@ fn temp_paths() -> storage::Paths {
         session_file: data.join("session.json"),
         download_history_file: data.join("downloads.json"),
         bookmarks_file: data.join("bookmarks.toml"),
-        passport_file: data.join("passport.json"),
         config_file: data.join("config.toml"),
     }
 }

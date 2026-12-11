@@ -22,7 +22,7 @@ use super::history_cache::{
 };
 use super::queue::QueueMetrics;
 use super::session::{self, Session, write_sessions_atomic};
-use super::store::{ConfigEvent, StartupData, load_passport};
+use super::store::{ConfigEvent, StartupData};
 
 pub(super) static WORKERS: Mutex<Vec<Worker>> = Mutex::new(Vec::new());
 static REGISTER_EXIT: Once = Once::new();
@@ -46,8 +46,6 @@ pub(super) enum Command {
     SaveDownloads(String),
     SaveBookmarks(String, Option<Sender<Result<(), String>>>),
     ReloadBookmarks(Box<Bookmarks>, Sender<Result<Bookmarks, String>>),
-    /// The Passport as `Passport::encode` wrote it.
-    SavePassport(String),
     MeasureBrowsingData,
     ReloadConfig,
     ClearOnQuit(bool, bool, Sender<Result<(), String>>),
@@ -131,7 +129,6 @@ pub(super) fn run_worker(
         session_file,
         config_file,
         download_history_file,
-        passport_file,
         ..
     } = paths;
     let download_history = crate::startup_perf::measure_once("download_history_loading", || {
@@ -143,14 +140,11 @@ pub(super) fn run_worker(
             Vec::new()
         })
     });
-    let passport =
-        crate::startup_perf::measure_once("passport_loading", || load_passport(&passport_file));
     *startup_data
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(StartupData {
         download_history,
         bookmarks,
-        passport,
     });
     notify(&shared);
 
@@ -317,13 +311,6 @@ pub(super) fn run_worker(
                     .reload(Some(&previous))
                     .map_err(|error| format!("Cannot reload bookmarks.toml: {error}"));
                 let _ = finished.send(result);
-            }
-            Command::SavePassport(encoded) => {
-                if let Err(error) =
-                    session::write_private_atomic(&passport_file, encoded.as_bytes(), "passport")
-                {
-                    eprintln!("Antheos: could not save the Passport: {error}");
-                }
             }
             Command::SaveDownloads(encoded) => {
                 if let Err(error) = session::write_private_atomic(

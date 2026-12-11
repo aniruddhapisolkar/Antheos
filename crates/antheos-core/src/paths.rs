@@ -16,8 +16,6 @@ pub struct Paths {
     pub download_history_file: PathBuf,
     /// The user's bookmarks (`bookmarks`).
     pub bookmarks_file: PathBuf,
-    /// The profile's Passport (`passport`).
-    pub passport_file: PathBuf,
     pub config_file: PathBuf,
 }
 
@@ -89,7 +87,6 @@ impl Paths {
             session_file: application_dir.join("session.json"),
             download_history_file: application_dir.join("downloads.json"),
             bookmarks_file: config_dir.join("bookmarks.toml"),
-            passport_file: application_dir.join("passport.json"),
             config_file: config_dir.join("config.toml"),
             application_dir,
             profile_dir,

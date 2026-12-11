@@ -81,6 +81,30 @@ fn quit_cleanup_clears_selected_records_after_writes_without_removing_files() {
 }
 
 #[test]
+fn startup_preserves_legacy_passport_files_without_creating_new_ones() {
+    let temp = TempDir::new();
+    let paths = Paths::resolve_with(
+        Platform::MacOs,
+        Some(&temp.0),
+        None,
+        None,
+        None,
+        None,
+        false,
+    )
+    .unwrap();
+    let passport = temp.0.join("passport.json");
+    drop(Storage::open(paths.clone()).unwrap());
+    assert!(!passport.exists());
+
+    let old_data = b"legacy browser data";
+    fs::write(&passport, old_data).unwrap();
+    drop(Storage::open(paths).unwrap());
+    assert_eq!(fs::read(&passport).unwrap(), old_data);
+    assert!(!temp.0.join("passport.unreadable.json").exists());
+}
+
+#[test]
 fn launch_data_worker_notification_handles_a_late_listener() {
     let temp = TempDir::new();
     let paths = Paths::resolve_with(

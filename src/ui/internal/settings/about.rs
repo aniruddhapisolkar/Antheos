@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Antheos branding, build versions, the Passport and open source acknowledgements.
+//! Antheos branding, build versions and open source acknowledgements.
 
 use std::sync::{Arc, OnceLock};
 
@@ -23,7 +23,6 @@ pub(super) fn sections(cx: &mut PageContext) -> Vec<El> {
     vec![
         identity(cx.theme),
         crate::ui::updates::section(cx),
-        crate::ui::passport::section(cx),
         acknowledgements(cx.theme),
     ]
 }
