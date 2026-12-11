@@ -16,7 +16,7 @@ static constexpr CGFloat panel_screen_margin = 16;
 
 struct PanelImplementation;
 
-@interface ElarisPictureInPictureView : NSView
+@interface AntheosPictureInPictureView : NSView
 // Read and written only on the main thread. Cleared before the panel's implementation is deleted.
 @property (nonatomic) PanelImplementation* implementation;
 @property (nonatomic) BOOL closed;
@@ -24,13 +24,13 @@ struct PanelImplementation;
 
 struct PanelImplementation {
     NSPanel* panel{};
-    ElarisPictureInPictureView* view{};
-    Elaris::PictureInPicturePanel::Handlers handlers;
+    AntheosPictureInPictureView* view{};
+    Antheos::PictureInPicturePanel::Handlers handlers;
     // Set once the panel exists, read by the owner thread.
     std::atomic<double> scale{1};
 };
 
-@implementation ElarisPictureInPictureView
+@implementation AntheosPictureInPictureView
 
 - (BOOL)isFlipped {
     return YES;
@@ -60,12 +60,12 @@ struct PanelImplementation {
     self.implementation->handlers.on_resize(Gfx::IntSize(static_cast<int>(size.width), static_cast<int>(size.height)));
 }
 
-- (void)sendMouse:(ElarisLadybirdMouseType)type button:(int32_t)button event:(NSEvent*)event {
+- (void)sendMouse:(AntheosLadybirdMouseType)type button:(int32_t)button event:(NSEvent*)event {
     PanelImplementation* implementation = self.implementation;
     if (self.closed || !implementation || !implementation->handlers.on_mouse)
         return;
     NSPoint point = [self convertPoint:event.locationInWindow fromView:nil];
-    ElarisLadybirdMouseEvent mouse{};
+    AntheosLadybirdMouseEvent mouse{};
     mouse.type = type;
     mouse.x = static_cast<int32_t>(round(point.x * implementation->scale));
     mouse.y = static_cast<int32_t>(round(point.y * implementation->scale));
@@ -74,48 +74,48 @@ struct PanelImplementation {
     mouse.buttons = static_cast<int32_t>(NSEvent.pressedMouseButtons & 7);
     auto flags = event.modifierFlags;
     if (flags & NSEventModifierFlagOption)
-        mouse.modifiers |= ELARIS_LADYBIRD_MOD_ALT;
+        mouse.modifiers |= ANTHEOS_LADYBIRD_MOD_ALT;
     if (flags & NSEventModifierFlagControl)
-        mouse.modifiers |= ELARIS_LADYBIRD_MOD_CTRL;
+        mouse.modifiers |= ANTHEOS_LADYBIRD_MOD_CTRL;
     if (flags & NSEventModifierFlagShift)
-        mouse.modifiers |= ELARIS_LADYBIRD_MOD_SHIFT;
+        mouse.modifiers |= ANTHEOS_LADYBIRD_MOD_SHIFT;
     if (flags & NSEventModifierFlagCommand)
-        mouse.modifiers |= ELARIS_LADYBIRD_MOD_SUPER;
+        mouse.modifiers |= ANTHEOS_LADYBIRD_MOD_SUPER;
     mouse.click_count = static_cast<int32_t>(event.clickCount);
     implementation->handlers.on_mouse(mouse);
 }
 
 - (void)mouseDown:(NSEvent*)event {
-    [self sendMouse:ELARIS_LADYBIRD_MOUSE_DOWN button:ELARIS_LADYBIRD_BUTTON_PRIMARY event:event];
+    [self sendMouse:ANTHEOS_LADYBIRD_MOUSE_DOWN button:ANTHEOS_LADYBIRD_BUTTON_PRIMARY event:event];
 }
 
 - (void)mouseUp:(NSEvent*)event {
-    [self sendMouse:ELARIS_LADYBIRD_MOUSE_UP button:ELARIS_LADYBIRD_BUTTON_PRIMARY event:event];
+    [self sendMouse:ANTHEOS_LADYBIRD_MOUSE_UP button:ANTHEOS_LADYBIRD_BUTTON_PRIMARY event:event];
 }
 
 - (void)rightMouseDown:(NSEvent*)event {
-    [self sendMouse:ELARIS_LADYBIRD_MOUSE_DOWN button:ELARIS_LADYBIRD_BUTTON_SECONDARY event:event];
+    [self sendMouse:ANTHEOS_LADYBIRD_MOUSE_DOWN button:ANTHEOS_LADYBIRD_BUTTON_SECONDARY event:event];
 }
 
 - (void)rightMouseUp:(NSEvent*)event {
-    [self sendMouse:ELARIS_LADYBIRD_MOUSE_UP button:ELARIS_LADYBIRD_BUTTON_SECONDARY event:event];
+    [self sendMouse:ANTHEOS_LADYBIRD_MOUSE_UP button:ANTHEOS_LADYBIRD_BUTTON_SECONDARY event:event];
 }
 
 - (void)mouseMoved:(NSEvent*)event {
-    [self sendMouse:ELARIS_LADYBIRD_MOUSE_MOVE button:0 event:event];
+    [self sendMouse:ANTHEOS_LADYBIRD_MOUSE_MOVE button:0 event:event];
 }
 
 - (void)mouseDragged:(NSEvent*)event {
-    [self sendMouse:ELARIS_LADYBIRD_MOUSE_MOVE button:0 event:event];
+    [self sendMouse:ANTHEOS_LADYBIRD_MOUSE_MOVE button:0 event:event];
 }
 
 - (void)mouseExited:(NSEvent*)event {
-    [self sendMouse:ELARIS_LADYBIRD_MOUSE_LEAVE button:0 event:event];
+    [self sendMouse:ANTHEOS_LADYBIRD_MOUSE_LEAVE button:0 event:event];
 }
 
 @end
 
-namespace Elaris {
+namespace Antheos {
 
 static void release_pixels(void* info, void const* data, size_t size) {
     (void)info;
@@ -140,7 +140,7 @@ static void create_panel(PanelImplementation* implementation, NSSize size) {
     panel.movableByWindowBackground = YES;
     panel.collectionBehavior = NSWindowCollectionBehaviorCanJoinAllSpaces | NSWindowCollectionBehaviorFullScreenAuxiliary;
 
-    ElarisPictureInPictureView* view = [[ElarisPictureInPictureView alloc] initWithFrame:NSMakeRect(0, 0, size.width, size.height)];
+    AntheosPictureInPictureView* view = [[AntheosPictureInPictureView alloc] initWithFrame:NSMakeRect(0, 0, size.width, size.height)];
     view.implementation = implementation;
     view.wantsLayer = YES;
     view.layer.cornerRadius = panel_corner_radius;
@@ -229,7 +229,7 @@ void PictureInPicturePanel::show_frame(std::vector<uint8_t> rgba, int width, int
     std::memcpy(pixels, rgba.data(), length);
     // The view is only read on the main thread: a panel not built yet, or closed, skips the frame.
     run_on_main(^{
-        ElarisPictureInPictureView* view = implementation->view;
+        AntheosPictureInPictureView* view = implementation->view;
         if (!view || view.closed) {
             std::free(pixels);
             return;
@@ -255,4 +255,4 @@ void PictureInPicturePanel::hide() {
     });
 }
 
-} // namespace Elaris
+} // namespace Antheos

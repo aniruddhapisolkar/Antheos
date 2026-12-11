@@ -2,8 +2,8 @@
 
 //! Tab rows and favourite tiles: the rendered element for one tab in either section.
 
-use elaris_core::settings::PinnedClose;
-use elaris_ui::{El, Spring, el, row};
+use antheos_core::settings::PinnedClose;
+use antheos_ui::{El, Spring, el, row};
 
 use super::drag_handler::tab_drag_handler;
 use super::icon::{dim_if_asleep, tab_icon, with_audio};
@@ -20,7 +20,7 @@ use crate::ui::theme::{self, Theme};
 
 /// Shows the pressed tab, or toggles it in the selection under Ctrl (Cmd on macOS). Web pages
 /// switch instantly because their surface may not be ready; internal pages render in this frame.
-pub(in crate::ui) fn activate_pressed(state: &mut AppState, id: TabId, tx: &mut elaris_ui::Tx) {
+pub(in crate::ui) fn activate_pressed(state: &mut AppState, id: TabId, tx: &mut antheos_ui::Tx) {
     if !state.browser.tab(id).is_some_and(Tab::is_internal) {
         tx.instant();
     }
@@ -30,7 +30,7 @@ pub(in crate::ui) fn activate_pressed(state: &mut AppState, id: TabId, tx: &mut 
 
 /// Closes the tab. The commit is instant, as a pressed tab's is: the neighbour that takes over
 /// would otherwise wait for its pane's entrance, and its page would show black meanwhile.
-pub(in crate::ui) fn close_pressed(state: &mut AppState, id: TabId, tx: &mut elaris_ui::Tx) {
+pub(in crate::ui) fn close_pressed(state: &mut AppState, id: TabId, tx: &mut antheos_ui::Tx) {
     tx.instant();
     state.close(id);
 }
@@ -163,7 +163,7 @@ pub(super) fn favourite_tile(
     }
     tile = dim_if_asleep(tile, tab);
     if hidden {
-        tile = tile.opacity(0.0).opacity_motion(elaris_ui::Anim::INSTANT);
+        tile = tile.opacity(0.0).opacity_motion(antheos_ui::Anim::INSTANT);
     }
     hover::attach(tile, id)
 }
@@ -214,7 +214,7 @@ pub(super) fn favourite_split_tile(
         );
     }
     if item.panes.iter().all(|id| state.tab_drag.is_hidden(*id)) {
-        tile = tile.opacity(0.0).opacity_motion(elaris_ui::Anim::INSTANT);
+        tile = tile.opacity(0.0).opacity_motion(antheos_ui::Anim::INSTANT);
     }
     let active = state.browser.active_tab().map(|tab| tab.id());
     for id in item.panes.iter().copied() {
@@ -336,7 +336,7 @@ pub(super) fn tab_row(
     }
     row = dim_if_asleep(row, tab);
     if hidden {
-        row = row.opacity(0.0).opacity_motion(elaris_ui::Anim::INSTANT);
+        row = row.opacity(0.0).opacity_motion(antheos_ui::Anim::INSTANT);
     }
     let drag_members = split_tabs::members(state, section, id).unwrap_or_else(|| vec![id]);
     row = tab_drag_handler(row, id, drag_members);

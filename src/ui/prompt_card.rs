@@ -3,8 +3,8 @@
 //! The card that page-driven prompts share, anchored to the top-left of the page: permission
 //! requests, links that open another application, and the steps of a passkey ceremony.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, Icon, col, row, text};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, Icon, col, row, text};
 
 use crate::ui::components::widgets::block_pointer;
 use crate::ui::theme::{self, Theme};
@@ -90,7 +90,7 @@ impl<'a> PromptCard<'a> {
         let header = match self.mark {
             Mark::None => header.child(words),
             Mark::Glyph(glyph) => header
-                .child(elaris_ui::icon(glyph, theme::ICON).color(theme.text_muted))
+                .child(antheos_ui::icon(glyph, theme::ICON).color(theme.text_muted))
                 .child(words),
             Mark::Tile(glyph) => header
                 .child(
@@ -100,7 +100,7 @@ impl<'a> PromptCard<'a> {
                         .h(theme::ICON_TILE)
                         .radius(theme::FIND_RADIUS)
                         .fill(theme.overlay_control)
-                        .child(elaris_ui::icon(glyph, theme::ICON).color(theme.accent)),
+                        .child(antheos_ui::icon(glyph, theme::ICON).color(theme.accent)),
                 )
                 .child(words),
         };
@@ -128,7 +128,7 @@ impl<'a> PromptCard<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use elaris_ui::{Env, Runtime, el};
+    use antheos_ui::{Env, Runtime, el};
 
     #[test]
     fn card_contains_its_children() {
@@ -160,7 +160,7 @@ mod tests {
 
     #[test]
     fn card_takes_clicks_instead_of_the_page_behind_it() {
-        use elaris_ui::Pick;
+        use antheos_ui::Pick;
         let mut rt = Runtime::new(
             (),
             |_: &(), _| {

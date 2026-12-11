@@ -2,9 +2,9 @@
 
 //! Performance: Memory Saver, its mode and the sites it always keeps awake.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, Key, col, icon, row, text, text_input};
-use elaris_ui_kit::Button;
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, Key, col, icon, row, text, text_input};
+use antheos_ui_kit::Button;
 
 use crate::app::AppState;
 use crate::ui::components::controls;
@@ -12,7 +12,7 @@ use crate::ui::components::widgets::{self, row_title, setting};
 use crate::ui::icons;
 use crate::ui::internal::PageContext;
 use crate::ui::theme;
-use elaris_memory_saver::MemorySaver;
+use antheos_memory_saver::MemorySaver;
 
 use super::entry::Entry;
 use super::row::{marked, with_detail};
@@ -108,8 +108,8 @@ fn modes(mode: MemorySaver, cx: &PageContext) -> Vec<El> {
         .enumerate()
         .map(|(index, choice)| {
             let selected = choice == mode;
-            let tick = elaris_ui::canvas(
-                elaris_ui::Shape::new()
+            let tick = antheos_ui::canvas(
+                antheos_ui::Shape::new()
                     .stroke(icons::TICK.to_vec(), theme::TICK_STROKE, theme.accent)
                     .view_box(theme::ICON, theme::ICON),
             )
@@ -130,17 +130,17 @@ fn modes(mode: MemorySaver, cx: &PageContext) -> Vec<El> {
         .collect()
 }
 
-/// What sleeping tabs have freed since Elaris started, once any have slept.
+/// What sleeping tabs have freed since Antheos started, once any have slept.
 fn freed() -> Option<String> {
     match crate::app::memory_saver_freed() {
         (_, 0) => None,
         (0, tabs) => Some(format!(
-            "{} hibernated since Elaris started.",
+            "{} hibernated since Antheos started.",
             tabs_label(tabs)
         )),
         (bytes, tabs) => Some(format!(
-            "{} freed by hibernating {} since Elaris started.",
-            elaris_core::processes::format_memory(bytes),
+            "{} freed by hibernating {} since Antheos started.",
+            antheos_core::processes::format_memory(bytes),
             tabs_label(tabs)
         )),
     }

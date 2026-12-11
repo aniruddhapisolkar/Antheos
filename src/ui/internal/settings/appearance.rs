@@ -1,9 +1,9 @@
 //! Appearance: the browser layout and page style, colour, the window's material, font and motion.
 
-use elaris_ui::tok::space;
-use elaris_ui::tok::type_;
-use elaris_ui::{Drag, El, Key, Phase, col, el, row, text, text_input};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_ui::tok::space;
+use antheos_ui::tok::type_;
+use antheos_ui::{Drag, El, Key, Phase, col, el, row, text, text_input};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
 use crate::platform::haptics::{self, Haptic};
@@ -12,8 +12,8 @@ use crate::ui::components::widgets::{row_title, switch_kit};
 use crate::ui::customize::{self, Change};
 use crate::ui::internal::PageContext;
 use crate::ui::theme::{self, Theme};
-use elaris_core::appearance::AccentColor;
-use elaris_core::settings::{LAYOUT_PRESETS, PageStyle};
+use antheos_core::appearance::AccentColor;
+use antheos_core::settings::{LAYOUT_PRESETS, PageStyle};
 
 use super::entry::Entry;
 use super::row::{marked, setting, toggle};
@@ -65,14 +65,14 @@ const WINDOW_COLOUR: Entry = Entry::new(
     "Tint the window behind the interface. Opacity sets how strongly it shows.",
 )
 .keywords(&["background", "color", "tint", "hex"]);
-#[cfg(not(elaris_ui = "linux"))]
+#[cfg(not(antheos_ui = "linux"))]
 const GLASS: Entry = Entry::new(
     "glass",
     "Glass",
     "What is behind the window shows through the tabs and the frame, blurred.",
 )
 .keywords(&["blur", "translucent", "transparent", "vibrancy"]);
-#[cfg(not(elaris_ui = "linux"))]
+#[cfg(not(antheos_ui = "linux"))]
 const GLASS_STYLE: Entry = Entry::new(
     "glass-style",
     "Glass style",
@@ -80,7 +80,7 @@ const GLASS_STYLE: Entry = Entry::new(
 )
 .keywords(&["frosted", "liquid"])
 .when(glass_on);
-#[cfg(not(elaris_ui = "linux"))]
+#[cfg(not(antheos_ui = "linux"))]
 const TRANSPARENCY: Entry = Entry::new(
     "glass-transparency",
     "Transparency",
@@ -106,11 +106,11 @@ const FONT: Entry = Entry::new(
 const REDUCE_MOTION: Entry = Entry::new(
     "reduce-motion",
     "Reduce motion",
-    "Minimise animations and transitions throughout Elaris.",
+    "Minimise animations and transitions throughout Antheos.",
 )
 .keywords(&["animation", "transitions", "accessibility"]);
 
-#[cfg(not(elaris_ui = "linux"))]
+#[cfg(not(antheos_ui = "linux"))]
 fn glass_on(state: &AppState) -> bool {
     state.settings.glass_enabled
 }
@@ -125,11 +125,11 @@ pub(super) const ENTRIES: &[&Entry] = &[
     &FORCE_DARK,
     &ACCENT,
     &WINDOW_COLOUR,
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     &GLASS,
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     &GLASS_STYLE,
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     &TRANSPARENCY,
     &GRAIN,
     &GRAIN_INTENSITY,
@@ -232,7 +232,7 @@ fn layout(cx: &mut PageContext) -> El {
 
 fn colours(cx: &mut PageContext) -> El {
     let state = cx.state;
-    let force_dark = elaris_ui_kit::Switch::new(state.settings.force_dark)
+    let force_dark = antheos_ui_kit::Switch::new(state.settings.force_dark)
         .standard()
         .label("Force dark mode")
         .hide_label()
@@ -252,14 +252,14 @@ fn colours(cx: &mut PageContext) -> El {
     )
 }
 
-/// Glass and its style and transparency. Elaris draws the glass material on macOS only.
-#[cfg(not(elaris_ui = "linux"))]
-fn glass_rows(cx: &PageContext, kit: &elaris_ui_kit::Kit) -> Vec<El> {
-    use elaris_core::appearance::GlassStyle;
-    use elaris_ui_kit::SegmentedControl;
+/// Glass and its style and transparency. Antheos draws the glass material on macOS only.
+#[cfg(not(antheos_ui = "linux"))]
+fn glass_rows(cx: &PageContext, kit: &antheos_ui_kit::Kit) -> Vec<El> {
+    use antheos_core::appearance::GlassStyle;
+    use antheos_ui_kit::SegmentedControl;
 
     let state = cx.state;
-    let glass = elaris_ui_kit::Switch::new(state.settings.glass_enabled)
+    let glass = antheos_ui_kit::Switch::new(state.settings.glass_enabled)
         .standard()
         .label("Glass")
         .hide_label()
@@ -302,11 +302,11 @@ fn glass_rows(cx: &PageContext, kit: &elaris_ui_kit::Kit) -> Vec<El> {
 fn material(cx: &mut PageContext) -> El {
     let state = cx.state;
     let kit = switch_kit(&cx.kit);
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     let mut rows = glass_rows(cx, &kit);
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     let mut rows = Vec::new();
-    let grain = elaris_ui_kit::Switch::new(state.settings.grain_enabled)
+    let grain = antheos_ui_kit::Switch::new(state.settings.grain_enabled)
         .standard()
         .label("Grain")
         .hide_label()
@@ -465,7 +465,7 @@ fn fonts(cx: &mut PageContext) -> El {
 }
 
 fn motion(cx: &mut PageContext) -> El {
-    let reduce_motion = elaris_ui_kit::Switch::new(cx.state.settings.reduce_motion)
+    let reduce_motion = antheos_ui_kit::Switch::new(cx.state.settings.reduce_motion)
         .standard()
         .label("Reduce motion")
         .hide_label()

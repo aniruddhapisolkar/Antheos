@@ -6,8 +6,8 @@ use super::{Browser, Polled, peek};
 use crate::engine::{Command, Engine, Update, ViewCommand};
 use crate::input;
 use crate::tab::{Tab, TabId};
-use elaris_core::internal::InternalRoute;
-use elaris_core::perf::{self, Stage};
+use antheos_core::internal::InternalRoute;
+use antheos_core::perf::{self, Stage};
 
 impl Browser {
     /// Forwards what changed to the engine and takes in what it reported. Rune calls it at the
@@ -116,7 +116,7 @@ impl Browser {
                     if internal_navigation {
                         if let Some(tab) = self.tab_mut(id) {
                             tab.error = Some(
-                                "Internal pages can only be opened from Elaris navigation".into(),
+                                "Internal pages can only be opened from Antheos navigation".into(),
                             );
                             polled.changed = true;
                         }
@@ -137,7 +137,7 @@ impl Browser {
                         continue;
                     }
                     if matches!(&update, crate::engine::TabUpdate::PageDialog(Some(dialog))
-                        if dialog.kind == elaris::ladybird::PageDialogKind::BeforeUnload)
+                        if dialog.kind == antheos::ladybird::PageDialogKind::BeforeUnload)
                         && self.tab(id).is_some_and(|tab| tab.awaiting_close)
                     {
                         self.dismiss_peek();
@@ -555,7 +555,7 @@ pub(super) fn wake(
     private: bool,
     accessibility: bool,
     zoom: u16,
-    display: elaris::ladybird::DisplayMetadata,
+    display: antheos::ladybird::DisplayMetadata,
 ) {
     let id = tab.id();
     tab.asleep = false;

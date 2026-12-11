@@ -14,10 +14,10 @@ pub(crate) mod hover;
 pub(crate) mod resize;
 pub(super) mod tabs;
 
-#[cfg(elaris_ui = "macos")]
-use elaris_ui::SystemMaterial;
-use elaris_ui::tok::type_;
-use elaris_ui::{Cx, El, MotionSource, Transition, Tx, col, el, icon, row, text};
+#[cfg(antheos_ui = "macos")]
+use antheos_ui::SystemMaterial;
+use antheos_ui::tok::type_;
+use antheos_ui::{Cx, El, MotionSource, Transition, Tx, col, el, icon, row, text};
 
 use super::icons;
 use super::permission_prompt;
@@ -92,7 +92,7 @@ impl Default for SidebarState {
 
 impl SidebarState {
     /// The sidebar as the user last left it.
-    pub(crate) fn remembered(settings: &elaris_core::settings::Settings) -> Self {
+    pub(crate) fn remembered(settings: &antheos_core::settings::Settings) -> Self {
         Self {
             width: settings
                 .sidebar_width
@@ -111,7 +111,7 @@ pub(crate) fn toggle(state: &mut AppState, tx: &mut Tx) {
         return;
     }
     state.site_permissions_open = false;
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     if state.cancel_tab_drag() {
         tx.animated();
         tx.motion(theme::TAB_REORDER_MOTION);
@@ -149,7 +149,7 @@ pub(crate) fn view(
 ) -> El {
     let collapsed = state.sidebar.collapsed;
     let native_address_glass = !state.sidebar.collapsed
-        && cfg!(elaris_ui = "macos")
+        && cfg!(antheos_ui = "macos")
         && theme::glass(&state.settings)
         && !cx.system_reduced_transparency();
     let surface = (!state.sidebar.peeking).then(|| {
@@ -214,7 +214,7 @@ pub(crate) fn peek(
     let closing = state.sidebar.peek_closing && !state.sidebar.peeking;
     let native_peek_glass = (state.sidebar.peeking || closing)
         && !state.toolbar_address_bar()
-        && cfg!(elaris_ui = "macos")
+        && cfg!(antheos_ui = "macos")
         && theme::glass(&state.settings)
         && !cx.system_reduced_transparency();
     // The peek panel is in front of its native material views, so let its backdrop show through.
@@ -245,7 +245,7 @@ pub(crate) fn peek(
         } else {
             0.0
         };
-        return elaris_ui::el()
+        return antheos_ui::el()
             .key("sidebar-peek-zone")
             .absolute(x, top)
             .w(theme::SIDEBAR_HOT_ZONE)
@@ -330,7 +330,7 @@ pub(crate) fn peek(
         .padding(inset)
         .offset(if closing { slide } else { 0.0 }, 0.0)
         .offset_motion(if reduced_motion {
-            elaris_ui::Spring::NONE
+            antheos_ui::Spring::NONE
         } else {
             theme::SIDEBAR_TOGGLE
         })
@@ -516,7 +516,7 @@ fn body(
             &state.update_outline_trim,
         ))
         .child(
-            elaris_ui::row()
+            antheos_ui::row()
                 .key("sidebar-bottom-controls")
                 .w_full()
                 .px(theme::ICON_BUTTON_INSET)
@@ -579,7 +579,7 @@ fn search_field(
         .active_tab()
         .and_then(crate::tab::Tab::display_address);
     let label = address
-        .map(elaris_core::address::compact_address)
+        .map(antheos_core::address::compact_address)
         .unwrap_or("Search or type a URL");
     let launcher = row_button(
         "omnibox-launcher",
@@ -597,7 +597,7 @@ fn search_field(
         theme,
     )
     .token_motion(if reduced {
-        elaris_ui::Spring::NONE
+        antheos_ui::Spring::NONE
     } else {
         theme::OMNIBOX_MOTION
     })
@@ -605,17 +605,17 @@ fn search_field(
     .radius(theme::FIELD_RADIUS)
     .continuous_corners()
     .fill(if hosted_glass {
-        elaris_ui::Color::TRANSPARENT
+        antheos_ui::Color::TRANSPARENT
     } else {
         theme.address_field
     });
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     let launcher = if native_address_glass && !hosted_glass {
         launcher.system_material(SystemMaterial::Glass)
     } else {
         launcher
     };
-    #[cfg(not(elaris_ui = "macos"))]
+    #[cfg(not(antheos_ui = "macos"))]
     let launcher = {
         let _ = native_address_glass;
         launcher
@@ -705,7 +705,7 @@ pub(super) fn copy_link(state: &AppState, url: &str, theme: &Theme, reduced: boo
     );
     let url = url.to_owned();
     crate::ui::components::hover_highlight::attach(
-        elaris_ui::el()
+        antheos_ui::el()
             .key("copy-link")
             .size(size, size)
             .radius(theme::ICON_BUTTON_RADIUS)
@@ -757,19 +757,19 @@ pub(super) fn site_controls(theme: &Theme, size: f32) -> El {
         state.site_permissions_open = open;
         if open {
             state.refresh_private_site_permissions();
-            #[cfg(elaris_ui = "macos")]
+            #[cfg(antheos_ui = "macos")]
             crate::platform::macos::site_controls::claim(state.window_id);
         }
         state.site_controls_page = crate::site_controls::SiteControlsPage::Main;
     });
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     let button = button.on_screen_layout(|state: &mut AppState, rect| {
         if state.site_controls_anchor != Some(rect) {
             state.site_controls_anchor = Some(rect);
             crate::engine::wake_all_windows();
         }
     });
-    #[cfg(not(elaris_ui = "macos"))]
+    #[cfg(not(antheos_ui = "macos"))]
     let button = button.on_layout_tx(|state: &mut AppState, rect, tx| {
         state.site_controls_anchor = Some(rect);
         tx.live_only();

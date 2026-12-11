@@ -4,13 +4,13 @@
 //! a token of [`Theme`], named for what it is for, with a light and a dark value here; sizes
 //! build on Rune's spacing and radius scales.
 
-use elaris_ui::tok::{motion, radius, space};
-use elaris_ui::{Anim, Curve, Easing, Spring, SpringPair, Transition};
-use elaris_ui::{Color, oklch, oklcha};
-use elaris_ui_kit::{Kit, PaletteFocus, PaletteSeed};
+use antheos_ui::tok::{motion, radius, space};
+use antheos_ui::{Anim, Curve, Easing, Spring, SpringPair, Transition};
+use antheos_ui::{Color, oklch, oklcha};
+use antheos_ui_kit::{Kit, PaletteFocus, PaletteSeed};
 
-use elaris_core::appearance::{AccentColor, BackgroundColor, GlassStyle};
-use elaris_core::settings::Settings;
+use antheos_core::appearance::{AccentColor, BackgroundColor, GlassStyle};
+use antheos_core::settings::Settings;
 
 /// The hue every neutral leans toward, a cool grey.
 const HUE: f32 = 265.0;
@@ -37,7 +37,7 @@ pub(crate) struct Theme {
     pub(crate) window: Color,
     /// The page's container, seen before a page draws.
     pub(crate) page: Color,
-    /// Background for Elaris pages, slightly more opaque than the window tint.
+    /// Background for Antheos pages, slightly more opaque than the window tint.
     pub(crate) internal_page: Color,
     /// Soft surface behind cohesive settings groups.
     pub(crate) settings_surface: Color,
@@ -57,7 +57,7 @@ pub(crate) struct Theme {
     pub(crate) build_badge_alpha_text: Color,
     pub(crate) build_badge_edge: Color,
     /// The window controls at rest, before the pointer fades the native ones in on macOS.
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     pub(crate) window_control: Color,
     /// Background of the sidebar address field.
     pub(crate) address_field: Color,
@@ -183,7 +183,7 @@ pub(crate) fn for_settings(settings: &Settings, system_dark: bool) -> Theme {
 /// Whether the interface draws glass. Only macOS has a system material to show through, so Linux
 /// stays opaque whatever the setting says.
 pub(crate) fn glass(settings: &Settings) -> bool {
-    cfg!(elaris_ui = "macos") && settings.glass_enabled
+    cfg!(antheos_ui = "macos") && settings.glass_enabled
 }
 
 /// How much of the window's tint covers the glass behind it.
@@ -203,7 +203,7 @@ pub(crate) fn frosts(settings: &Settings) -> bool {
 
 pub(crate) fn background_color(color: BackgroundColor) -> Color {
     let (hue, saturation, value) = color.hsv();
-    elaris_ui_kit::Hsv::new(hue, saturation, value).to_color()
+    antheos_ui_kit::Hsv::new(hue, saturation, value).to_color()
 }
 
 /// The hue every neutral leans toward, and how far beyond its own chroma.
@@ -265,7 +265,7 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
             build_badge_alpha_fill: oklch(0.74, 0.14, 255.0),
             build_badge_alpha_text: oklch(0.22, 0.06, 255.0),
             build_badge_edge: oklch(1.0, 0.0, 0.0).alpha(0.5),
-            #[cfg(not(elaris_ui = "linux"))]
+            #[cfg(not(antheos_ui = "linux"))]
             window_control: oklcha(1.0, 0.0, 0.0, 0.16),
             address_field: neutral(0.24, 0.006).alpha(field_alpha),
             control_border: neutral(0.56, 0.015),
@@ -310,7 +310,7 @@ fn tinted(dark: bool, alpha: f32, glass: bool, tint: Neutral, accent_choice: Acc
             build_badge_alpha_fill: oklch(0.74, 0.14, 255.0),
             build_badge_alpha_text: oklch(0.22, 0.06, 255.0),
             build_badge_edge: oklch(1.0, 0.0, 0.0).alpha(0.5),
-            #[cfg(not(elaris_ui = "linux"))]
+            #[cfg(not(antheos_ui = "linux"))]
             window_control: neutral(0.2, 0.02).alpha(0.16),
             address_field: neutral(0.985, 0.004).alpha(field_alpha),
             control_border: neutral(0.55, 0.015),
@@ -542,10 +542,10 @@ pub(crate) const SIDEBAR_HOT_ZONE: f32 = 6.0;
 /// Seconds a floating sidebar stays after the pointer leaves it, so a slip off its edge keeps it.
 pub(crate) const SIDEBAR_PEEK_KEEP: f64 = 0.15;
 /// The top-edge target that reveals the Linux toolbar while it is hidden.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) const TITLEBAR_HOT_ZONE: f32 = 10.0;
 /// The Linux toolbar and the content beneath it settle with a short, quiet spring.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) const TITLEBAR_REVEAL: Spring = Spring::new(0.28, 0.0);
 /// The native window controls' diameter and the distance between their leading edges. macOS 26
 /// draws them larger and wider apart than earlier releases, so the sidebar's placeholder circles
@@ -554,7 +554,7 @@ pub(crate) const TITLEBAR_REVEAL: Spring = Spring::new(0.28, 0.0);
 pub(crate) struct TrafficLights {
     pub(crate) size: f32,
     /// Only the macOS layout spaces placeholder circles by it; the Linux layout draws none.
-    #[cfg_attr(elaris_ui = "linux", allow(dead_code))]
+    #[cfg_attr(antheos_ui = "linux", allow(dead_code))]
     pub(crate) pitch: f32,
 }
 
@@ -567,20 +567,20 @@ impl TrafficLights {
         #[cfg(not(target_os = "macos"))]
         {
             Self {
-                size: elaris_ui::Chrome::TRAFFIC_LIGHT,
-                pitch: elaris_ui::Chrome::TRAFFIC_PITCH,
+                size: antheos_ui::Chrome::TRAFFIC_LIGHT,
+                pitch: antheos_ui::Chrome::TRAFFIC_PITCH,
             }
         }
     }
 
     /// The gap between neighbouring controls.
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     pub(crate) fn gap(self) -> f32 {
         self.pitch - self.size
     }
 
     /// From the leading edge of the close button to the trailing edge of the zoom button.
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     pub(crate) fn width(self) -> f32 {
         2.0 * self.pitch + self.size
     }
@@ -592,9 +592,9 @@ pub(crate) fn traffic_lights_origin() -> (f32, f32) {
     (inset, inset)
 }
 
-#[cfg(elaris_ui = "macos")]
-pub(crate) fn native_titlebar(height: f32, inset: f32) -> elaris_ui::Titlebar {
-    elaris_ui::Titlebar::new(height).traffic_lights(
+#[cfg(antheos_ui = "macos")]
+pub(crate) fn native_titlebar(height: f32, inset: f32) -> antheos_ui::Titlebar {
+    antheos_ui::Titlebar::new(height).traffic_lights(
         traffic_lights_origin().0 + inset,
         (height - TrafficLights::current().size) / 2.0 + inset,
     )
@@ -683,19 +683,20 @@ pub(super) fn overlay_reveal(reduced_motion: bool) -> Transition {
 }
 
 /// Headings for native pages. Compact labels and body copy use Rune’s type scale.
-pub(crate) const PAGE_TITLE: elaris_ui::TextStyle = elaris_ui::TextStyle::new(26.0, 600.0).lh(32.0);
+pub(crate) const PAGE_TITLE: antheos_ui::TextStyle =
+    antheos_ui::TextStyle::new(26.0, 600.0).lh(32.0);
 /// Headings above each grouped surface on a native page.
-pub(crate) const PAGE_SECTION_TITLE: elaris_ui::TextStyle =
-    elaris_ui::TextStyle::new(14.0, 600.0).lh(19.0);
+pub(crate) const PAGE_SECTION_TITLE: antheos_ui::TextStyle =
+    antheos_ui::TextStyle::new(14.0, 600.0).lh(19.0);
 /// How far a native page's content sits from the top, and the gap under each section heading.
 pub(crate) const PAGE_TOP_PADDING: f32 = space::S6;
 pub(crate) const PAGE_SECTION_TITLE_GAP: f32 = 9.0;
 /// Headings that open a category of sections, such as a group of Settings.
-pub(crate) const PAGE_CATEGORY_TITLE: elaris_ui::TextStyle =
-    elaris_ui::TextStyle::new(20.0, 600.0).lh(26.0);
+pub(crate) const PAGE_CATEGORY_TITLE: antheos_ui::TextStyle =
+    antheos_ui::TextStyle::new(20.0, 600.0).lh(26.0);
 /// The title of a single row inside a grouped surface.
-pub(crate) const PAGE_ROW_TITLE: elaris_ui::TextStyle =
-    elaris_ui::TextStyle::new(14.0, 500.0).lh(19.0);
+pub(crate) const PAGE_ROW_TITLE: antheos_ui::TextStyle =
+    antheos_ui::TextStyle::new(14.0, 500.0).lh(19.0);
 /// The rounded surface that groups a native page's rows.
 pub(crate) const PAGE_GROUP_RADIUS: f32 = radius::LG;
 pub(crate) const PAGE_GROUP_PADDING: f32 = space::S3 + space::S1;
@@ -771,7 +772,8 @@ pub(crate) const OMNIBOX_PADDING: f32 = space::S1 + space::S1 / 2.0;
 /// Tall enough for the search button with an even inset above and below it.
 pub(crate) const OMNIBOX_INPUT_HEIGHT: f32 = OMNIBOX_SEARCH_BUTTON_HEIGHT + 2.0 * space::S2;
 pub(crate) const OMNIBOX_ROW_HEIGHT: f32 = 40.0;
-pub(crate) const OMNIBOX_INPUT_TEXT: elaris_ui::TextStyle = elaris_ui::TextStyle::new(18.0, 400.0);
+pub(crate) const OMNIBOX_INPUT_TEXT: antheos_ui::TextStyle =
+    antheos_ui::TextStyle::new(18.0, 400.0);
 pub(crate) const OMNIBOX_BORDER_WIDTH: f32 = 1.0;
 /// The ring around the toolbar field while it is being edited with no suggestions below.
 pub(crate) const OMNIBOX_FOCUS_BORDER_WIDTH: f32 = 2.0;
@@ -817,7 +819,7 @@ pub(crate) const CUSTOMIZE_THUMB_SHADOW_BLUR: f32 = 3.0;
 pub(crate) const CUSTOMIZE_STEP: f32 = 0.01;
 pub(crate) const CUSTOMIZE_BIG_STEP: f32 = 0.1;
 /// The gap between the popover and what it points at, where Rune draws it.
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 pub(crate) const CUSTOMIZE_ANCHOR_GAP: f32 = space::S2;
 /// How the background sections cross-fade as the tiles change: in a little slower than out.
 pub(crate) const CUSTOMIZE_SWAP: SpringPair =
@@ -857,7 +859,7 @@ pub(crate) const FIND_PADDING: f32 = 6.0;
 pub(crate) const FIND_GAP: f32 = 4.0;
 pub(crate) const FIND_SHADOW_Y: f32 = 3.0;
 pub(crate) const FIND_SHADOW_BLUR: f32 = 12.0;
-pub(crate) const FIND_INPUT_TEXT: elaris_ui::TextStyle = elaris_ui::TextStyle::new(14.0, 400.0);
+pub(crate) const FIND_INPUT_TEXT: antheos_ui::TextStyle = antheos_ui::TextStyle::new(14.0, 400.0);
 
 /// Toasts: compact single-line pills that rise over the window's bottom edge and stack behind one
 /// another.
@@ -922,8 +924,8 @@ pub(crate) const MENU_ROW_STAGGER: f32 = 0.03;
 /// row of navigation buttons.
 pub(crate) const MENU_HEADER_TILE: f32 = 32.0;
 pub(crate) const MENU_HEADER_ICON: f32 = 18.0;
-pub(crate) const MENU_HEADER_TITLE: elaris_ui::TextStyle =
-    elaris_ui::TextStyle::new(14.0, 600.0).lh(19.0);
+pub(crate) const MENU_HEADER_TITLE: antheos_ui::TextStyle =
+    antheos_ui::TextStyle::new(14.0, 600.0).lh(19.0);
 pub(crate) const MENU_HEADER_PADDING: f32 = space::S2;
 pub(crate) const MENU_NAV_WIDTH: f32 = 92.0;
 pub(crate) const MENU_NAV_HEIGHT: f32 = 30.0;
@@ -947,7 +949,7 @@ pub(crate) const TAB_REORDER_MOTION: Spring = Spring::new(0.2, 0.12);
 /// How a tab row opens and its gap closes: brisk and without overshoot, so it lands cleanly.
 pub(crate) const TAB_PRESENCE_MOTION: Spring = Spring::new(0.22, 0.0);
 /// The feathered edge a tab row reveals through as it opens: shallow and quick to clear.
-pub(crate) const TAB_PRESENCE_EDGE: elaris_ui::StreamEdge = elaris_ui::edge::FAST_FEATHER;
+pub(crate) const TAB_PRESENCE_EDGE: antheos_ui::StreamEdge = antheos_ui::edge::FAST_FEATHER;
 pub(crate) const TAB_DRAG_SCROLL_EDGE: f32 = 34.0;
 pub(crate) const TAB_DRAG_SCROLL_MAX: f32 = 520.0;
 pub(crate) const TAB_DRAG_SHADOW_Y: f32 = 3.0;
@@ -1134,7 +1136,7 @@ mod tests {
             tint_opacity: 20,
             ..Settings::default()
         };
-        let mac = cfg!(elaris_ui = "macos");
+        let mac = cfg!(antheos_ui = "macos");
         assert_eq!(glass(&settings), mac);
         assert_eq!(for_settings(&settings, true).window.a == 1.0, !mac);
     }

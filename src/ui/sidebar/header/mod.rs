@@ -4,11 +4,11 @@
 //! window controls. On Linux the window controls appear when the pointer reaches the top edge.
 
 use crate::ui::components::menu::{MenuItem, context_menu};
-#[cfg(elaris_ui = "linux")]
-use elaris_ui::Transition;
-#[cfg(elaris_ui = "linux")]
-use elaris_ui::tok::motion;
-use elaris_ui::{Cx, El, Icon, el, row, spacer, text};
+#[cfg(antheos_ui = "linux")]
+use antheos_ui::Transition;
+#[cfg(antheos_ui = "linux")]
+use antheos_ui::tok::motion;
+use antheos_ui::{Cx, El, Icon, el, row, spacer, text};
 
 use crate::app::AppState;
 use crate::browser::Browser;
@@ -35,10 +35,10 @@ pub(crate) fn view(
     overlays: &mut Vec<El>,
     reduced: bool,
 ) -> El {
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         // The toggle and navigation stay available when the system frame disables hover reveal.
-        // Revealing the row only adds Elaris's window controls.
+        // Revealing the row only adds Antheos's window controls.
         let visible = header_revealed(state);
         let header = header_content(state, theme, cx, visible, overlays, reduced);
         if visible {
@@ -51,7 +51,7 @@ pub(crate) fn view(
             header
         }
     }
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     {
         header_content(state, theme, cx, false, overlays, reduced)
     }
@@ -60,11 +60,11 @@ pub(crate) fn view(
 /// Whether the window draws the toolbar row: not while the hidden sidebar took it along, unless
 /// the Linux top edge reveals it.
 pub(crate) fn shown(state: &AppState) -> bool {
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         !state.toolbar_hidden() || header_revealed(state)
     }
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     {
         !state.toolbar_hidden()
     }
@@ -78,7 +78,7 @@ pub(in crate::ui) fn peek_row(state: &AppState, theme: &Theme, titlebar_inset: f
         .gap(theme::NAV_GAP)
         .center_y()
         .pr(theme::SIDEBAR_PADDING);
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     {
         if state.sidebar_on_right() {
             lead = lead.pl(theme::SIDEBAR_PADDING + theme::ICON_BUTTON_INSET);
@@ -86,7 +86,7 @@ pub(in crate::ui) fn peek_row(state: &AppState, theme: &Theme, titlebar_inset: f
             lead = lead.child(window_controls(titlebar_inset, theme));
         }
     }
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         let _ = titlebar_inset;
         lead = lead.pl(theme::SIDEBAR_PADDING + theme::ICON_BUTTON_INSET);
@@ -125,12 +125,12 @@ fn toggle_button(state: &AppState, theme: &Theme) -> El {
 /// sidebar closed, otherwise while the pointer is at the top edge or in the row. With a system
 /// frame, only while the row sits over the page: the sidebar closed, or the row holding the
 /// address bar. An open sidebar on either side holds the row itself.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) fn header_revealed(state: &AppState) -> bool {
     header_revealed_with_decorations(state, crate::app::LinuxDecorations::current())
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 fn header_revealed_with_decorations(
     state: &AppState,
     decorations: crate::app::LinuxDecorations,
@@ -145,11 +145,11 @@ fn header_revealed_with_decorations(
         || state.zoom_menu.is_some()
 }
 
-#[cfg(all(test, elaris_ui = "linux"))]
+#[cfg(all(test, antheos_ui = "linux"))]
 mod tests {
     use super::header_revealed_with_decorations;
     use crate::app::{AppState, LinuxDecorations};
-    use elaris_core::settings::{AddressBarPosition, SidebarSide};
+    use antheos_core::settings::{AddressBarPosition, SidebarSide};
 
     #[test]
     fn system_frame_reserves_toolbar_row_only_for_collapsed_sidebar() {
@@ -179,7 +179,7 @@ mod tests {
 }
 
 /// Observe the window's top edge without putting a hit target above page controls.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) fn observe_top_edge(window: El) -> El {
     window
         .on_pointer_move_local(|state: &mut AppState, point, tx| {
@@ -195,8 +195,8 @@ pub(crate) fn observe_top_edge(window: El) -> El {
         })
 }
 
-#[cfg(elaris_ui = "linux")]
-fn update_top_hover(state: &mut AppState, hovered: bool, tx: &mut elaris_ui::Tx) {
+#[cfg(antheos_ui = "linux")]
+fn update_top_hover(state: &mut AppState, hovered: bool, tx: &mut antheos_ui::Tx) {
     if state.titlebar.set_top_hovered(hovered) {
         titlebar_visibility_changed(tx);
     } else {
@@ -204,8 +204,8 @@ fn update_top_hover(state: &mut AppState, hovered: bool, tx: &mut elaris_ui::Tx)
     }
 }
 
-#[cfg(elaris_ui = "linux")]
-fn titlebar_visibility_changed(tx: &mut elaris_ui::Tx) {
+#[cfg(antheos_ui = "linux")]
+fn titlebar_visibility_changed(tx: &mut antheos_ui::Tx) {
     tx.animated();
     tx.motion(theme::TITLEBAR_REVEAL);
 }
@@ -230,11 +230,11 @@ fn header_content(
         .h_full()
         .gap(theme::NAV_GAP)
         .center_y();
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     {
         lead = lead.child(window_controls(cx.titlebar_inset(), theme));
     }
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         lead = lead.pl(theme::SIDEBAR_PADDING + theme::ICON_BUTTON_INSET);
     }
@@ -243,7 +243,7 @@ fn header_content(
         lead = lead.child(
             text("Private")
                 .key("private-window")
-                .font(elaris_ui::tok::type_::LABEL)
+                .font(antheos_ui::tok::type_::LABEL)
                 .color(theme.accent)
                 .label("Private window"),
         );
@@ -253,7 +253,7 @@ fn header_content(
     // either side, unless it holds the address bar.
     let right = state.sidebar_on_right();
     let spans_window =
-        collapsed || (right && (!cfg!(elaris_ui = "linux") || state.toolbar_address_bar()));
+        collapsed || (right && (!cfg!(antheos_ui = "linux") || state.toolbar_address_bar()));
     lead = if spans_window {
         lead.child(el().w(theme::HEADER_GROUP_GAP))
     } else {
@@ -277,7 +277,7 @@ fn header_content(
         // Revealed, the row spans the window with the controls at its far end from the sidebar,
         // so the buttons over the sidebar stay put.
         if revealed {
-            #[cfg(elaris_ui = "linux")]
+            #[cfg(antheos_ui = "linux")]
             {
                 header = header
                     .w_full()
@@ -299,14 +299,14 @@ fn header_content(
     } else if spans_window || revealed {
         header = header.w_full().pr(theme::SIDEBAR_PADDING).child(spacer());
     }
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     if revealed {
         header = header.children(fading_window_controls(state, theme, cx));
     }
     header
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 fn fading_window_controls(state: &AppState, theme: &Theme, cx: &mut Cx<AppState>) -> Vec<El> {
     let fade = if cx.system_reduced_motion() || cx.is_reduced_motion() {
         Transition::none()
@@ -411,7 +411,7 @@ pub(in crate::ui) fn reload_menu(
     reload::menu(state, theme, layer, window_height);
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(in crate::ui) fn linux_window_controls(state: &AppState, theme: &Theme) -> Vec<El> {
     let mut controls = Vec::new();
     // The compositor owns the frame, or the window manager tiles it and wants no controls.
@@ -427,7 +427,7 @@ pub(in crate::ui) fn linux_window_controls(state: &AppState, theme: &Theme) -> V
                 theme::ICON_BUTTON,
                 theme,
             )
-            .on_press_tx_any(elaris_ui::Tx::minimize),
+            .on_press_tx_any(antheos_ui::Tx::minimize),
         );
     }
     controls.push(
@@ -438,7 +438,7 @@ pub(in crate::ui) fn linux_window_controls(state: &AppState, theme: &Theme) -> V
             theme::ICON_BUTTON,
             theme,
         )
-        .on_press_tx_any(elaris_ui::Tx::toggle_maximized),
+        .on_press_tx_any(antheos_ui::Tx::toggle_maximized),
     );
     controls.push(
         icon_button(
@@ -456,7 +456,7 @@ pub(in crate::ui) fn linux_window_controls(state: &AppState, theme: &Theme) -> V
 /// Plain circles under the native window controls, which stay transparent until the pointer
 /// reaches them (`platform::macos::titlebar`). `inset` is where the zoom button ends; with no controls
 /// over the content, as in full screen, it is zero and nothing is drawn.
-#[cfg(not(elaris_ui = "linux"))]
+#[cfg(not(antheos_ui = "linux"))]
 pub(in crate::ui) fn window_controls(inset: f32, theme: &Theme) -> El {
     let lights = theme::TrafficLights::current();
     let (size, gap, width) = (lights.size, lights.gap(), lights.width());

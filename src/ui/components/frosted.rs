@@ -2,7 +2,7 @@
 
 //! Frosted panels that float over the page and blur it.
 
-use elaris_ui::{Color, El, SystemMaterial};
+use antheos_ui::{Color, El, SystemMaterial};
 
 pub(crate) trait Frosted {
     /// With `on`, blurs what Rune draws behind the element by `sigma` and tints it with `tint`;
@@ -29,7 +29,7 @@ impl Frosted for El {
     fn liquid_glass(self, on: bool, tint: Color, sigma: f32) -> Self {
         if !on {
             self
-        } else if cfg!(elaris_ui = "macos") {
+        } else if cfg!(antheos_ui = "macos") {
             self.backdrop_blur(sigma)
                 .system_material(SystemMaterial::Glass)
         } else {

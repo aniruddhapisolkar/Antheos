@@ -3,8 +3,8 @@
 use super::*;
 use crate::engine::{Command, Engine, FakeEngine, Update, ViewCommand};
 use crate::tab::TabId;
-use elaris::ladybird::PageMenu;
-use elaris_ui::{Env, Runtime};
+use antheos::ladybird::PageMenu;
+use antheos_ui::{Env, Runtime};
 
 const PAGE: [f32; 2] = [700.0, 400.0];
 
@@ -138,7 +138,7 @@ fn a_private_window_keeps_links_private_and_saves_nothing() {
 fn links_that_only_work_in_their_page_stay_there() {
     for url in [
         "javascript:alert(1)",
-        "elaris://settings",
+        "antheos://settings",
         "mailto:someone@example.com",
     ] {
         let (mut runtime, fake, tab) = window(false);
@@ -234,7 +234,7 @@ fn the_page_menu_bookmarks_the_page_and_removes_the_bookmark() {
 #[test]
 fn copy_image_copies_the_image_the_menu_was_opened_on() {
     let (mut runtime, fake, tab) = window(false);
-    let clipboard = elaris_ui::clipboard::memory();
+    let clipboard = antheos_ui::clipboard::memory();
     runtime.use_clipboard(&clipboard);
     let mut menu = link("https://target.example/cat.png");
     menu.image = true;
@@ -256,7 +256,7 @@ fn copy_image_copies_the_image_the_menu_was_opened_on() {
     );
 
     // Two pixels, red then translucent blue, as the engine answers.
-    let image = elaris::ladybird::Favicon {
+    let image = antheos::ladybird::Favicon {
         width: 2,
         height: 1,
         rgba: vec![255, 0, 0, 255, 0, 0, 255, 128],
@@ -277,7 +277,7 @@ fn copy_image_copies_the_image_the_menu_was_opened_on() {
     }
     let copied = clipboard.content().expect("the image is on the clipboard");
     assert_eq!(
-        copied.image().map(elaris_ui::ClipboardImage::size),
+        copied.image().map(antheos_ui::ClipboardImage::size),
         Some((2, 1))
     );
     assert!(runtime.state.copying_image.is_none());

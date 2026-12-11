@@ -2,8 +2,8 @@
 
 use super::*;
 use crate::storage::{Paths, Storage};
-use elaris_core::passport::stamps::THE_ORBIT;
-use elaris_core::passport::{Artwork, DEFAULT_NAME, Palette, Passport, PassportId};
+use antheos_core::passport::stamps::THE_ORBIT;
+use antheos_core::passport::{Artwork, DEFAULT_NAME, Palette, Passport, PassportId};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -17,7 +17,7 @@ impl Profile {
     fn new() -> Self {
         let id = NEXT_PROFILE.fetch_add(1, Ordering::Relaxed);
         let root =
-            std::env::temp_dir().join(format!("elaris-passport-{}-{id}", std::process::id()));
+            std::env::temp_dir().join(format!("antheos-passport-{}-{id}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         Self(root)
     }
@@ -147,7 +147,7 @@ fn an_unreadable_passport_is_kept_aside_and_the_browser_still_starts() {
 }
 
 #[test]
-fn a_passport_from_a_newer_elaris_is_left_untouched() {
+fn a_passport_from_a_newer_antheos_is_left_untouched() {
     let profile = Profile::new();
     let mut newer: serde_json::Value =
         serde_json::from_str(&Passport::new(PassportId::generate(), 1, "9.0.0").encode()).unwrap();
@@ -241,7 +241,7 @@ fn opening_the_editor_closes_the_share_dialog() {
 
 #[test]
 fn an_anniversary_is_saved_once_and_private_windows_cannot_award_it() {
-    use elaris_core::passport::stamps::AnniversaryWindow;
+    use antheos_core::passport::stamps::AnniversaryWindow;
     const YEAR: u64 = 365 * 86_400;
     let windows = [AnniversaryWindow {
         year: 1,
@@ -271,14 +271,14 @@ fn an_anniversary_is_saved_once_and_private_windows_cannot_award_it() {
 
 #[test]
 fn the_alpha_settings_offer_only_edit_and_share_with_a_stamp_tooltip() {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     state.page_category = Some(crate::ui::internal::SETTINGS_ABOUT);
     crate::ui::passport::card::wait_for_artwork(&state.passport_card()).unwrap();
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1120.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     let elements = runtime.elements();
@@ -300,17 +300,17 @@ fn the_alpha_settings_offer_only_edit_and_share_with_a_stamp_tooltip() {
 
 #[test]
 fn about_shows_its_version_while_passport_is_loading() {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     state.page_category = Some(crate::ui::internal::SETTINGS_ABOUT);
     state.set_passport_loading();
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1120.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
-    let has = |runtime: &elaris_ui::Runtime<AppState>, key| {
+    let has = |runtime: &antheos_ui::Runtime<AppState>, key| {
         runtime
             .elements()
             .iter()

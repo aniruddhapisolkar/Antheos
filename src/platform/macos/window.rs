@@ -2,15 +2,15 @@
 
 //! Native macOS window restoration owned by AppKit.
 
-#![cfg_attr(elaris_ui = "linux", allow(dead_code))]
+#![cfg_attr(antheos_ui = "linux", allow(dead_code))]
 
-use elaris_ui::WindowHandle as RuneWindowHandle;
-use elaris_ui::raw_window_handle::RawWindowHandle;
+use antheos_ui::WindowHandle as RuneWindowHandle;
+use antheos_ui::raw_window_handle::RawWindowHandle;
 use objc2_05::rc::Retained;
 use objc2_app_kit_02::{NSView, NSWindowFrameAutosaveName};
 use objc2_foundation_02::NSString;
 
-const FRAME_NAME: &str = "ElarisMainWindow";
+const FRAME_NAME: &str = "AntheosMainWindow";
 
 pub(crate) fn with_window<T>(
     window: &RuneWindowHandle,
@@ -54,7 +54,7 @@ pub(crate) fn install(window: &RuneWindowHandle) {
     });
 }
 
-/// Brings Elaris to the front when its first window opens. macOS doesn't activate an app that a
+/// Brings Antheos to the front when its first window opens. macOS doesn't activate an app that a
 /// terminal launches, so without this the window opens behind the terminal and looks like it never
 /// appeared. Later windows keep the user's focus where it is.
 fn activate_at_launch(window: &objc2_app_kit_02::NSWindow) {

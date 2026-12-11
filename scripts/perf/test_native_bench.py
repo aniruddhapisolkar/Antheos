@@ -25,7 +25,7 @@ class NativeBenchTests(unittest.TestCase):
             proc.poll.return_value = 0
             with patch.object(bench.subprocess, "Popen", return_value=proc) as launch:
                 bench.capture_workload(Path("fake"), raw, "ordinary", 10, args.idle_seconds)
-            self.assertEqual(launch.call_args.kwargs["env"]["ELARIS_NATIVE_BENCH_IDLE_SECONDS"], "10")
+            self.assertEqual(launch.call_args.kwargs["env"]["ANTHEOS_NATIVE_BENCH_IDLE_SECONDS"], "10")
 
     def test_summary_keeps_each_successful_runs_samples(self):
         with tempfile.TemporaryDirectory() as directory:

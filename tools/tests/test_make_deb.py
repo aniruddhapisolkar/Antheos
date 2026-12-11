@@ -25,7 +25,7 @@ class DebianVersion(unittest.TestCase):
 
     def test_stage_rejects_a_link_outside_the_prefix(self):
         with TemporaryDirectory() as root:
-            prefix = Path(root) / "Elaris"
+            prefix = Path(root) / "Antheos"
             prefix.mkdir()
             (prefix / "unexpected").symlink_to("../outside")
             with self.assertRaisesRegex(ValueError, "unexpected file or mode"):
@@ -39,7 +39,7 @@ class DebianVersion(unittest.TestCase):
 )
 class PackageIntegration(unittest.TestCase):
     def setUp(self):
-        temporary = TemporaryDirectory(prefix="elaris deb fixture ")
+        temporary = TemporaryDirectory(prefix="antheos deb fixture ")
         self.addCleanup(temporary.cleanup)
         self.work = Path(temporary.name)
 
@@ -57,9 +57,9 @@ class PackageIntegration(unittest.TestCase):
         # host's dpkg library metadata, without mocking the actual shlibdeps or package tools.
         library = self.work / "library.c"
         library.write_text("int value(void) { return 42; }")
-        libfile = prefix / "lib/libelaris-fixture.so.1"
+        libfile = prefix / "lib/libantheos-fixture.so.1"
         subprocess.run(
-            ["cc", "-shared", "-nostdlib", "-fPIC", "-Wl,-soname,libelaris-fixture.so.1", "-o", libfile, library],
+            ["cc", "-shared", "-nostdlib", "-fPIC", "-Wl,-soname,libantheos-fixture.so.1", "-o", libfile, library],
             check=True,
         )
         source = self.work / "launcher.c"
@@ -78,10 +78,10 @@ class PackageIntegration(unittest.TestCase):
             }
         """)
         subprocess.run(
-            ["cc", "-nostdlib", "-no-pie", "-Wl,-rpath,$ORIGIN/../lib", "-o", prefix / "bin/elaris", source, libfile],
+            ["cc", "-nostdlib", "-no-pie", "-Wl,-rpath,$ORIGIN/../lib", "-o", prefix / "bin/antheos", source, libfile],
             check=True,
         )
-        shutil.copy2(prefix / "bin/elaris", prefix / "libexec/ladybird-render")
+        shutil.copy2(prefix / "bin/antheos", prefix / "libexec/ladybird-render")
         return prefix
 
     def test_build_and_launch_package_fixture(self):
@@ -89,7 +89,7 @@ class PackageIntegration(unittest.TestCase):
         arch = platform.machine()
         output = self.work / "dist"
         jail = self.work / "install"
-        user_data = jail / "home/test/.config/elaris/config.toml"
+        user_data = jail / "home/test/.config/antheos/config.toml"
         user_data.parent.mkdir(parents=True)
         user_data.write_text("keep_me = true\n")
 
@@ -99,36 +99,36 @@ class PackageIntegration(unittest.TestCase):
 
         def dpkg(*args):
             subprocess.run([*install_tools, f"--root={jail}", f"--log={self.work / 'dpkg.log'}",
-                            "--force-depends", "--path-include=/usr/share/doc/elaris/*", *args], check=True)
+                            "--force-depends", "--path-include=/usr/share/doc/antheos/*", *args], check=True)
 
         for version in ("0.1.0-beta.2", "0.1.0-beta.10"):
             (prefix / "share/Lagom/resource.txt").write_text(version)
             subprocess.run([sys.executable, SCRIPT, prefix, version, arch, output], check=True)
-            package = output / f"Elaris-{version}-linux-{arch}.deb"
+            package = output / f"Antheos-{version}-linux-{arch}.deb"
             fields = subprocess.check_output(["dpkg-deb", "--field", package], text=True)
             self.assertIn(f"Version: {make_deb.debian_version(version)}\n", fields)
             self.assertIn(f"Architecture: {make_deb.ARCHES[arch]}\n", fields)
             self.assertIn("Depends: ca-certificates, libvulkan1\n", fields)
             listing = subprocess.check_output(["dpkg-deb", "--contents", package], text=True)
             self.assertIn("root/root", listing)
-            self.assertNotIn(" ./usr/lib/libelaris-fixture", listing)
+            self.assertNotIn(" ./usr/lib/libantheos-fixture", listing)
             if install_tools:
                 dpkg("--install", package)
             else:
                 subprocess.run(["dpkg-deb", "--extract", package, jail], check=True)
-            launcher = jail / "usr/bin/elaris"
-            self.assertEqual(os.readlink(launcher), "../lib/elaris/bin/elaris")
+            launcher = jail / "usr/bin/antheos"
+            self.assertEqual(os.readlink(launcher), "../lib/antheos/bin/antheos")
             subprocess.run([launcher], check=True)
-            subprocess.run([jail / "usr/lib/elaris/libexec/ladybird-render"], check=True)
+            subprocess.run([jail / "usr/lib/antheos/libexec/ladybird-render"], check=True)
             desktop = jail / f"usr/share/applications/{make_deb.APPLICATION}.desktop"
-            self.assertIn("Exec=elaris %U", desktop.read_text())
+            self.assertIn("Exec=antheos %U", desktop.read_text())
             self.assertTrue((jail / f"usr/share/icons/hicolor/512x512/apps/{make_deb.APPLICATION}.png").is_file())
-            self.assertEqual((jail / "usr/lib/elaris/share/Lagom/resource.txt").read_text(), version)
-            self.assertTrue((jail / "usr/lib/elaris/share/licenses/libatomic/NOTICE.txt").is_file())
-            self.assertTrue((jail / "usr/share/doc/elaris/THIRD_PARTY_NOTICES.md").is_file())
+            self.assertEqual((jail / "usr/lib/antheos/share/Lagom/resource.txt").read_text(), version)
+            self.assertTrue((jail / "usr/lib/antheos/share/licenses/libatomic/NOTICE.txt").is_file())
+            self.assertTrue((jail / "usr/share/doc/antheos/THIRD_PARTY_NOTICES.md").is_file())
 
         if install_tools:
-            dpkg("--purge", "elaris")
+            dpkg("--purge", "antheos")
             self.assertFalse(launcher.is_symlink())
             self.assertFalse(desktop.exists())
         self.assertEqual(user_data.read_text(), "keep_me = true\n")
@@ -136,7 +136,7 @@ class PackageIntegration(unittest.TestCase):
 
     def test_missing_private_library_fails_closed(self):
         prefix = self.fixture()
-        (prefix / "lib/libelaris-fixture.so.1").unlink()
+        (prefix / "lib/libantheos-fixture.so.1").unlink()
         (prefix / "lib/placeholder.txt").touch()
         output = self.work / "dist"
         result = subprocess.run(
@@ -144,7 +144,7 @@ class PackageIntegration(unittest.TestCase):
             capture_output=True, text=True,
         )
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("cannot find library libelaris-fixture.so.1", result.stderr)
+        self.assertIn("cannot find library libantheos-fixture.so.1", result.stderr)
         self.assertEqual(list(output.iterdir()), [])
 
 

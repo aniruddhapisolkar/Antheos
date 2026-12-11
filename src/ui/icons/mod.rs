@@ -3,7 +3,7 @@
 //! Interface icons, one module per icon. Lune SVG paths use a 24-unit grid scaled onto Rune's 16-unit canvas.
 //! Add each icon in its own file and register it with the module macro below.
 
-use elaris_ui::Icon;
+use antheos_ui::Icon;
 
 macro_rules! icon_module {
     ($module:ident, $($name:ident),+ $(,)?) => {
@@ -40,14 +40,14 @@ icon_module!(link, LINK);
 icon_module!(loading, LOADING);
 icon_module!(location, LOCATION);
 icon_module!(lock, LOCK);
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 mod maximize;
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) use maximize::MAXIMIZE;
 icon_module!(microphone, MICROPHONE);
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 mod minimize;
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) use minimize::MINIMIZE;
 icon_module!(more, MORE);
 icon_module!(muted, MUTED);
@@ -66,9 +66,9 @@ icon_module!(search, SEARCH);
 icon_module!(security_key, SECURITY_KEY);
 icon_module!(sidebar, SIDEBAR);
 icon_module!(site_controls, SITE_CONTROLS);
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 mod site_popover_arrow;
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 pub(crate) use site_popover_arrow::SITE_POPOVER_ARROW;
 icon_module!(split_view, SPLIT_VIEW);
 icon_module!(star, STAR, STAR_FILLED);

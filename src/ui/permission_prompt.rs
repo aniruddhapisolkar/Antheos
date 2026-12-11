@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::space;
-use elaris_ui::{El, Icon, Tx, col, row};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_ui::tok::space;
+use antheos_ui::{El, Icon, Tx, col, row};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
 use crate::engine::ViewCommand;
@@ -12,7 +12,7 @@ use crate::ui::icons;
 use crate::ui::passkey_prompt;
 use crate::ui::prompt_card::{Mark, PromptCard};
 use crate::ui::theme::{self, Theme};
-use elaris_core::permissions::PermissionKind;
+use antheos_core::permissions::PermissionKind;
 
 /// The kinds of page-driven prompt. Each counts its own request ids, so an id names a prompt only
 /// together with its kind.
@@ -108,7 +108,7 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
         guards.fullscreen = fullscreen;
         changed = true;
         if let Some(tab) = state.browser.fullscreen_tab() {
-            let site = elaris_core::permissions::PermissionStore::origin(&tab.committed_url)
+            let site = antheos_core::permissions::PermissionStore::origin(&tab.committed_url)
                 .unwrap_or_else(|| tab.committed_url.clone());
             state.toasts.show(
                 tx,
@@ -189,7 +189,7 @@ pub(super) fn view(state: &AppState, theme: &Theme, origin: [f32; 2]) -> Option<
         PromptCard::new("website-permission", "Website permission", theme, origin)
             .mark(Mark::Tile(permission_glyph(kind)))
             .title(format!("{site} wants to {}", request_phrase(kind)))
-            .detail("Your system may then ask you to let Elaris use this.")
+            .detail("Your system may then ask you to let Antheos use this.")
             .child(actions)
             .build(),
     )
@@ -294,7 +294,7 @@ pub(super) fn address_indicators(tab: &crate::tab::Tab, theme: &Theme) -> Vec<El
             .center_y()
             .label(label)
             .help(label)
-            .child(elaris_ui::icon(glyph, theme::ICON).color(theme.text_muted))
+            .child(antheos_ui::icon(glyph, theme::ICON).color(theme.text_muted))
     })
     .collect()
 }

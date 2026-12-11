@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare, sign, notarize, and verify an Elaris macOS release bundle."""
+"""Prepare, sign, notarize, and verify an Antheos macOS release bundle."""
 
 from __future__ import annotations
 
@@ -154,7 +154,7 @@ class TemporaryKeychain:
         self.created = False
 
     def __enter__(self) -> Path:
-        self.directory = Path(tempfile.mkdtemp(prefix="elaris-signing-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="antheos-signing-"))
         self.directory.chmod(stat.S_IRWXU)
         self.path = self.directory / "signing.keychain-db"
         certificate_path = self.directory / "developer-id.p12"
@@ -324,13 +324,13 @@ def _entitlement_for(
 
 
 def signing_plan(app: Path, entitlements_dir: Path | None = None) -> list[SigningTarget]:
-    """Build an inside-out signing order, with the Elaris app bundle last."""
+    """Build an inside-out signing order, with the Antheos app bundle last."""
     app = app.resolve()
     macho_files = discover_macho_files(app)
     info = _plist(app / "Contents" / "Info.plist")
     executable_name = info.get("CFBundleExecutable")
     if not isinstance(executable_name, str) or not executable_name:
-        raise SigningError("Elaris.app/Contents/Info.plist has no CFBundleExecutable.")
+        raise SigningError("Antheos.app/Contents/Info.plist has no CFBundleExecutable.")
     main_executable = app / "Contents" / "MacOS" / executable_name
     if main_executable not in macho_files:
         raise SigningError(f"The main application executable is missing or is not Mach-O: {main_executable}")
@@ -595,7 +595,7 @@ def _notarize(dmg: Path, credentials: Credentials, *, public_output: bool = Fals
 
 
 def _verify_mounted_image(dmg: Path, app_name: str, team_id: str) -> None:
-    mountpoint = Path(tempfile.mkdtemp(prefix="elaris-notarized-dmg-"))
+    mountpoint = Path(tempfile.mkdtemp(prefix="antheos-notarized-dmg-"))
     mounted = False
     try:
         _run(["hdiutil", "attach", "-readonly", "-nobrowse", "-mountpoint", mountpoint, dmg])
@@ -627,7 +627,7 @@ def _smoke_test_signed_application(app: Path) -> None:
     child_environment = os.environ.copy()
     for name in REQUIRED_CREDENTIALS:
         child_environment.pop(name, None)
-    with tempfile.TemporaryDirectory(prefix="elaris-signed-smoke-") as directory:
+    with tempfile.TemporaryDirectory(prefix="antheos-signed-smoke-") as directory:
         screenshot = Path(directory) / "smoke.png"
         command.append(screenshot)
         log_path = Path(directory) / "browser.log"
@@ -769,7 +769,7 @@ def main() -> int:
     release_parser.add_argument("--app", type=Path, required=True)
     release_parser.add_argument("--entitlements-dir", type=Path, required=True)
     release_parser.add_argument("--dmg", type=Path, required=True)
-    release_parser.add_argument("--volume-name", default="Elaris")
+    release_parser.add_argument("--volume-name", default="Antheos")
     release_parser.add_argument("--public-output", action="store_true", help="Omit private notary metadata and diagnostics")
     args = parser.parse_args()
     try:

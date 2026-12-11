@@ -1,51 +1,51 @@
 [workspace]
 members = [
-    "crates/elaris-core",
-    "crates/elaris-bookmark-import",
-    "crates/elaris-updater",
-    "crates/elaris-memory-saver",
-    "crates/elaris-migrator",
+    "crates/antheos-core",
+    "crates/antheos-bookmark-import",
+    "crates/antheos-updater",
+    "crates/antheos-memory-saver",
+    "crates/antheos-migrator",
     "crates/procwatch",
-    "crates/elaris-ui",
-    "crates/elaris-ui-core",
-    "crates/elaris-ui-edit",
-    "crates/elaris-ui-gpu",
-    "crates/elaris-ui-highlights",
-    "crates/elaris-ui-image",
-    "crates/elaris-ui-kit",
-    "crates/elaris-ui-media",
-    "crates/elaris-ui-mermaid",
-    "crates/elaris-ui-motion",
-    "crates/elaris-ui-spell",
-    "crates/elaris-ui-staging",
-    "crates/elaris-ui-taffy",
-    "crates/elaris-ui-text",
-    "crates/elaris-ui-theme-opencode",
+    "crates/antheos-ui",
+    "crates/antheos-ui-core",
+    "crates/antheos-ui-edit",
+    "crates/antheos-ui-gpu",
+    "crates/antheos-ui-highlights",
+    "crates/antheos-ui-image",
+    "crates/antheos-ui-kit",
+    "crates/antheos-ui-media",
+    "crates/antheos-ui-mermaid",
+    "crates/antheos-ui-motion",
+    "crates/antheos-ui-spell",
+    "crates/antheos-ui-staging",
+    "crates/antheos-ui-taffy",
+    "crates/antheos-ui-text",
+    "crates/antheos-ui-theme-opencode",
 ]
 # Patched third-party crates are path patches, not workspace members. Ladybird is a workspace of its own, built by CMake.
 exclude = ["vendor/ladybird", "vendor/accesskit_atspi_common", "vendor/accesskit_macos", "vendor/accesskit_unix", "vendor/accesskit_windows", "vendor/naga", "vendor/parley_engine", "vendor/sctk-adwaita", "vendor/tiny-skia-path", "vendor/wgpu-hal", "vendor/winit"]
-default-members = [".", "crates/elaris-core", "crates/elaris-bookmark-import", "crates/elaris-memory-saver", "crates/elaris-migrator"]
+default-members = [".", "crates/antheos-core", "crates/antheos-bookmark-import", "crates/antheos-memory-saver", "crates/antheos-migrator"]
 resolver = "3"
 
 # Shared by the imported Rune crates (see third_party/rune/PROVENANCE.md); versions are those of the pinned fork.
 [workspace.dependencies]
 # Internal workspace crates.
 procwatch = { path = "crates/procwatch" }
-elaris-ui = { path = "crates/elaris-ui", default-features = false }
-elaris-ui-core = { path = "crates/elaris-ui-core" }
-elaris-ui-edit = { path = "crates/elaris-ui-edit" }
-elaris-ui-gpu = { path = "crates/elaris-ui-gpu", default-features = false }
-elaris-ui-highlights = { path = "crates/elaris-ui-highlights" }
-elaris-ui-image = { path = "crates/elaris-ui-image", default-features = false }
-elaris-ui-kit = { path = "crates/elaris-ui-kit", default-features = false }
-elaris-ui-media = { path = "crates/elaris-ui-media", default-features = false }
-elaris-ui-mermaid = { path = "crates/elaris-ui-mermaid" }
-elaris-ui-motion = { path = "crates/elaris-ui-motion" }
-elaris-ui-spell = { path = "crates/elaris-ui-spell", default-features = false }
-elaris-ui-staging = { path = "crates/elaris-ui-staging" }
-elaris-ui-taffy = { path = "crates/elaris-ui-taffy" }
-elaris-ui-text = { path = "crates/elaris-ui-text", default-features = false }
-elaris-ui-theme-opencode = { path = "crates/elaris-ui-theme-opencode" }
+antheos-ui = { path = "crates/antheos-ui", default-features = false }
+antheos-ui-core = { path = "crates/antheos-ui-core" }
+antheos-ui-edit = { path = "crates/antheos-ui-edit" }
+antheos-ui-gpu = { path = "crates/antheos-ui-gpu", default-features = false }
+antheos-ui-highlights = { path = "crates/antheos-ui-highlights" }
+antheos-ui-image = { path = "crates/antheos-ui-image", default-features = false }
+antheos-ui-kit = { path = "crates/antheos-ui-kit", default-features = false }
+antheos-ui-media = { path = "crates/antheos-ui-media", default-features = false }
+antheos-ui-mermaid = { path = "crates/antheos-ui-mermaid" }
+antheos-ui-motion = { path = "crates/antheos-ui-motion" }
+antheos-ui-spell = { path = "crates/antheos-ui-spell", default-features = false }
+antheos-ui-staging = { path = "crates/antheos-ui-staging" }
+antheos-ui-taffy = { path = "crates/antheos-ui-taffy" }
+antheos-ui-text = { path = "crates/antheos-ui-text", default-features = false }
+antheos-ui-theme-opencode = { path = "crates/antheos-ui-theme-opencode" }
 
 # Shared external crates.
 blake3 = "1"
@@ -89,7 +89,7 @@ winit = { version = "0.30.13", default-features = false }
 zeno = "0.3.3"
 zeroize = "1.8"
 
-# App release version, inherited by the browser's supporting crates. Elaris UI
+# App release version, inherited by the browser's supporting crates. Antheos UI
 # crates keep independent versions in their own manifests and only bump when changed.
 [workspace.package]
 version = "0.1.0-alpha.7"
@@ -104,32 +104,32 @@ unsafe_op_in_unsafe_fn = "deny"
 all = "warn"
 
 [package]
-name = "elaris"
+name = "antheos"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
 
-[dependencies.elaris-ui]
-path = "crates/elaris-ui"
+[dependencies.antheos-ui]
+path = "crates/antheos-ui"
 default-features = false
 features = ["accessibility", "embedded-fonts", "frame-profile", "metal-backend", "native-file-dialog", "svg", "tooling"]
 
-[dependencies.elaris-ui-kit]
-path = "crates/elaris-ui-kit"
+[dependencies.antheos-ui-kit]
+path = "crates/antheos-ui-kit"
 
-[dependencies.elaris-updater]
-path = "crates/elaris-updater"
+[dependencies.antheos-updater]
+path = "crates/antheos-updater"
 
 
-[dependencies.elaris-core]
-path = "crates/elaris-core"
+[dependencies.antheos-core]
+path = "crates/antheos-core"
 
-[dependencies.elaris-bookmark-import]
-path = "crates/elaris-bookmark-import"
+[dependencies.antheos-bookmark-import]
+path = "crates/antheos-bookmark-import"
 
-[dependencies.elaris-memory-saver]
-path = "crates/elaris-memory-saver"
+[dependencies.antheos-memory-saver]
+path = "crates/antheos-memory-saver"
 
 [dev-dependencies.rusqlite]
 version = "0.41"
@@ -211,16 +211,16 @@ features = [
 
 [features]
 update-preview = []
-sparkle = ["elaris-updater/sparkle"]
-sparkle-test-feed = ["sparkle", "elaris-updater/sparkle-test-feed"]
-linux-updates = ["elaris-updater/linux-updates"]
-linux-updates-test-feed = ["linux-updates", "elaris-updater/linux-updates-test-feed"]
+sparkle = ["antheos-updater/sparkle"]
+sparkle-test-feed = ["sparkle", "antheos-updater/sparkle-test-feed"]
+linux-updates = ["antheos-updater/linux-updates"]
+linux-updates-test-feed = ["linux-updates", "antheos-updater/linux-updates-test-feed"]
 # Experimental macOS SwiftUI hosting; the bridge links SwiftUI.framework.
-native-swiftui = ["elaris-ui/native-swiftui"]
-hot = ["elaris-ui/hot"]
+native-swiftui = ["antheos-ui/native-swiftui"]
+hot = ["antheos-ui/hot"]
 # Shows the Linux window layout on any platform, for previewing it on macOS.
 linux-ui = []
-ladybird-bridge = ["elaris-core/ladybird-bridge"]
+ladybird-bridge = ["antheos-core/ladybird-bridge"]
 
 [[example]]
 name = "ladybird_smoke"
@@ -233,7 +233,7 @@ required-features = ["ladybird-bridge"]
 [lints]
 workspace = true
 
-# Keep Elaris easy to debug while reducing the cold-start cost of its large UI dependencies.
+# Keep Antheos easy to debug while reducing the cold-start cost of its large UI dependencies.
 [profile.dev.package."*"]
 opt-level = 1
 

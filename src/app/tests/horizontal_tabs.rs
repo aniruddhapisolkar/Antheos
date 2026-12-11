@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::{Env, Mods, Runtime};
+use antheos_ui::{Env, Mods, Runtime};
 
 use super::*;
 use crate::ui::{horizontal_tabs, theme};
-use elaris_core::settings::{PageStyle, PinnedClose, TabLayout};
+use antheos_core::settings::{PageStyle, PinnedClose, TabLayout};
 
 fn runtime(state: AppState, width: f32) -> Runtime<AppState> {
     let mut runtime = Runtime::new(state, crate::ui::view, (width, 640.0), Env::new(false, 1.0));
@@ -16,7 +16,7 @@ fn runtime(state: AppState, width: f32) -> Runtime<AppState> {
 
 #[test]
 fn settings_remains_scrollable_inside_a_multi_pane_grid() {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     let settings = state.browser.active_tab().unwrap().id();
     let tabs = [
         state.browser.open_tab("one.example").unwrap(),
@@ -150,7 +150,7 @@ fn layout_switch_preserves_split_tabs_and_window_state() {
     assert!(rect(&other, "page-layout")[0] > 0.0);
     other.update(|state, _| {
         state.apply_config_load(
-            elaris_core::config::parse("[appearance]\ntab_layout = 'horizontal'").unwrap(),
+            antheos_core::config::parse("[appearance]\ntab_layout = 'horizontal'").unwrap(),
         );
     });
     other.frame(1.0);
@@ -287,8 +287,8 @@ fn overflow_keeps_hidden_tabs_selectable_without_scrolling() {
     window.update(|state, tx| {
         assert!(crate::shortcuts::on_key(
             state,
-            &elaris_ui::KeyEvent {
-                key: elaris_ui::Key::Command('l'),
+            &antheos_ui::KeyEvent {
+                key: antheos_ui::Key::Command('l'),
                 mods: Mods {
                     cmd: true,
                     ..Mods::default()
@@ -413,8 +413,8 @@ fn url_bar_edits_in_place_and_anchors_results_below_the_toolbar() {
     assert_eq!(window.state.omnibox.input.text, "https://one.example");
     window.update(|_, tx| assert_eq!(tx.focused(), Some("omnibox-input")));
 
-    window.key(elaris_ui::KeyEvent {
-        key: elaris_ui::Key::Text("example.org".into()),
+    window.key(antheos_ui::KeyEvent {
+        key: antheos_ui::Key::Text("example.org".into()),
         mods: Mods::default(),
     });
     window.frame(1.0 / 60.0);
@@ -435,8 +435,8 @@ fn url_bar_edits_in_place_and_anchors_results_below_the_toolbar() {
     assert_eq!(window.state.omnibox.input.text, "example.org");
     window.update(|_, tx| assert_eq!(tx.focused(), Some("omnibox-input")));
 
-    window.key(elaris_ui::KeyEvent {
-        key: elaris_ui::Key::Enter,
+    window.key(antheos_ui::KeyEvent {
+        key: antheos_ui::Key::Enter,
         mods: Mods::default(),
     });
     window.frame(1.0 / 60.0);
@@ -469,7 +469,7 @@ fn horizontal_drag_area_keeps_primary_drag_and_secondary_tab_menu() {
             x
         };
         let action = window.take_titlebar_action();
-        assert_eq!(action, Some(elaris_ui::TitlebarAction::Drag));
+        assert_eq!(action, Some(antheos_ui::TitlebarAction::Drag));
         window.pointer_up(release_x, y);
     };
     // The gap between two tabs is empty strip, so it drags the window.
@@ -537,7 +537,7 @@ fn browser_layout_opens_as_a_side_submenu_on_hover() {
             .and_then(|item| item.key)
             .unwrap();
         assert!(!rows(&window).iter().any(|item| {
-            elaris_core::settings::LAYOUT_PRESETS
+            antheos_core::settings::LAYOUT_PRESETS
                 .iter()
                 .any(|preset| item.label.as_deref() == Some(preset.label))
         }));
@@ -546,7 +546,7 @@ fn browser_layout_opens_as_a_side_submenu_on_hover() {
         let [x, y] = center(parent);
         window.pointer_move(x, y);
         settle(&mut window);
-        for preset in &elaris_core::settings::LAYOUT_PRESETS {
+        for preset in &antheos_core::settings::LAYOUT_PRESETS {
             assert!(
                 rows(&window)
                     .iter()
@@ -567,7 +567,7 @@ fn browser_layout_opens_as_a_side_submenu_on_hover() {
             window.pointer_down(x, y);
             window.pointer_up(x, y);
             settle(&mut window);
-            let classic = elaris_core::settings::LAYOUT_PRESETS
+            let classic = antheos_core::settings::LAYOUT_PRESETS
                 .iter()
                 .find(|preset| preset.label == "Classic")
                 .unwrap();
@@ -713,7 +713,7 @@ fn split_markers_follow_the_displayed_pair() {
     assert!(window.presented(&marker(second)).is_none());
 }
 
-#[cfg(elaris_ui = "macos")]
+#[cfg(antheos_ui = "macos")]
 #[test]
 fn traffic_light_placeholders_follow_the_native_titlebar_position() {
     let mut window = runtime(AppState::new(Some("one.example")), 960.0);
@@ -901,8 +901,8 @@ fn context_menu_hover_paints_on_rows_without_a_sliding_overlay() {
         Some("sidebar-context-menu-item1")
     );
 
-    window.key(elaris_ui::KeyEvent {
-        key: elaris_ui::Key::Up,
+    window.key(antheos_ui::KeyEvent {
+        key: antheos_ui::Key::Up,
         mods: Mods::default(),
     });
     settle(&mut window);
@@ -987,8 +987,8 @@ fn escape_cancels_only_the_extra_split_picker() {
     window.update(|state, tx| {
         assert!(crate::shortcuts::on_key(
             state,
-            &elaris_ui::KeyEvent {
-                key: elaris_ui::Key::Escape,
+            &antheos_ui::KeyEvent {
+                key: antheos_ui::Key::Escape,
                 mods: Mods::default(),
             },
             tx
@@ -1003,7 +1003,7 @@ fn escape_cancels_only_the_extra_split_picker() {
 
 #[test]
 fn sidebar_moves_to_the_right_edge_and_back() {
-    use elaris_core::settings::SidebarSide;
+    use antheos_core::settings::SidebarSide;
 
     let mut window = runtime(AppState::new(Some("one.example")), 960.0);
     window.update(|state, _| state.set_sidebar_side(SidebarSide::Right));
@@ -1125,7 +1125,7 @@ fn an_empty_horizontal_window_keeps_only_the_toolbar_until_a_tab_arrives() {
 #[test]
 fn the_vertical_layout_can_hold_its_address_bar_in_a_toolbar() {
     let mut state = AppState::new(Some("https://example.com/"));
-    state.set_address_bar(elaris_core::settings::AddressBarPosition::Toolbar);
+    state.set_address_bar(antheos_core::settings::AddressBarPosition::Toolbar);
     let mut runtime = runtime(state, 1000.0);
     // The only launcher is the toolbar's, past the sidebar.
     let sidebar_width = runtime.state.sidebar.width;
@@ -1179,7 +1179,7 @@ fn the_load_bar_grows_from_empty_and_glides_between_milestones() {
         widths.push(window.presented(&key).expect("load bar").0[2]);
     };
     let load = |update| {
-        move |state: &mut AppState, _: &mut elaris_ui::Tx| {
+        move |state: &mut AppState, _: &mut antheos_ui::Tx| {
             state.browser.tab_mut(id).unwrap().update(update);
         }
     };

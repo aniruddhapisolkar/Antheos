@@ -2,12 +2,12 @@
 
 use super::*;
 use crate::engine::{DownloadAction, Update};
-use elaris_core::downloads::{self, Request as DownloadRequest, Status as DownloadStatus};
+use antheos_core::downloads::{self, Request as DownloadRequest, Status as DownloadStatus};
 
 #[test]
 fn download_directory_updates_are_engine_commands_and_report_without_failing_the_browser() {
     let (mut browser, fake) = connected();
-    let path = std::path::PathBuf::from("/tmp/elaris-downloads");
+    let path = std::path::PathBuf::from("/tmp/antheos-downloads");
     browser.set_download_directory(Some(path.clone()));
     assert_eq!(sent(&fake), [Command::SetDownloadDirectory(Some(path))]);
 
@@ -143,11 +143,11 @@ fn only_current_downloads_in_the_same_mode_reveal_the_button() {
     let history = tempfile::NamedTempFile::new().unwrap();
     std::fs::write(
         history.path(),
-        elaris_core::download_history::encode(&browser.downloads()),
+        antheos_core::download_history::encode(&browser.downloads()),
     )
     .unwrap();
     *browser.downloads.lock().unwrap() =
-        elaris_core::download_history::load(history.path()).unwrap();
+        antheos_core::download_history::load(history.path()).unwrap();
     assert_eq!(browser.downloads().len(), 1);
     assert!(!browser.has_session_downloads());
 
@@ -288,7 +288,7 @@ fn screenshots_are_listed_among_the_downloads() {
     browser.send(tab, ViewCommand::Screenshot { full: true });
     assert!(sent(&fake).contains(&view(tab, ViewCommand::Screenshot { full: true })));
 
-    let path = std::env::temp_dir().join("elaris-screenshot-test.png");
+    let path = std::env::temp_dir().join("antheos-screenshot-test.png");
     fake.updates
         .send(Update::Screenshot(tab, Ok(path.clone())))
         .unwrap();
@@ -301,7 +301,7 @@ fn screenshots_are_listed_among_the_downloads() {
     let downloads = browser.downloads();
     assert_eq!(downloads[0].status, DownloadStatus::Completed);
     assert_eq!(downloads[0].destination.as_ref(), Some(&path));
-    assert_eq!(downloads[0].filename, "elaris-screenshot-test.png");
+    assert_eq!(downloads[0].filename, "antheos-screenshot-test.png");
     assert_eq!(downloads[0].source_url, "https://example.com");
     assert_eq!(downloads[1].status, DownloadStatus::Failed);
     assert_eq!(downloads[1].error.as_deref(), Some("No space left"));

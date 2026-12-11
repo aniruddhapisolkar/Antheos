@@ -31,8 +31,8 @@ mod visual;
 #[cfg(test)]
 mod tests;
 
-use elaris_ui::tok::{radius, space, type_};
-use elaris_ui::{El, GrowthSpec, Transition, col, row, text};
+use antheos_ui::tok::{radius, space, type_};
+use antheos_ui::{El, GrowthSpec, Transition, col, row, text};
 
 use crate::app::AppState;
 use crate::ui::icons;
@@ -128,7 +128,7 @@ static CATEGORIES: &[Category] = &[
             title: "Privacy & security",
             icon: &icons::LOCK,
         },
-        summary: "Content blocking, browsing data and what is cleared when Elaris quits.",
+        summary: "Content blocking, browsing data and what is cleared when Antheos quits.",
         entries: privacy::ENTRIES,
         sections: privacy::sections,
     },
@@ -204,7 +204,7 @@ fn previewed_section(
     preview: impl FnOnce() -> El,
     rows: impl IntoIterator<Item = El>,
 ) -> El {
-    let chevron = elaris_ui::icon(&icons::CHEVRON_DOWN, 12.0)
+    let chevron = antheos_ui::icon(&icons::CHEVRON_DOWN, 12.0)
         .color(theme.icon)
         .rotate(if shut {
             -std::f32::consts::FRAC_PI_2

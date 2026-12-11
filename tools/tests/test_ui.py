@@ -9,8 +9,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from elaris_cli import ui
-from elaris_cli.common import _PROGRESS, run_step
+from antheos_cli import ui
+from antheos_cli.common import _PROGRESS, run_step
 
 
 class FakeTerminal(io.StringIO):
@@ -62,7 +62,7 @@ class FormatTests(unittest.TestCase):
         self.assertEqual(ui.format_duration(125), "2m 05s")
 
     def test_progress_pattern_reads_ninja_counts(self) -> None:
-        match = _PROGRESS.search("[ 5/900] Building CXX object bridge/elaris.cpp.o")
+        match = _PROGRESS.search("[ 5/900] Building CXX object bridge/antheos.cpp.o")
         self.assertEqual((match[1], match[2]), ("5", "900"))
 
     def test_table_aligns_values(self) -> None:

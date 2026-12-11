@@ -12,7 +12,7 @@
 
 use std::time::Duration;
 
-use elaris_ui::{Icon, Tx};
+use antheos_ui::{Icon, Tx};
 
 use crate::ui::icons;
 

@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use elaris::ladybird::{
+use antheos::ladybird::{
     AccessibilityEvent, BrowsingData, Event, Ladybird, MouseEvent, MouseKind, PermissionPrompt,
     WebView, WheelPhase, button,
 };
@@ -122,7 +122,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!(
         "Passed geolocation allow, block, reset, navigation, cross-origin policy, frame removal, stale replies and default exceptions"
     );
-    if std::env::var_os("ELARIS_TEST_MICROPHONE_DENIED").is_some_and(|value| value == "1") {
+    if std::env::var_os("ANTHEOS_TEST_MICROPHONE_DENIED").is_some_and(|value| value == "1") {
         let microphone = format!("{page}?microphone");
         browser.set_permission(&origin, "microphone", Some(false))?;
         view.load(&microphone)?;
@@ -161,7 +161,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     wait_for_title(&mut browser, &events, "External link test")?;
     click(&mut view)?;
     let notice = wait_for_external(&mut browser, &events, "a missing handler notice")?;
-    assert!(notice.unavailable && notice.url.contains("elaris-test-missing-handler"));
+    assert!(notice.unavailable && notice.url.contains("antheos-test-missing-handler"));
     view.reply_to_external_url(notice.request_id, false)?;
 
     if cfg!(target_os = "macos") {
@@ -287,7 +287,7 @@ fn wait_for_external(
     browser: &mut Ladybird,
     events: &Events,
     description: &str,
-) -> TestResult<elaris::ladybird::ExternalUrl> {
+) -> TestResult<antheos::ladybird::ExternalUrl> {
     wait_for(browser, events, description, |event| match event {
         Event::ExternalUrl(Some(request)) => Some(request),
         _ => None,

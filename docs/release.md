@@ -25,30 +25,30 @@ there is no published release. Use a private delivery path for invited testers o
 
 ## Manual updates and security releases
 
-Until Elaris has a signed updater, users update from the versioned GitHub Release linked by the official Elaris site:
-quit Elaris, download the newest platform artifact and its `.sha256` file, verify the checksum, then install or extract
+Until Antheos has a signed updater, users update from the versioned GitHub Release linked by the official Antheos site:
+quit Antheos, download the newest platform artifact and its `.sha256` file, verify the checksum, then install or extract
 the new version over the old application. Keep the profile directory intact. For macOS, also verify the app signature
 and Gatekeeper assessment after mounting the DMG:
 
 ```sh
-shasum -a 256 -c Elaris-<version>-macos-arm64.dmg.sha256
-codesign --verify --deep --strict --verbose=2 /Applications/Elaris.app
-spctl --assess --type execute --verbose=2 /Applications/Elaris.app
+shasum -a 256 -c Antheos-<version>-macos-arm64.dmg.sha256
+codesign --verify --deep --strict --verbose=2 /Applications/Antheos.app
+spctl --assess --type execute --verbose=2 /Applications/Antheos.app
 ```
 
 On Linux, verify the archive checksum before extraction:
 
 ```sh
-sha256sum -c Elaris-<version>-linux-x86_64.tar.gz.sha256
+sha256sum -c Antheos-<version>-linux-x86_64.tar.gz.sha256
 ```
 
 The Linux checksum is published beside the archive and is not a detached publisher signature. Linux remains out of
 public beta downloads until its runtime gate and distribution trust requirements are met. Do not use nightly or
 Actions artifacts for a security update.
 
-Elaris reviews Ladybird advisories and upstream security fixes weekly, and reviews the pinned engine and native
+Antheos reviews Ladybird advisories and upstream security fixes weekly, and reviews the pinned engine and native
 dependency changes monthly. Critical fixes trigger a patch release as soon as the fix and targeted tests are ready;
-the release notes name affected Elaris versions, the fixed version and the Ladybird revision. The complete cadence,
+the release notes name affected Antheos versions, the fixed version and the Ladybird revision. The complete cadence,
 triage priorities, pin mapping and emergency release steps are in [Ladybird security maintenance](ladybird-security-maintenance.md).
 
 ## Fast rebuilds
@@ -59,10 +59,10 @@ Each architecture keeps its own pair of exact caches:
   libraries, resources and macOS signing entitlements, never CMake or Ninja state. The key covers the Ladybird pin,
   bridge and patches, native build tooling, app version embedded in LibWebView, portable CPU flags, runner ABI and
   the Chromium HSTS preload data. Edits limited to Rust, signing, or documentation do not invalidate this cache.
-- **Elaris executable.** An exact hit skips the release Cargo build. The key covers the Elaris commit and channel,
+- **Antheos executable.** An exact hit skips the release Cargo build. The key covers the Antheos commit and channel,
   Rust toolchain and build settings, and exact native engine key. The cached binary is checked against the bridge
   bytes, executable mode, architecture and checksum. The commit is embedded in the binary, so even a docs-only commit
-  needs a new Elaris executable, but should still reuse Ladybird when its inputs match.
+  needs a new Antheos executable, but should still reuse Ladybird when its inputs match.
 
 Release jobs still create fresh bundles, smoke-test the packaged browser and run the usual signing, notarization
 and packaging checks. They never cache a signed DMG, credentials, or a final bundle. Release-source checks still run.
@@ -70,7 +70,7 @@ and packaging checks. They never cache a signed DMG, credentials, or a final bun
 A missing, disabled or rejected exact cache falls back to building, using the usual compiler and vcpkg archives
 when available. Use **Actions → Caches** to remove a bad exact key before warming it again; GitHub cannot overwrite
 an existing key. After a Ladybird pin change, re-audit upstream mutable inputs and update the audited pin in
-`tools/elaris_cli/release_engine.py` to reenable exact caching. If the HSTS fetch is unavailable, Release still builds.
+`tools/antheos_cli/release_engine.py` to reenable exact caching. If the HSTS fetch is unavailable, Release still builds.
 
 Prime shared caches with a manual Release on trusted `main` without publishing. Independent tags cannot share one
 another's caches. The first run for new keys is cold, and runner/SDK or preload changes can invalidate prior caches.
@@ -81,17 +81,17 @@ another's caches. The first run for new keys is cold, and runner/SDK or preload 
 `THIRD_PARTY_NOTICES.md` covers the Rust crates and the bundled C++ components of both platforms. The Linux bundle is
 built in the container, so its vcpkg metadata is staged out of the container's volumes first:
 
-1. Build the x86_64 bundle with `./elaris linux-build --arch amd64`, or `./elaris linux-test --arch amd64`.
+1. Build the x86_64 bundle with `./antheos linux-build --arch amd64`, or `./antheos linux-test --arch amd64`.
 2. Stage its library list and vcpkg metadata into `build/notices-inputs/x64-linux-dynamic` (read-only from the build
    volumes; see the commit that added the Linux notices for the exact `docker run` command).
-3. Regenerate the notices on the host with `./elaris bundle` run on macOS and `python3 tools/notices.py`, then check
+3. Regenerate the notices on the host with `./antheos bundle` run on macOS and `python3 tools/notices.py`, then check
    that `python3 tools/notices.py --check` passes.
 
 ## Versions
 
 Releases use SemVer tags such as `v0.1.0-beta.1` and `v0.1.0`; the leading `v` is only part of the Git tag. `Cargo.toml`,
 the release artifacts, the updater and `BUILD-INFO.txt` use the same semantic version without that prefix. The macOS bundle also records the full semantic version as
-`ElarisVersion`. Bundles without Sparkle use the numeric version core in the Apple version
+`AntheosVersion`. Bundles without Sparkle use the numeric version core in the Apple version
 fields. Sparkle bundles use the semantic version for `CFBundleShortVersionString` and a
 monotonic numeric mapping for `CFBundleVersion`. Sparkle starts only when the bundle
 short version matches the version compiled into the executable.
@@ -105,39 +105,39 @@ only after the published assets and each supported architecture pass validation.
 
 | Platform | File | Contents |
 | --- | --- | --- |
-| macOS, Apple Silicon | `Elaris-<version>-macos-arm64.dmg` | `Elaris.app`: browser, Ladybird helpers, resources, and linked libraries, Developer ID signed and notarized; the DMG ticket is stapled |
-| Linux, x86_64 | `Elaris-<version>-linux-x86_64.tar.gz` | A prefix tree: `bin/elaris`, `libexec/` helpers, `lib/` libraries, `share/` resources, desktop entry and icons |
-| Linux, x86_64 | `Elaris-<version>-linux-x86_64.AppImage` | Portable AppImage built from the same tested prefix tree, with Ladybird resources and bundled libraries |
-| Linux, ARM64 (aarch64) | `Elaris-<version>-linux-aarch64.tar.gz` | Same bundle layout as Linux x86_64, built natively for ARM64 |
-| Linux, ARM64 (aarch64) | `Elaris-<version>-linux-aarch64.AppImage` | Portable ARM64 build for 64-bit ARM Linux, including compatible VMs on Apple Silicon |
+| macOS, Apple Silicon | `Antheos-<version>-macos-arm64.dmg` | `Antheos.app`: browser, Ladybird helpers, resources, and linked libraries, Developer ID signed and notarized; the DMG ticket is stapled |
+| Linux, x86_64 | `Antheos-<version>-linux-x86_64.tar.gz` | A prefix tree: `bin/antheos`, `libexec/` helpers, `lib/` libraries, `share/` resources, desktop entry and icons |
+| Linux, x86_64 | `Antheos-<version>-linux-x86_64.AppImage` | Portable AppImage built from the same tested prefix tree, with Ladybird resources and bundled libraries |
+| Linux, ARM64 (aarch64) | `Antheos-<version>-linux-aarch64.tar.gz` | Same bundle layout as Linux x86_64, built natively for ARM64 |
+| Linux, ARM64 (aarch64) | `Antheos-<version>-linux-aarch64.AppImage` | Portable ARM64 build for 64-bit ARM Linux, including compatible VMs on Apple Silicon |
 
 On Linux, run `uname -m` if you are unsure which to choose. Use the `aarch64` download when it prints `aarch64`
 and the `x86_64` download when it prints `x86_64`. The macOS DMG does not run inside a Linux VM.
 The ARM64 build is checked under Xvfb; this does not validate Wayland GPU presentation in a VM or on physical hardware.
 
-Each package comes with a `.sha256` checksum and a `BUILD-INFO.txt` that records the Elaris commit, the pinned Ladybird
-commit, and the toolchain used. Elaris UI is built from the Elaris commit itself.
+Each package comes with a `.sha256` checksum and a `BUILD-INFO.txt` that records the Antheos commit, the pinned Ladybird
+commit, and the toolchain used. Antheos UI is built from the Antheos commit itself.
 
 ## Test a Debian package from a Linux build
 
-The Ubuntu 24.04 package candidate reuses the completed Linux prefix. It does not build Elaris or Ladybird again.
+The Ubuntu 24.04 package candidate reuses the completed Linux prefix. It does not build Antheos or Ladybird again.
 Run this on the matching Ubuntu 24.04 build architecture after the usual prefix smoke test. Install `dpkg-dev`
 and `binutils` if they are not already available:
 
 ```sh
 SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
-  python3 packaging/linux/make-deb.py build/linux/Elaris 0.1.0-beta.1 "$(uname -m)" dist
+  python3 packaging/linux/make-deb.py build/linux/Antheos 0.1.0-beta.1 "$(uname -m)" dist
 cd dist
-sha256sum Elaris-0.1.0-beta.1-linux-x86_64.deb > Elaris-0.1.0-beta.1-linux-x86_64.deb.sha256
+sha256sum Antheos-0.1.0-beta.1-linux-x86_64.deb > Antheos-0.1.0-beta.1-linux-x86_64.deb.sha256
 ```
 
 Use `aarch64` instead of `x86_64` in the checksum command for the ARM64 build. Build on Ubuntu rather than a newer
 distro: the package resolves linked dependencies from the build machine's package database. The bundle's private
-libraries and Ladybird helpers are installed under `/usr/lib/elaris`, with a desktop entry and an `elaris` command.
+libraries and Ladybird helpers are installed under `/usr/lib/antheos`, with a desktop entry and an `antheos` command.
 
 On a clean Ubuntu 24.04 desktop for each supported architecture, verify the checksum, install with
-`sudo apt install ./Elaris-<version>-linux-<arch>.deb`, open Elaris from the app launcher, and load an HTTPS page.
-Install a newer package over it and confirm settings and open tabs survive. Finally, run `sudo apt remove elaris`
+`sudo apt install ./Antheos-<version>-linux-<arch>.deb`, open Antheos from the app launcher, and load an HTTPS page.
+Install a newer package over it and confirm settings and open tabs survive. Finally, run `sudo apt remove antheos`
 and confirm the browser is gone but the user's profile remains. Install the latest package manually to update;
 the AppImage updater does not manage Debian installs.
 
@@ -162,15 +162,15 @@ do not publish them yet. AppImage and tarball releases are unchanged.
 
 ## Automatic update development
 
-[#331](https://github.com/elarisbrowser/elaris/issues/331) / ELARIS-296 tracks automatic updates.
-The `elaris-updater` crate provides the platform-independent state model and semantic-version
+See [automatic update publication](update-publication.md) for the activation gates.
+The `antheos-updater` crate provides the platform-independent state model and semantic-version
 policy. The browser's native About page and sidebar display a shared snapshot. The manual release procedure above still applies to distribution builds without an update feed.
 
-To preview the one-click flow, start a debug build and click **Update Elaris** above the sidebar
+To preview the one-click flow, start a debug build and click **Update Antheos** above the sidebar
 footer. **Settings → About** shows release details, progress, and preview-only preferences.
 
 ```sh
-ELARIS_UPDATE_PREVIEW=available cargo run --locked --features update-preview
+ANTHEOS_UPDATE_PREVIEW=available cargo run --locked --features update-preview
 ```
 
 - `automatic` downloads in the background and stops at **Restart to update**.
@@ -184,7 +184,7 @@ Preview installation leaves the running process and files alone. The preview is 
 release builds even when the Cargo feature is enabled.
 
 ```sh
-cargo test --locked -p elaris-updater
+cargo test --locked -p antheos-updater
 cargo test --locked --features update-preview ui::updates
 ```
 
@@ -200,16 +200,16 @@ and relaunch on each supported architecture before enabling publication.
 
 ### macOS Sparkle 2
 
-Elaris opts into Sparkle at build and packaging time. The pinned Sparkle 2.10.1 framework
-contains arm64 and x86_64 slices with a macOS 12.0 minimum. Elaris retains its macOS 14.4
+Antheos opts into Sparkle at build and packaging time. The pinned Sparkle 2.10.1 framework
+contains arm64 and x86_64 slices with a macOS 12.0 minimum. Antheos retains its macOS 14.4
 minimum. The Objective-C driver uses Sparkle's scheduler, download and installer, and sends
 state events to the shared Rust service. The native sidebar and About page use that service.
-Automatic checks default to six hours and automatic downloads default to enabled. Both preferences are saved under `[updates]` in the existing Elaris configuration. The
+Automatic checks default to six hours and automatic downloads default to enabled. Both preferences are saved under `[updates]` in the existing Antheos configuration. The
 driver applies them to Sparkle and keeps Sparkle's independent automatic-install mode off.
 
 A download initiated by the update button carries restart consent through preparation. A
 background download does not request termination. Sparkle can finish a prepared update when
-the browser quits normally. An explicit restart runs Elaris's existing page-unload and session
+the browser quits normally. An explicit restart runs Antheos's existing page-unload and session
 shutdown hooks, including a confirmation when a browser download is active. Sparkle owns
 bundle replacement and relaunch.
 
@@ -230,13 +230,13 @@ verification and preparation in a windowless process. The probe declines install
 checks that the older fixture remains installed.
 
 ```sh
-work=$(mktemp -d "${TMPDIR:-/tmp}/elaris-sparkle.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/antheos-sparkle.XXXXXX")
 python3 packaging/macos/sparkle.py fetch "$work/sdk"
 python3 packaging/macos/sparkle-fixture.py "$work/fixture" --sdk "$work/sdk"
 ```
 
 Run the two printed commands in separate terminals. In the fixture, open Settings → About,
-turn automatic downloads off, and select **Check for updates**. Click **Update Elaris** and
+turn automatic downloads off, and select **Check for updates**. Click **Update Antheos** and
 verify that the fixture relaunches advertising 0.1.0-alpha.6 in Software updates. Repeat with
 automatic downloads enabled and verify that the prepared update waits at **Restart to
 update**. The fixture's data is stored beside the installed test bundle and survives relaunch.
@@ -258,22 +258,22 @@ keys out of builds. For recovery, use the verified signed DMG to update manually
 
 The opt-in x86_64 and ARM64 backend uses `tough` for TUF root rotation, signature, expiration, rollback,
 and target verification. Signed target records identify the version, channel, platform,
-architecture, filename, size, and SHA-256. Keep the rollback datastore in the private Elaris
+architecture, filename, size, and SHA-256. Keep the rollback datastore in the private Antheos
 data directory. The client uses HTTPS without redirects, with bounded downloads and request
-timeouts. Elaris verifies the full stream before staging it as a private, non-executable file.
+timeouts. Antheos verifies the full stream before staging it as a private, non-executable file.
 
 Update installation requires a genuine mounted Type 2 AppImage and a user-owned writable
-directory. Elaris checks the runtime mount descriptor and backing FUSE worker, alongside the
+directory. Antheos checks the runtime mount descriptor and backing FUSE worker, alongside the
 target device, inode, permissions, and link count. Restart waits for active downloads and
 requires approval from every open window. The browser runs page-unload and session shutdown hooks, then checks the staged hash and original inode again,
 atomically exchanges the files, and re-execs the same installed filename. A filesystem that
-cannot atomically exchange files is unsupported. If durability fails after exchange, Elaris
+cannot atomically exchange files is unsupported. If durability fails after exchange, Antheos
 retains the old executable in the private staging directory for manual recovery. Relaunch
 failure leaves the verified replacement at its installed path.
 
 #### Disposable Linux fixture
 
-On x86_64 or ARM64 Linux with a working FUSE setup and an existing Elaris Linux prefix, prepare signed
+On x86_64 or ARM64 Linux with a working FUSE setup and an existing Antheos Linux prefix, prepare signed
 AppImages and a loopback repository. These debug fixtures exercise the UI and updater with
 isolated versions and an isolated profile. The loopback mode cannot be built in release mode.
 
@@ -282,11 +282,11 @@ work=$(mktemp -d)
 python3 -m venv "$work/venv"
 "$work/venv/bin/pip" install 'tuf==6.0.0' 'securesystemslib[crypto]==1.3.1'
 "$work/venv/bin/python" packaging/linux/tuf-fixture.py "$work/fixture" \
-  --prefix build/linux/Elaris --appimagetool /absolute/path/to/appimagetool
+  --prefix build/linux/Antheos --appimagetool /absolute/path/to/appimagetool
 ```
 
 Run the two printed commands in separate terminals. For one-click consent, disable automatic
-downloads in About, check for updates, and click **Update Elaris**. Confirm that the installed
+downloads in About, check for updates, and click **Update Antheos**. Confirm that the installed
 filename is unchanged and About reports 0.1.0-alpha.6 after relaunch. Repeat with automatic
 downloads and verify that the update waits for **Restart to update**. Use a fresh fixture and
 replace the served AppImage with `repository/corrupt.AppImage` to exercise rejection. The

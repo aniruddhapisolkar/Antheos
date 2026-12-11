@@ -3,15 +3,15 @@
 //! The mini window: one page under a slim header with navigation, the site, and a way to move
 //! the page into a full window.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Cx, El, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Cx, El, row, text};
 
 use super::components::controls;
 use super::sidebar::header;
 use super::theme::{self, Theme};
 use super::{icons, page_dialog, peek, permission_prompt, viewport};
 use crate::app::{AppState, open_in_browser};
-use elaris_core::address::compact_address;
+use antheos_core::address::compact_address;
 
 pub(super) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
     let theme = theme::for_settings(&state.settings, cx.system_dark());
@@ -32,10 +32,10 @@ pub(super) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
         .layout_size("window")
         .unwrap_or([super::WINDOW_MIN_SIZE.0, super::WINDOW_MIN_SIZE.1]);
     let mut window =
-        super::window_surface(state, &theme, cfg!(elaris_ui = "linux"), cx.env().scale);
+        super::window_surface(state, &theme, cfg!(antheos_ui = "linux"), cx.env().scale);
     if fullscreen {
         window = window.child(page);
-    } else if cfg!(elaris_ui = "linux") {
+    } else if cfg!(antheos_ui = "linux") {
         // The header takes its own row above the page.
         window = window.child(toolbar(state, &theme, cx)).child(
             row()
@@ -64,11 +64,11 @@ pub(super) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
     super::form_picker::view(state, &theme, &mut overlays, reduced_motion, window_size[1]);
     page_dialog::view(state, &theme, &mut overlays);
     let (hover_enter, hover_exit) = if reduced_motion {
-        (elaris_ui::Anim::INSTANT, elaris_ui::Anim::INSTANT)
+        (antheos_ui::Anim::INSTANT, antheos_ui::Anim::INSTANT)
     } else {
         (theme::HOVER_ENTER, theme::HOVER_EXIT)
     };
-    elaris_ui_kit::root(
+    antheos_ui_kit::root(
         window.hover_motion_within(hover_enter, hover_exit),
         overlays,
     )
@@ -88,11 +88,11 @@ fn toolbar(state: &AppState, theme: &Theme, _cx: &mut Cx<AppState>) -> El {
         .center_y()
         .w_full()
         .window_drag();
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         bar = bar.raise().pl(theme::SIDEBAR_PADDING);
     }
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     {
         bar = bar
             .absolute(0.0, 0.0)
@@ -109,15 +109,15 @@ fn toolbar(state: &AppState, theme: &Theme, _cx: &mut Cx<AppState>) -> El {
             .label("Site"),
     );
     let open = controls::icon_button(
-        "mini-open-in-elaris",
-        "Open in Elaris",
+        "mini-open-in-antheos",
+        "Open in Antheos",
         &icons::OPEN_TAB,
         theme::ICON_BUTTON,
         theme,
     )
     .on_press_tx(open_in_browser);
     bar = bar.child(open);
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         bar = bar.children(header::linux_window_controls(state, theme));
     }

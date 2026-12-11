@@ -45,7 +45,7 @@ class PublicationTests(unittest.TestCase):
         self.release_assets = {}
 
     def artifact(self, version, arch="x86_64", machine=None):
-        name = f"Elaris-{version}-linux-{arch}.AppImage"
+        name = f"Antheos-{version}-linux-{arch}.AppImage"
         path = self.directory / name
         header = bytearray(64)
         header[:7] = b"\x7fELF\x02\x01\x01"
@@ -87,9 +87,9 @@ class PublicationTests(unittest.TestCase):
         return path.read_bytes()
 
     def test_release_order_uses_semver_prerelease_precedence(self):
-        alpha = publish_tuf.version_key("Elaris-0.1.0-alpha.5-linux-x86_64.AppImage")
-        beta = publish_tuf.version_key("Elaris-0.1.0-beta.1-linux-x86_64.AppImage")
-        stable = publish_tuf.version_key("Elaris-0.1.0-linux-x86_64.AppImage")
+        alpha = publish_tuf.version_key("Antheos-0.1.0-alpha.5-linux-x86_64.AppImage")
+        beta = publish_tuf.version_key("Antheos-0.1.0-beta.1-linux-x86_64.AppImage")
+        stable = publish_tuf.version_key("Antheos-0.1.0-linux-x86_64.AppImage")
         self.assertLess(alpha, beta)
         self.assertLess(beta, stable)
         self.assertTrue(publish_tuf.eligible("beta", "stable"))
@@ -180,14 +180,14 @@ class PublicationTests(unittest.TestCase):
             "draft": False,
             "immutable": True,
             "assets": [{
-                "name": "Elaris-0.1.0-beta.1-linux-x86_64.AppImage",
+                "name": "Antheos-0.1.0-beta.1-linux-x86_64.AppImage",
                 "digest": "sha256:" + "a" * 64,
                 "size": 123,
             }],
         }
         with patch.object(publish_tuf.subprocess, "check_output", return_value=json.dumps(release)):
             publish_tuf.verify_release(
-                release["assets"][0]["name"], "a" * 64, 123, "elarisbrowser/elaris"
+                release["assets"][0]["name"], "a" * 64, 123, "aniruddhapisolkar/Antheos"
             )
 
         for invalid in [
@@ -201,12 +201,12 @@ class PublicationTests(unittest.TestCase):
                 publish_tuf.subprocess, "check_output", return_value=json.dumps(invalid)
             ), self.assertRaises(ValueError):
                 publish_tuf.verify_release(
-                    release["assets"][0]["name"], "a" * 64, 123, "elarisbrowser/elaris"
+                    release["assets"][0]["name"], "a" * 64, 123, "aniruddhapisolkar/Antheos"
                 )
 
     def test_stage_rejects_noncanonical_release_filename_before_creating_destination(self):
         artifact = self.artifact("1.2.3")
-        noncanonical = self.directory / "Elaris-01.2.3-linux-x86_64.AppImage"
+        noncanonical = self.directory / "Antheos-01.2.3-linux-x86_64.AppImage"
         shutil.copyfile(artifact, noncanonical)
         destination = self.directory / "noncanonical-stage"
         with self.assertRaisesRegex(ValueError, "Unexpected AppImage name"):
@@ -223,8 +223,8 @@ class PublicationTests(unittest.TestCase):
         targets = Metadata.from_file(
             str(stable / "metadata" / "2.targets.json")
         ).signed.targets
-        self.assertIn("Elaris-0.1.0-beta.1-linux-x86_64.AppImage", targets)
-        self.assertIn("Elaris-0.1.0-linux-x86_64.AppImage", targets)
+        self.assertIn("Antheos-0.1.0-beta.1-linux-x86_64.AppImage", targets)
+        self.assertIn("Antheos-0.1.0-linux-x86_64.AppImage", targets)
         with self.assertRaisesRegex(ValueError, "not eligible"):
             self.stage(
                 self.directory / "alpha-for-beta", self.artifact("0.1.0-alpha.1"), stable,
@@ -326,11 +326,11 @@ class PublicationTests(unittest.TestCase):
                 self.directory / "not-used-sdk",
                 private_key,
                 wrong_public_key,
-                "https://elarisbrowser.github.io/elaris/updates/macos/arm64/beta/appcast.xml",
+                "https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/beta/appcast.xml",
                 expected,
-                "https://elarisbrowser.github.io/elaris/updates/macos/arm64/beta/appcast.xml",
+                "https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/beta/appcast.xml",
                 "beta",
-                "elarisbrowser/elaris",
+                "aniruddhapisolkar/Antheos",
             )
         self.assertFalse(destination.exists())
 

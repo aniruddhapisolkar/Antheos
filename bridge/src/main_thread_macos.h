@@ -4,7 +4,7 @@
 
 #import <Foundation/Foundation.h>
 
-namespace Elaris {
+namespace Antheos {
 
 // AppKit work belongs to the main thread, but the engine thread that calls into the bridge must never wait on it
 // without a limit: at exit the main thread joins the engine thread, so an unbounded wait there is a deadlock, and a
@@ -38,4 +38,4 @@ inline bool run_on_main_bounded(void (^work)(void)) {
     return dispatch_semaphore_wait(done, limit) == 0;
 }
 
-} // namespace Elaris
+} // namespace Antheos

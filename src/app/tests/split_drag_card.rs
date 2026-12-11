@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::{Env, Runtime};
+use antheos_ui::{Env, Runtime};
 
 use super::*;
 

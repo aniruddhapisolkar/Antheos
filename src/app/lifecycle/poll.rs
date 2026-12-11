@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use super::super::{APP_NAME, AppState};
 use crate::storage;
 use crate::tab::{Tab, TabId};
-use elaris_core::internal::{InternalPage, InternalRoute};
+use antheos_core::internal::{InternalPage, InternalRoute};
 
 /// Rune's per-frame hook: forwards UI changes to the browser and shows what it reported.
 pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
@@ -34,7 +34,7 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
                 feature = "sparkle",
                 not(all(feature = "update-preview", debug_assertions))
             ))]
-            elaris_updater::sparkle::install(true);
+            antheos_updater::sparkle::install(true);
             #[cfg(all(
                 target_os = "linux",
                 feature = "linux-updates",
@@ -62,10 +62,10 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
     let native_preview_changed = crate::platform::macos::drag_overlay::poll(state, tx);
     #[cfg(not(target_os = "macos"))]
     let native_preview_changed = false;
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     let customize_changed = crate::platform::macos::customize::poll(state)
         | crate::platform::macos::site_controls::poll(state, tx);
-    #[cfg(not(elaris_ui = "macos"))]
+    #[cfg(not(antheos_ui = "macos"))]
     let customize_changed = false;
     super::super::detach::poll(state, tx);
     let focused = tx.focused() == Some(crate::ui::viewport::page_focus_key(&state.browser));
@@ -147,7 +147,7 @@ pub(crate) fn poll(state: &mut AppState, clock: f64, tx: &mut Tx) -> bool {
     let shared_permissions_changed = state.sync_shared_permissions();
     for (origin, kind, permission) in std::mem::take(&mut polled.permission_choices) {
         if state.permission_store.state(&origin, kind)
-            == elaris_core::permissions::PermissionState::Ask
+            == antheos_core::permissions::PermissionState::Ask
         {
             state.save_permission_choice(origin, kind, permission);
         }
@@ -261,7 +261,7 @@ fn recover_from_crashes(state: &mut AppState, polled: &mut crate::browser::Polle
     use crate::toast::Toast;
     use crate::ui::icons;
     for (id, crash) in std::mem::take(&mut polled.crashed) {
-        let site = elaris_core::permissions::PermissionStore::origin(&crash.url).map_or_else(
+        let site = antheos_core::permissions::PermissionStore::origin(&crash.url).map_or_else(
             || crash.url.clone(),
             |origin| origin.split("://").nth(1).unwrap_or(&origin).to_owned(),
         );
@@ -312,7 +312,7 @@ fn announce_downloads(state: &mut AppState, polled: &mut crate::browser::Polled,
 /// Gives each Cmd-requested popup a mini window. Headless tooling opens no windows, so a popup is a tab there.
 fn open_popups(state: &mut AppState, polled: &mut crate::browser::Polled) {
     for (source, request, activate) in std::mem::take(&mut polled.popups) {
-        if elaris_ui::is_headless() {
+        if antheos_ui::is_headless() {
             state.browser.insert_popup(source, request, activate);
             polled.changed = true;
         } else {
@@ -430,12 +430,12 @@ fn record_history_updates(state: &AppState, polled: &crate::browser::Polled) {
     if let Some(storage) = &state.storage {
         for (_, url, title) in &polled.committed {
             if let Err(error) = storage.history().record_visit(url, title) {
-                eprintln!("Elaris: {error}");
+                eprintln!("Antheos: {error}");
             }
         }
         for (url, title) in &polled.titles {
             if let Err(error) = storage.history().update_title(url, title) {
-                eprintln!("Elaris: {error}");
+                eprintln!("Antheos: {error}");
             }
         }
     }
@@ -478,7 +478,7 @@ fn copy_ready_image(state: &mut AppState, tx: &mut Tx) {
         return;
     };
     match image.error() {
-        Some(error) => eprintln!("Elaris: the image could not be copied: {error}"),
+        Some(error) => eprintln!("Antheos: the image could not be copied: {error}"),
         None => tx.copy_image(&image),
     }
 }

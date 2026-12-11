@@ -2,11 +2,11 @@
 
 Open **Settings → Web → Content blocking** to toggle the blocker and its bundled lists, add a
 subscription by HTTP(S) URL, import a local filter list, or manage your own rules. Custom
-subscriptions and imported lists are stored in Ladybird's browser profile. Elaris stores your
+subscriptions and imported lists are stored in Ladybird's browser profile. Antheos stores your
 manual rules in `config.toml` under `[content_blocking].custom_filters`.
 
 The manual editor accepts one rule per line. It validates the full draft with the parser bundled
-in Ladybird before saving. If any non-comment line is invalid or unsupported, Elaris shows the
+in Ladybird before saving. If any non-comment line is invalid or unsupported, Antheos shows the
 line and parser error and keeps the saved rules and active filters unchanged. Delete a line from
 the editor to remove that rule; use **Remove** beside a custom list to remove that list.
 

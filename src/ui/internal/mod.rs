@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Native Rune pages for routes owned by Elaris.
+//! Native Rune pages for routes owned by Antheos.
 //!
-//! To add a page: declare its route in `crates/elaris-core/src/internal.rs`, with whether the
+//! To add a page: declare its route in `crates/antheos-core/src/internal.rs`, with whether the
 //! address bar shows its address, add its renderer here, and register it in [`page`]. Framed pages return a [`PageLayout`]; the New Tab page renders its
 //! pane directly. A page can also list [`PageAction`]s, which its context menu offers.
 
@@ -19,15 +19,15 @@ mod settings;
 mod task_manager;
 use crate::ui::components::widgets;
 
-use elaris_ui::El;
-use elaris_ui_kit::Kit;
+use antheos_ui::El;
+use antheos_ui_kit::Kit;
 
 use crate::app::AppState;
 use crate::ui::{
     icons,
     theme::{self, Theme},
 };
-use elaris_core::internal::{InternalPage, InternalRoute};
+use antheos_core::internal::{InternalPage, InternalRoute};
 
 use self::layout::PageLayout;
 
@@ -51,10 +51,10 @@ pub(super) struct PageAction {
     pub(crate) label: &'static str,
     /// Whether it can run now; disabled items stay visible so the menu keeps its shape.
     pub(crate) enabled: fn(&AppState) -> bool,
-    pub(crate) run: fn(&mut AppState, &mut elaris_ui::Tx),
+    pub(crate) run: fn(&mut AppState, &mut antheos_ui::Tx),
 }
 
-/// How Elaris renders one internal page.
+/// How Antheos renders one internal page.
 struct Page {
     /// `None` means the route renders its own pane without the shared title and scroll frame.
     view: Option<fn(&mut PageContext) -> PageLayout>,
@@ -122,7 +122,7 @@ pub(crate) fn view(
     let page = match route {
         InternalRoute::Page(route) => match page(*route).view {
             Some(view) => view(&mut cx),
-            None => return new_tab::view(),
+            None => return new_tab::view(&cx),
         },
         InternalRoute::NotFound(address) => not_found(address, theme),
     };
@@ -136,7 +136,7 @@ fn not_found(address: &str, theme: &Theme) -> PageLayout {
         widgets::message(
             &icons::INFO,
             "Unknown address",
-            &format!("Elaris does not have an internal page at {address}."),
+            &format!("Antheos does not have an internal page at {address}."),
             theme,
         ),
     )

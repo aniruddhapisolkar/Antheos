@@ -5,7 +5,7 @@ use std::io::{self, Write};
 use std::path::Path;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use elaris_core::internal::InternalPage;
+use antheos_core::internal::InternalPage;
 use serde::{Deserialize, Serialize};
 
 const SESSION_VERSION: u8 = 5;

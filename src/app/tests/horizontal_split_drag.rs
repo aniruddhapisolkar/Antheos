@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::{Env, Runtime};
+use antheos_ui::{Env, Runtime};
 
 use super::*;
 use crate::ui::{horizontal_tabs, theme};
-use elaris_core::settings::TabLayout;
+use antheos_core::settings::TabLayout;
 
 fn runtime(state: AppState) -> Runtime<AppState> {
     let mut runtime = Runtime::new(state, crate::ui::view, (960.0, 640.0), Env::new(false, 1.0));

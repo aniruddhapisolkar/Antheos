@@ -8,7 +8,7 @@
 <a id="link">Open external link</a>
 <script>
   const targets = {
-    "?missing": "elaris-test-missing-handler:hello",
+    "?missing": "antheos-test-missing-handler:hello",
     "?known": "x-apple.systempreferences:",
   };
   document.querySelector("#link").href = targets[location.search] ?? "mailto:test@example.com";

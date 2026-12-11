@@ -7,12 +7,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use elaris_core::bookmarks::Bookmarks;
-use elaris_core::config::{self, ConfigLoad};
-use elaris_core::passport::{Passport, PassportId};
-use elaris_core::paths::{Paths, display_path};
-use elaris_core::permissions::{PermissionKind, PermissionState};
-use elaris_core::settings::SettingsChange;
+use antheos_core::bookmarks::Bookmarks;
+use antheos_core::config::{self, ConfigLoad};
+use antheos_core::passport::{Passport, PassportId};
+use antheos_core::paths::{Paths, display_path};
+use antheos_core::permissions::{PermissionKind, PermissionState};
+use antheos_core::settings::SettingsChange;
 
 use super::bookmarks::SaveError;
 use super::history::HistoryHandle;
@@ -49,7 +49,7 @@ pub(crate) struct Storage {
 }
 
 pub(crate) struct StartupData {
-    pub(crate) download_history: Vec<elaris_core::downloads::Download>,
+    pub(crate) download_history: Vec<antheos_core::downloads::Download>,
     pub(crate) bookmarks: Bookmarks,
     pub(crate) passport: LoadedPassport,
 }
@@ -57,7 +57,7 @@ pub(crate) struct StartupData {
 /// The profile's Passport as launch found it.
 pub(crate) struct LoadedPassport {
     pub(crate) passport: Passport,
-    /// False when the file is from a newer Elaris, which this one must not overwrite.
+    /// False when the file is from a newer Antheos, which this one must not overwrite.
     pub(crate) writable: bool,
     /// Made this launch, so its first stamp is newly awarded.
     pub(crate) created: bool,
@@ -96,7 +96,7 @@ impl Storage {
                 Ok(session) => (session, true),
                 Err(error) => {
                     eprintln!(
-                        "Elaris: leaving unreadable session untouched {}: {error}",
+                        "Antheos: leaving unreadable session untouched {}: {error}",
                         display_path(&paths.session_file)
                     );
                     (None, false)
@@ -104,7 +104,7 @@ impl Storage {
             };
         let (commands, receiver) = mpsc::channel();
         let metrics = Arc::new(QueueMetrics {
-            report: elaris_core::dev::var("ELARIS_STORAGE_PERF").is_some(),
+            report: antheos_core::dev::var("ANTHEOS_STORAGE_PERF").is_some(),
             ..QueueMetrics::default()
         });
         let shared = Arc::new(SharedHistory::default());
@@ -123,7 +123,7 @@ impl Storage {
         let bookmarks_save_error = SaveError::default();
         let worker_bookmarks_save_error = Arc::clone(&bookmarks_save_error);
         let worker = std::thread::Builder::new()
-            .name("elaris-storage".to_owned())
+            .name("antheos-storage".to_owned())
             .spawn(move || {
                 run_worker(
                     receiver,
@@ -297,7 +297,7 @@ impl Storage {
     pub(crate) fn save_autoplay(
         &self,
         origin: String,
-        policy: Option<elaris_core::permissions::AutoplayPolicy>,
+        policy: Option<antheos_core::permissions::AutoplayPolicy>,
     ) -> Result<(), String> {
         self.metrics
             .enqueue(&self.commands, Command::SaveAutoplay(origin, policy))
@@ -518,14 +518,14 @@ impl Drop for Storage {
 }
 
 /// Reads the Passport, or creates and saves one on first launch. Nothing here stops the browser
-/// from starting: an unreadable file is kept aside and replaced, and a file from a newer Elaris is
+/// from starting: an unreadable file is kept aside and replaced, and a file from a newer Antheos is
 /// left untouched while this run uses a Passport it doesn't save.
 pub(super) fn load_passport(path: &std::path::Path) -> LoadedPassport {
     let create = || {
         Passport::new(
             PassportId::generate(),
-            elaris_core::passport::now(),
-            env!("ELARIS_BUILD_VERSION"),
+            antheos_core::passport::now(),
+            env!("ANTHEOS_BUILD_VERSION"),
         )
     };
     let passport = match Passport::load(path) {
@@ -539,7 +539,7 @@ pub(super) fn load_passport(path: &std::path::Path) -> LoadedPassport {
         Ok(None) => create(),
         Err(error) if error.kind() == io::ErrorKind::Unsupported => {
             eprintln!(
-                "Elaris: Passport {} is from a newer Elaris ({error}); it is left as it is",
+                "Antheos: Passport {} is from a newer Antheos ({error}); it is left as it is",
                 display_path(path)
             );
             return LoadedPassport {
@@ -552,12 +552,12 @@ pub(super) fn load_passport(path: &std::path::Path) -> LoadedPassport {
             let aside = path.with_file_name("passport.unreadable.json");
             match std::fs::rename(path, &aside) {
                 Ok(()) => eprintln!(
-                    "Elaris: Passport {} could not be read ({error}); kept as {}",
+                    "Antheos: Passport {} could not be read ({error}); kept as {}",
                     display_path(path),
                     display_path(&aside)
                 ),
                 Err(rename) => eprintln!(
-                    "Elaris: Passport {} could not be read ({error}) or kept aside ({rename})",
+                    "Antheos: Passport {} could not be read ({error}) or kept aside ({rename})",
                     display_path(path)
                 ),
             }
@@ -567,7 +567,7 @@ pub(super) fn load_passport(path: &std::path::Path) -> LoadedPassport {
     if let Err(error) =
         super::session::write_private_atomic(path, passport.encode().as_bytes(), "passport")
     {
-        eprintln!("Elaris: could not save the new Passport: {error}");
+        eprintln!("Antheos: could not save the new Passport: {error}");
     }
     LoadedPassport {
         passport,

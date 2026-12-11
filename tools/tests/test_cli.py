@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import call, patch
 
 from cli import parser
-from elaris_cli.project import _run_macos_bundle, _run_with_live_log
+from antheos_cli.project import _run_macos_bundle, _run_with_live_log
 
 
 class RunVerboseTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class RunVerboseTests(unittest.TestCase):
 
     def test_live_log_streams_all_lines(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            log_path = Path(directory) / "elaris-run.log"
+            log_path = Path(directory) / "antheos-run.log"
             script = (
                 "import sys, time\n"
                 "from pathlib import Path\n"
@@ -51,7 +51,7 @@ class RunVerboseTests(unittest.TestCase):
     def test_direct_child_output_is_streamed_before_the_child_exits(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            log_path = root / "elaris-run.log"
+            log_path = root / "antheos-run.log"
             release = root / "release"
             script = (
                 "import sys, time\n"
@@ -71,7 +71,7 @@ class RunVerboseTests(unittest.TestCase):
                 children.append(child)
                 return child
 
-            with patch("elaris_cli.project.subprocess.Popen", side_effect=track_child), redirect_stdout(output):
+            with patch("antheos_cli.project.subprocess.Popen", side_effect=track_child), redirect_stdout(output):
                 worker = threading.Thread(
                     target=lambda: result.append(
                         _run_with_live_log(
@@ -113,8 +113,8 @@ class RunVerboseTests(unittest.TestCase):
 
 class MacBundleLaunchTests(unittest.TestCase):
     def test_non_verbose_fallback_preserves_launch_services_diagnostics(self) -> None:
-        launch_services = ("open", "-W", "-a", "Elaris.app")
-        direct = ("Elaris",)
+        launch_services = ("open", "-W", "-a", "Antheos.app")
+        direct = ("Antheos",)
 
         def run_command(command: tuple[str, ...], *, stdout: io.TextIOBase, **_: object) -> SimpleNamespace:
             if command == launch_services:
@@ -123,20 +123,20 @@ class MacBundleLaunchTests(unittest.TestCase):
             return SimpleNamespace(returncode=0)
 
         with tempfile.TemporaryDirectory() as directory:
-            log_path = Path(directory) / "elaris-run.log"
+            log_path = Path(directory) / "antheos-run.log"
             diagnostics = io.StringIO()
-            with patch("elaris_cli.project.subprocess.run", side_effect=run_command), \
-                patch("elaris_cli.project.ui.muted"), redirect_stderr(diagnostics):
+            with patch("antheos_cli.project.subprocess.run", side_effect=run_command), \
+                patch("antheos_cli.project.ui.muted"), redirect_stderr(diagnostics):
                 _run_macos_bundle(launch_services, direct, log_path=log_path, cwd=Path(directory), verbose=False)
 
         self.assertEqual(diagnostics.getvalue(), "Launch Services could not connect\n")
     def test_launch_services_handoff_is_attempted_before_direct_fallback(self) -> None:
-        launch_services = ("open", "-W", "-a", "Elaris.app")
-        direct = ("Elaris", "https://example.test/")
+        launch_services = ("open", "-W", "-a", "Antheos.app")
+        direct = ("Antheos", "https://example.test/")
         with tempfile.TemporaryDirectory() as directory:
-            log_path = Path(directory) / "elaris-run.log"
-            with patch("elaris_cli.project._run_with_live_log", side_effect=[SystemExit(1), None]) as run:
-                with patch("elaris_cli.project.ui.muted"):
+            log_path = Path(directory) / "antheos-run.log"
+            with patch("antheos_cli.project._run_with_live_log", side_effect=[SystemExit(1), None]) as run:
+                with patch("antheos_cli.project.ui.muted"):
                     _run_macos_bundle(
                         launch_services, direct, log_path=log_path, cwd=Path(directory), verbose=True
                     )
@@ -150,11 +150,11 @@ class MacBundleLaunchTests(unittest.TestCase):
         )
 
     def test_successful_launch_services_handoff_does_not_spawn_directly(self) -> None:
-        launch_services = ("open", "-W", "-a", "Elaris.app")
-        direct = ("Elaris",)
+        launch_services = ("open", "-W", "-a", "Antheos.app")
+        direct = ("Antheos",)
         with tempfile.TemporaryDirectory() as directory:
-            log_path = Path(directory) / "elaris-run.log"
-            with patch("elaris_cli.project._run_with_live_log") as run:
+            log_path = Path(directory) / "antheos-run.log"
+            with patch("antheos_cli.project._run_with_live_log") as run:
                 _run_macos_bundle(
                     launch_services, direct, log_path=log_path, cwd=Path(directory), verbose=True
                 )

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use super::bookmarks;
 use super::new_tab;
@@ -8,11 +8,11 @@ use crate::browser::Browser;
 use crate::omnibox::{self, Action, Completion, Scope, Suggestion};
 use crate::tab::{Tab, TabId, TabSection};
 use crate::ui::viewport::focus_key;
-use elaris_core::address::{self, Destination};
-use elaris_core::internal::{InternalPage, InternalRoute};
-use elaris_core::permissions::PermissionStore;
-use elaris_core::settings::NewTabPosition;
-use elaris_memory_saver::site_of;
+use antheos_core::address::{self, Destination};
+use antheos_core::internal::{InternalPage, InternalRoute};
+use antheos_core::permissions::PermissionStore;
+use antheos_core::settings::NewTabPosition;
+use antheos_memory_saver::site_of;
 use std::rc::Rc;
 
 /// How many matching history entries the omnibox reads from a search.
@@ -262,7 +262,7 @@ impl super::AppState {
             && let Some(storage) = &self.storage
             && let Err(error) = storage.history().request_search(self.omnibox.query())
         {
-            eprintln!("Elaris: {error}");
+            eprintln!("Antheos: {error}");
         }
     }
 

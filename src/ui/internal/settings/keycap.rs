@@ -2,8 +2,8 @@
 
 //! A shortcut drawn as a row of keycaps.
 
-use elaris_ui::tok::{radius, space, type_};
-use elaris_ui::{El, row, text};
+use antheos_ui::tok::{radius, space, type_};
+use antheos_ui::{El, row, text};
 
 use crate::ui::theme::{self, Theme};
 

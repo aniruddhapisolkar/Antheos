@@ -8,16 +8,16 @@ mod controls;
 
 use std::f32::consts::FRAC_PI_2;
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Color, El, Side, TextEdit, Transition, Tx, col, el, icon, row, text, text_input};
+use antheos_ui::tok::type_;
+use antheos_ui::{Color, El, Side, TextEdit, Transition, Tx, col, el, icon, row, text, text_input};
 
 use controls::{labelled, percent, slider, square, to_percent};
 
 use crate::app::AppState;
 use crate::ui::icons;
 use crate::ui::theme::{self, Theme};
-use elaris_core::appearance::BackgroundColor;
-use elaris_core::settings::Settings;
+use antheos_core::appearance::BackgroundColor;
+use antheos_core::settings::Settings;
 
 /// Where the popover points: the sidebar's edge, or the place a context menu opened.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -81,7 +81,7 @@ impl Change {
 }
 
 /// Whether the popover offers glass. Linux has no glass of its own to tune, so it offers colour.
-const GLASS: bool = cfg!(elaris_ui = "macos");
+const GLASS: bool = cfg!(antheos_ui = "macos");
 
 /// The page the popover shows: Linux only has colour.
 fn shown(page: Page) -> Page {
@@ -144,7 +144,7 @@ pub(crate) fn side(state: &AppState, origin: Origin) -> Side {
 }
 
 /// Lays out an empty element over the anchor, so the native popover learns where it is on screen.
-#[cfg(elaris_ui = "macos")]
+#[cfg(antheos_ui = "macos")]
 pub(crate) fn screen_anchor(state: &AppState, layer: &mut Vec<El>, window: [f32; 2]) {
     let Some(open) = state.customize else { return };
     let ([x, y, w, h], _) = anchor(state, open.origin, window);
@@ -165,7 +165,7 @@ pub(crate) fn screen_anchor(state: &AppState, layer: &mut Vec<El>, window: [f32;
 }
 
 /// The popover as a Rune panel beside its anchor, for platforms without a native one.
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 pub(crate) fn view(
     state: &AppState,
     theme: &Theme,
@@ -212,7 +212,7 @@ pub(crate) fn view(
         "customize",
         "dialog",
         theme::CUSTOMIZE_WIDTH,
-        reveal(reduced, origin(side, elaris_ui::Align::Center)),
+        reveal(reduced, origin(side, antheos_ui::Align::Center)),
         theme.overlay_panel,
         theme,
         content,
@@ -326,7 +326,7 @@ fn header<S: 'static>(
 
 fn tile<S: 'static>(
     label: &'static str,
-    glyph: &'static elaris_ui::Icon,
+    glyph: &'static antheos_ui::Icon,
     page: Page,
     shown: Page,
     theme: &Theme,
@@ -560,7 +560,7 @@ pub(crate) fn color_sliders<S: 'static>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use elaris_ui::{
+    use antheos_ui::{
         Cx, Env, Runtime,
         render::cpu_boot::{CpuPainter, Scene, Target},
     };

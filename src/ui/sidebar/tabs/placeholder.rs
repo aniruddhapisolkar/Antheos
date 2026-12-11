@@ -2,8 +2,8 @@
 
 //! Placeholder slots shown while a tab is dragged: the drop target and the source's vacated slot.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Spring, el, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Spring, el, row, text};
 
 use super::drag_handler::tab_drag_handler;
 use crate::app::AppState;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Antheos
+Comment=Browse the web with Antheos
+Exec=antheos %U
+Icon=io.github.aniruddhapisolkar.Antheos
+Terminal=false
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;
+StartupWMClass=io.github.aniruddhapisolkar.Antheos

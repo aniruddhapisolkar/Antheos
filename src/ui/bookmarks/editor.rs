@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{Align, El, Side, col, el, icon, row, text, text_input};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{Align, El, Side, col, el, icon, row, text, text_input};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::{AppState, BookmarkEditorOrigin};
 use crate::ui::components::controls;
@@ -10,7 +10,7 @@ use crate::ui::components::hover_highlight;
 use crate::ui::components::menu::{Menu, MenuItem, Popover};
 use crate::ui::icons;
 use crate::ui::theme::{self, Theme};
-use elaris_core::bookmarks::BookmarkId;
+use antheos_core::bookmarks::BookmarkId;
 
 pub(super) const EDITOR_TITLE: &str = "bookmark-editor-title";
 
@@ -179,10 +179,10 @@ fn labelled(label: &str, control: El, theme: &Theme) -> El {
 }
 
 fn field(
-    input: &elaris_ui::TextEdit,
+    input: &antheos_ui::TextEdit,
     key: &'static str,
     label: &'static str,
-    edit: fn(&mut AppState) -> &mut elaris_ui::TextEdit,
+    edit: fn(&mut AppState) -> &mut antheos_ui::TextEdit,
     theme: &Theme,
 ) -> El {
     row()
@@ -206,7 +206,7 @@ fn field(
                 .label(label)
                 .on_edit(edit)
                 .on_input_key(|state: &mut AppState, event, tx| {
-                    if event.key == elaris_ui::Key::Enter {
+                    if event.key == antheos_ui::Key::Enter {
                         state.save_bookmark_editor_with_toast(tx);
                         true
                     } else {
@@ -315,6 +315,6 @@ fn folder_picker(
     menu.build(state, theme, overlays)
 }
 
-fn glyph(glyph: &'static elaris_ui::Icon, theme: &Theme) -> El {
+fn glyph(glyph: &'static antheos_ui::Icon, theme: &Theme) -> El {
     icon(glyph, theme::ICON).color(theme.icon).a11y_hidden()
 }

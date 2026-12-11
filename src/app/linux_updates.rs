@@ -7,8 +7,8 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard, OnceLock, mpsc};
 use std::time::{Duration, SystemTime};
 
-use elaris_updater::linux::{self, AvailableUpdate, Installation, PreparedUpdate, Trust};
-use elaris_updater::{Channel, Service, State, Version};
+use antheos_updater::linux::{self, AvailableUpdate, Installation, PreparedUpdate, Trust};
+use antheos_updater::{Channel, Service, State, Version};
 
 const CHECK_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 
@@ -78,15 +78,15 @@ fn lock() -> Option<MutexGuard<'static, Shared>> {
     })
 }
 
-#[cfg(elaris_linux_update_trust)]
+#[cfg(antheos_linux_update_trust)]
 fn trust() -> Option<Trust<'static>> {
     Some(Trust {
-        root: include_bytes!(env!("ELARIS_LINUX_ROOT_PATH")),
-        repository: env!("ELARIS_LINUX_REPOSITORY"),
+        root: include_bytes!(env!("ANTHEOS_LINUX_ROOT_PATH")),
+        repository: env!("ANTHEOS_LINUX_REPOSITORY"),
     })
 }
 
-#[cfg(not(elaris_linux_update_trust))]
+#[cfg(not(antheos_linux_update_trust))]
 fn trust() -> Option<Trust<'static>> {
     None
 }
@@ -94,19 +94,19 @@ fn trust() -> Option<Trust<'static>> {
 pub(crate) fn start(checks: bool, downloads: bool) {
     static START: OnceLock<()> = OnceLock::new();
     START.get_or_init(|| {
-        if env!("ELARIS_CHANNEL") == "alpha"
+        if env!("ANTHEOS_CHANNEL") == "alpha"
             && !cfg!(all(debug_assertions, feature = "linux-updates-test-feed"))
         {
             return;
         }
         let Some(trust) = trust() else { return };
-        let channel = match env!("ELARIS_CHANNEL") {
+        let channel = match env!("ANTHEOS_CHANNEL") {
             "alpha" => Channel::Alpha,
             "beta" => Channel::Beta,
             "stable" => Channel::Stable,
             _ => return,
         };
-        let Ok(version) = env!("ELARIS_BUILD_VERSION").parse::<Version>() else {
+        let Ok(version) = env!("ANTHEOS_BUILD_VERSION").parse::<Version>() else {
             return;
         };
         let (send, receive) = mpsc::sync_channel(1);
@@ -119,7 +119,7 @@ pub(crate) fn start(checks: bool, downloads: bool) {
             };
             let directory = paths.application_dir.join(format!(
                 "updates-{}-{}",
-                env!("ELARIS_CHANNEL"),
+                env!("ANTHEOS_CHANNEL"),
                 std::env::consts::ARCH
             ));
             let _ = UPDATER.set(Mutex::new(Shared {
@@ -224,7 +224,7 @@ fn run_worker(
                 let Some(installation_for_update) = installation_for_update else {
                     shared
                         .service
-                        .download_failed(op, elaris_updater::Failure::Installation);
+                        .download_failed(op, antheos_updater::Failure::Installation);
                     shared.restart = false;
                     drop(shared);
                     wake();
@@ -349,37 +349,37 @@ pub(crate) fn request_restart() -> bool {
     drop(shared);
 
     let thread = std::thread::Builder::new()
-        .name("elaris-update-revalidate".to_owned())
+        .name("antheos-update-revalidate".to_owned())
         .spawn(move || refresh_staged_update(operation, refresh));
     if thread.is_err() {
-        complete_prepared_refresh(operation, Err(elaris_updater::Failure::Check));
+        complete_prepared_refresh(operation, Err(antheos_updater::Failure::Check));
     }
     wake();
     false
 }
 
-fn refresh_staged_update(operation: elaris_updater::Operation, refresh: RefreshContext) {
+fn refresh_staged_update(operation: antheos_updater::Operation, refresh: RefreshContext) {
     let result = linux::check(
         refresh.trust,
         &refresh.datastore,
         &refresh.installed,
         refresh.channel,
     )
-    .and_then(|update| update.ok_or(elaris_updater::Failure::Verification));
+    .and_then(|update| update.ok_or(antheos_updater::Failure::Verification));
     let result = result.and_then(|update| {
-        let mut shared = lock().ok_or(elaris_updater::Failure::Installation)?;
+        let mut shared = lock().ok_or(antheos_updater::Failure::Installation)?;
         shared
             .prepared
             .as_mut()
             .map(|(_, prepared)| prepared.refresh_metadata(update))
-            .unwrap_or(Err(elaris_updater::Failure::Installation))
+            .unwrap_or(Err(antheos_updater::Failure::Installation))
     });
     complete_prepared_refresh(operation, result);
 }
 
 fn complete_prepared_refresh(
-    operation: elaris_updater::Operation,
-    result: Result<(), elaris_updater::Failure>,
+    operation: antheos_updater::Operation,
+    result: Result<(), antheos_updater::Failure>,
 ) {
     if let Some(mut shared) = lock() {
         if result.is_err() {
@@ -421,13 +421,13 @@ pub(crate) fn finish() {
             Ok(installed) => {
                 if installed.durability_warning() {
                     eprintln!(
-                        "Elaris update was installed, but filesystem sync failed; keeping the previous image for recovery."
+                        "Antheos update was installed, but filesystem sync failed; keeping the previous image for recovery."
                     );
                 }
-                eprintln!("Elaris update relaunch failed: {}", installed.relaunch());
+                eprintln!("Antheos update relaunch failed: {}", installed.relaunch());
             }
             Err(error) => {
-                eprintln!("Elaris update could not be installed: {error:?}");
+                eprintln!("Antheos update could not be installed: {error:?}");
                 eprintln!("Relaunch failed: {}", installation.relaunch());
             }
         }
@@ -466,11 +466,11 @@ mod tests {
 }
 
 thread_local! {
-    static QUIT_WINDOWS: std::cell::RefCell<std::collections::HashMap<u64, elaris_ui::AppHandle<super::AppState>>> = Default::default();
+    static QUIT_WINDOWS: std::cell::RefCell<std::collections::HashMap<u64, antheos_ui::AppHandle<super::AppState>>> = Default::default();
     static QUIT_PENDING: std::cell::RefCell<Option<std::collections::HashSet<u64>>> = const { std::cell::RefCell::new(None) };
 }
 
-pub(crate) fn register_window(id: u64, handle: elaris_ui::AppHandle<super::AppState>) {
+pub(crate) fn register_window(id: u64, handle: antheos_ui::AppHandle<super::AppState>) {
     cancel_preflight();
     QUIT_WINDOWS.with(|windows| windows.borrow_mut().insert(id, handle));
 }
@@ -505,7 +505,7 @@ pub(super) fn preflight_restart() {
     }
 }
 
-pub(super) fn window_approved(id: u64, tx: &mut elaris_ui::Tx) {
+pub(super) fn window_approved(id: u64, tx: &mut antheos_ui::Tx) {
     let finished = QUIT_PENDING.with(|pending| {
         let mut pending = pending.borrow_mut();
         let Some(windows) = pending.as_mut() else {

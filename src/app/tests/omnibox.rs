@@ -4,9 +4,9 @@ use super::*;
 use crate::omnibox;
 use crate::omnibox::Action;
 use crate::omnibox::Suggestion;
-use elaris_core::bookmarks::BookmarkId;
-use elaris_core::internal::InternalPage;
-use elaris_ui::Mods;
+use antheos_core::bookmarks::BookmarkId;
+use antheos_core::internal::InternalPage;
+use antheos_ui::Mods;
 
 #[test]
 fn two_suggestions_fit_a_compact_panel() {
@@ -17,11 +17,11 @@ fn two_suggestions_fit_a_compact_panel() {
     state.open_omnibox(omnibox::Mode::New);
     state.omnibox.input.replace_text("new");
     assert_eq!(state.suggestions().len(), 2);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     let elements = runtime.elements();
@@ -47,12 +47,12 @@ fn the_omnibox_opens_empty_on_a_page_that_hides_its_address() {
 }
 
 /// A window showing `url` in its active tab, with the active tab changes polled as in the app.
-fn window_on(url: &str) -> elaris_ui::Runtime<AppState> {
-    let mut window = elaris_ui::Runtime::new(
+fn window_on(url: &str) -> antheos_ui::Runtime<AppState> {
+    let mut window = antheos_ui::Runtime::new(
         AppState::new(Some(url)),
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     window.poll = Some(crate::app::poll);
     window.frame(0.0);
@@ -103,11 +103,11 @@ fn each_tab_remembers_whether_it_had_the_omnibox() {
 fn startup_omnibox_accepts_typing_and_opens_the_first_tab_on_enter() {
     let mut state = AppState::new(None);
     state.open_omnibox(omnibox::Mode::New);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     runtime.key(KeyEvent {
@@ -267,7 +267,7 @@ fn new_tab_opens_one_placeholder_and_uses_it_for_navigation() {
     assert_eq!(state.browser.active_tab().unwrap().id(), placeholder);
     assert_eq!(
         active_url(&state),
-        elaris_core::internal::InternalPage::NewTab.address()
+        antheos_core::internal::InternalPage::NewTab.address()
     );
 
     for (query, expected, count) in [
@@ -309,7 +309,7 @@ fn launcher_selects_the_current_address() {
 }
 #[test]
 fn omnibox_keys_stay_in_the_input_and_escape_restores_page_focus() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut runtime = Runtime::new(
         AppState::new(Some("example.com")),
@@ -360,14 +360,14 @@ fn typing_a_site_start_completes_it_inline_and_enter_opens_the_site() {
         .add_link(BookmarkId::BAR, "YouTube", "https://www.youtube.com/", 0)
         .unwrap();
     state.open_omnibox(omnibox::Mode::New);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
-    let press = |runtime: &mut elaris_ui::Runtime<AppState>, key| {
+    let press = |runtime: &mut antheos_ui::Runtime<AppState>, key| {
         runtime.key(KeyEvent {
             key,
             mods: Mods::default(),
@@ -403,14 +403,14 @@ fn tab_and_right_accept_a_completion_and_backspace_then_edits_it() {
         .add_link(BookmarkId::BAR, "YouTube", "https://www.youtube.com/", 0)
         .unwrap();
     state.open_omnibox(omnibox::Mode::New);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
-    let press = |runtime: &mut elaris_ui::Runtime<AppState>, key| {
+    let press = |runtime: &mut antheos_ui::Runtime<AppState>, key| {
         runtime.key(KeyEvent {
             key,
             mods: Mods::default(),
@@ -449,7 +449,7 @@ fn tab_still_switches_to_bookmarks_without_a_completion() {
     state.open_omnibox(omnibox::Mode::New);
     state.omnibox.input.insert("zq");
     state.omnibox_edited();
-    let mut tx = elaris_ui::Tx::default();
+    let mut tx = antheos_ui::Tx::default();
     let tab = KeyEvent {
         key: Key::Tab,
         mods: Mods::default(),
@@ -466,11 +466,11 @@ fn enter_after_accepting_opens_the_completed_site_as_history_has_it() {
         .add_link(BookmarkId::BAR, "Router", "http://router.example/", 0)
         .unwrap();
     state.open_omnibox(omnibox::Mode::New);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     for key in [Key::Text("rou".into()), Key::Tab, Key::Enter] {
@@ -486,7 +486,7 @@ fn enter_after_accepting_opens_the_completed_site_as_history_has_it() {
 
 #[test]
 fn undo_and_redo_edit_the_omnibox_text() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut runtime = Runtime::new(
         AppState::new(Some("example.com")),
@@ -611,7 +611,7 @@ fn choosing_a_palette_command_closes_it_and_runs_the_command() {
         find.action,
         Action::RunCommand(crate::shortcuts::Shortcut::Find)
     );
-    let mut tx = elaris_ui::Tx::default();
+    let mut tx = antheos_ui::Tx::default();
     state.choose_suggestion(find, &mut tx);
     assert!(!state.omnibox.open);
     assert!(state.find_open);
@@ -636,7 +636,7 @@ fn typing_an_angle_bracket_first_enters_the_palette() {
 #[test]
 fn backspace_on_an_empty_palette_and_tab_leave_it() {
     let mut state = AppState::new(None);
-    let mut tx = elaris_ui::Tx::default();
+    let mut tx = antheos_ui::Tx::default();
     for key in [Key::Backspace, Key::Tab] {
         open_palette(&mut state);
         let event = KeyEvent {

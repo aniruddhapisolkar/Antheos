@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use super::icon;
-use elaris_ui::Icon;
+use antheos_ui::Icon;
 
 /// Adding or removing a tab from Favourites.
 pub(crate) static HEART: Icon = icon(

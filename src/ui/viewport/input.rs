@@ -6,8 +6,8 @@ use super::panes::page_focus_key;
 use crate::app::AppState;
 use crate::engine::ViewCommand;
 use crate::tab::TabId;
-use elaris::ladybird::{Edit, MouseKind};
-use elaris_ui::{Ime, Key, KeyEvent, Phase, Tx};
+use antheos::ladybird::{Edit, MouseKind};
+use antheos_ui::{Ime, Key, KeyEvent, Phase, Tx};
 
 pub(in crate::ui) fn mouse_kind(phase: Phase, cancelled: bool) -> MouseKind {
     match phase {
@@ -135,10 +135,10 @@ pub(crate) fn redo(state: &mut AppState, tx: &mut Tx) -> bool {
     if !editing || tx.focused() != Some(page_focus_key(&state.browser)) || state.page_menu.open() {
         return false;
     }
-    let mods = elaris_ui::Mods {
+    let mods = antheos_ui::Mods {
         cmd: true,
         shift: true,
-        ..elaris_ui::Mods::default()
+        ..antheos_ui::Mods::default()
     };
     let chord = KeyEvent {
         key: Key::Command('z'),

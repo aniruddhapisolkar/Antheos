@@ -1,0 +1,12 @@
+# Antheos UI clippy policy. Kept identical in every Antheos UI crate (clippy reads the file beside
+# the crate's Cargo.toml, so a copy lives in each) and enforced by tools/check_ui_source.py; see
+# "Quality policy" in docs/AntheosUI.md. Antheos's own crates are not covered.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-dbg-in-tests = true
+disallowed-methods = [
+  { path = "std::env::var", reason = "use antheos_ui_core::env::var (or antheos_ui::env::var)" },
+  { path = "std::time::SystemTime::now", reason = "use antheos_ui_core::time::system_now (or antheos_ui::time::system_now)" },
+  { path = "std::time::Instant::now", reason = "use antheos_ui_core::time::now (or antheos_ui::time::now) for wasm/headless clocks" },
+]

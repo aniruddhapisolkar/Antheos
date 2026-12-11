@@ -4,9 +4,9 @@
 
 #include <LibWebView/SpellChecker.h>
 
-namespace Elaris {
+namespace Antheos {
 
-// Checks spelling with the system's NSSpellChecker, so Elaris shares the user's dictionaries with other apps.
+// Checks spelling with the system's NSSpellChecker, so Antheos shares the user's dictionaries with other apps.
 NonnullOwnPtr<WebView::SpellChecker> make_spell_checker_macos();
 
-} // namespace Elaris
+} // namespace Antheos

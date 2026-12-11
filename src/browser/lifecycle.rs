@@ -7,8 +7,8 @@ use super::Error;
 use super::tabs::section_rank;
 use crate::engine::{Command, ViewCommand};
 use crate::tab::{Tab, TabId, TabSection};
-use elaris_core::address::url_for_address;
-use elaris_core::internal::InternalRoute;
+use antheos_core::address::url_for_address;
+use antheos_core::internal::InternalRoute;
 
 impl Browser {
     /// Opens a tab at the end of the list loading `address`, and makes it active if no tab is.

@@ -2,7 +2,7 @@
 
 //! What each passkey step says. Titles name the site; details say what the user can do.
 
-use elaris::ladybird::{ChoiceKind, PasskeyMessage, PhoneState, PinReason};
+use antheos::ladybird::{ChoiceKind, PasskeyMessage, PhoneState, PinReason};
 
 pub(super) const CANCEL: &str = "Cancel";
 pub(super) const OK: &str = "OK";
@@ -22,21 +22,21 @@ pub(super) fn no_passkey_title(site: &str) -> String {
 
 pub(super) fn no_passkey_detail() -> &'static str {
     if cfg!(target_os = "macos") {
-        "Passkeys from other browsers and from iCloud Keychain are not available in Elaris. Sign in another way, then create a passkey here."
+        "Passkeys from other browsers and from iCloud Keychain are not available in Antheos. Sign in another way, then create a passkey here."
     } else {
-        "Passkeys from other browsers are not available in Elaris. Sign in another way, then create a passkey here."
+        "Passkeys from other browsers are not available in Antheos. Sign in another way, then create a passkey here."
     }
 }
 
 pub(super) fn choice_detail(kind: ChoiceKind) -> &'static str {
     match kind {
         ChoiceKind::PasskeysNotRead if cfg!(target_os = "macos") => {
-            "Elaris could not read your passkeys from the keychain."
+            "Antheos could not read your passkeys from the keychain."
         }
         ChoiceKind::PasskeysNotRead => {
-            "Elaris could not read your passkeys. The keyring that keeps them can be locked."
+            "Antheos could not read your passkeys. The keyring that keeps them can be locked."
         }
-        kind if kind.is_other_ways() => "Elaris could not confirm that it is you.",
+        kind if kind.is_other_ways() => "Antheos could not confirm that it is you.",
         kind if kind.creates_passkey() => "Choose where to keep the passkey.",
         _ => "Choose a passkey to sign in with.",
     }
@@ -56,7 +56,7 @@ pub(super) fn phone_status(state: PhoneState) -> Option<&'static str> {
         PhoneState::ShowsQrCode => None,
         PhoneState::BluetoothIsOff => Some("Turn on Bluetooth on this computer to use your phone."),
         PhoneState::BluetoothIsNotAllowed => {
-            Some("Allow Elaris to use Bluetooth in this computer's settings to use your phone.")
+            Some("Allow Antheos to use Bluetooth in this computer's settings to use your phone.")
         }
         PhoneState::NoBluetooth => {
             Some("This computer has no Bluetooth, so it cannot use your phone.")
@@ -84,13 +84,13 @@ pub(super) fn pin(reason: PinReason, site: &str, shortest: usize) -> PinCopy {
         PinReason::NewBrowserPin => (
             "Choose a PIN for your passkeys",
             format!(
-                "Elaris asks for this PIN each time you use a passkey that it keeps. Use at least {shortest} characters. If you forget the PIN, those passkeys are lost."
+                "Antheos asks for this PIN each time you use a passkey that it keeps. Use at least {shortest} characters. If you forget the PIN, those passkeys are lost."
             ),
             "New PIN for your passkeys",
         ),
         PinReason::BrowserPinRequired | PinReason::BrowserPinWrong => (
             "Enter the PIN of your passkeys",
-            format!("Elaris needs the PIN of your passkeys for {site}."),
+            format!("Antheos needs the PIN of your passkeys for {site}."),
             "PIN of your passkeys",
         ),
     };

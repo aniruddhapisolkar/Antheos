@@ -3,13 +3,13 @@
 //! Bookmarks in the window's chrome: the star in the address field with its editor, and the
 //! bookmarks bar the horizontal layout shows under its toolbar.
 
-use elaris_ui::El;
+use antheos_ui::El;
 
 use crate::app::AppState;
 use crate::ui::components::controls;
 use crate::ui::icons;
 use crate::ui::theme::{self, Theme};
-use elaris_core::bookmarks::Bookmark;
+use antheos_core::bookmarks::Bookmark;
 
 mod bar;
 mod editor;
@@ -84,7 +84,7 @@ pub(in crate::ui) fn expand_button(state: &AppState, theme: &Theme) -> Option<El
     })
 }
 
-fn bar_toggle(key: &str, label: &str, glyph: &'static elaris_ui::Icon, theme: &Theme) -> El {
+fn bar_toggle(key: &str, label: &str, glyph: &'static antheos_ui::Icon, theme: &Theme) -> El {
     crate::ui::components::hover_highlight::attach(controls::icon_button_style(
         key,
         label,
@@ -103,12 +103,12 @@ fn bar_toggle(key: &str, label: &str, glyph: &'static elaris_ui::Icon, theme: &T
 
 #[cfg(test)]
 mod tests {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     use super::editor::EDITOR_TITLE;
     use super::*;
-    use elaris_core::bookmarks::BookmarkId;
-    use elaris_core::settings::TabLayout;
+    use antheos_core::bookmarks::BookmarkId;
+    use antheos_core::settings::TabLayout;
 
     fn runtime(layout: TabLayout, bookmarked: bool) -> Runtime<AppState> {
         let mut state = AppState::new(Some("https://example.com/"));
@@ -168,7 +168,7 @@ mod tests {
     fn bar_edit_opens_the_selected_bookmark_without_opening_its_page() {
         const URL: &str = "https://bookmark.example/";
         for active_url in [
-            elaris_core::internal::InternalPage::NewTab.address(),
+            antheos_core::internal::InternalPage::NewTab.address(),
             "https://elsewhere.example/",
         ] {
             let mut state = AppState::new(Some(active_url));

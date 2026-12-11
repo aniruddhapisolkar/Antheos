@@ -2,11 +2,11 @@
 
 //! The Settings form that adds the user's own search engines, and removing them again.
 
-use elaris_ui::{TextEdit, Tx};
+use antheos_ui::{TextEdit, Tx};
 
 use super::AppState;
-use elaris_core::address::SearchEngine;
-use elaris_core::settings::SettingsChange;
+use antheos_core::address::SearchEngine;
+use antheos_core::settings::SettingsChange;
 
 /// What is being typed into the Add search engine form, and why the last attempt failed.
 #[derive(Default)]

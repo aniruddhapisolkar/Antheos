@@ -7,8 +7,8 @@ mod view;
 
 use std::time::Duration;
 
-use elaris_ui::performance::{FrameId, PerformanceSnapshot};
-use elaris_ui::{Tx, file_dialog::FileDialogResult};
+use antheos_ui::performance::{FrameId, PerformanceSnapshot};
+use antheos_ui::{Tx, file_dialog::FileDialogResult};
 
 use crate::app::{self, PerformanceSource};
 
@@ -170,7 +170,7 @@ impl State {
         self.browsers.iter().find(|browser| browser.id == id)
     }
 
-    fn frames(&self) -> &[elaris_ui::performance::FrameRecord] {
+    fn frames(&self) -> &[antheos_ui::performance::FrameRecord] {
         self.selected_browser()
             .and_then(|browser| browser.snapshot.windows.first())
             .map_or(&[], |window| window.frames.as_slice())
@@ -239,15 +239,15 @@ pub(crate) fn visibility_changed(state: &mut State, visible: bool, tx: &mut Tx) 
     }
 }
 
-pub(crate) fn view(state: &State, cx: &mut elaris_ui::Cx<State>) -> elaris_ui::El {
+pub(crate) fn view(state: &State, cx: &mut antheos_ui::Cx<State>) -> antheos_ui::El {
     view::view(state, cx)
 }
 
 pub(crate) fn export(state: &mut State, tx: &mut Tx) {
     let selected_browser_window_id = state.selected_browser_window_id;
-    let options = elaris_ui::FileDialogOptions {
+    let options = antheos_ui::FileDialogOptions {
         title: "Export Performance Capture".to_owned(),
-        file_name: Some("elaris-performance.json".to_owned()),
+        file_name: Some("antheos-performance.json".to_owned()),
         ..Default::default()
     }
     .filter("JSON Capture", &["json"]);
@@ -272,7 +272,7 @@ pub(crate) fn export(state: &mut State, tx: &mut Tx) {
 
 fn set_capture(
     state: &mut State,
-    operation: impl FnOnce(&elaris_ui::performance::PerformanceRecorder),
+    operation: impl FnOnce(&antheos_ui::performance::PerformanceRecorder),
 ) -> bool {
     let Some(id) = state.selected_browser_window_id else {
         return false;
@@ -294,19 +294,19 @@ fn start_capture(state: &mut State) {
 }
 
 fn stop_capture(state: &mut State) {
-    set_capture(state, elaris_ui::performance::PerformanceRecorder::disable);
+    set_capture(state, antheos_ui::performance::PerformanceRecorder::disable);
 }
 
 fn pause_capture(state: &mut State) {
-    set_capture(state, elaris_ui::performance::PerformanceRecorder::pause);
+    set_capture(state, antheos_ui::performance::PerformanceRecorder::pause);
 }
 
 fn resume_capture(state: &mut State) {
-    set_capture(state, elaris_ui::performance::PerformanceRecorder::resume);
+    set_capture(state, antheos_ui::performance::PerformanceRecorder::resume);
 }
 
 fn clear_capture(state: &mut State) {
-    if set_capture(state, elaris_ui::performance::PerformanceRecorder::clear) {
+    if set_capture(state, antheos_ui::performance::PerformanceRecorder::clear) {
         state.selected_frame = None;
         state.status = Some("Captured history cleared.".to_owned());
     }
@@ -346,7 +346,7 @@ fn resume_display_updates(state: &mut State, tx: &mut Tx) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use elaris_ui::performance::Metric;
+    use antheos_ui::performance::Metric;
 
     fn source(id: u64) -> PerformanceSource {
         PerformanceSource {

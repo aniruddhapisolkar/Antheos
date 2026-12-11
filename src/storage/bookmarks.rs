@@ -5,8 +5,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use elaris_core::bookmarks::Bookmarks;
-use elaris_core::paths::Paths;
+use antheos_core::bookmarks::Bookmarks;
+use antheos_core::paths::Paths;
 
 use super::session::create_private_atomic;
 
@@ -62,7 +62,7 @@ impl BookmarkFile {
                         self.report(None);
                         Ok(bookmarks)
                     }
-                    // An editor or another Elaris process created it during startup.
+                    // An editor or another Antheos process created it during startup.
                     Err(error) if error.kind() == io::ErrorKind::AlreadyExists => self.reload(None),
                     Err(error) => Err(error),
                 }
@@ -130,8 +130,8 @@ impl BookmarkFile {
 mod tests {
     use super::*;
     use crate::storage::Storage;
-    use elaris_core::bookmarks::BookmarkId;
-    use elaris_core::paths::Platform;
+    use antheos_core::bookmarks::BookmarkId;
+    use antheos_core::paths::Platform;
 
     fn paths(root: &Path) -> Paths {
         Paths::resolve_with(Platform::MacOs, Some(root), None, None, None, None, false).unwrap()

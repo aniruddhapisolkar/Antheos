@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import MagicMock, call, patch
 
 from cli import parser
-from elaris_cli import dependencies, project
+from antheos_cli import dependencies, project
 
 
 class SetupTests(unittest.TestCase):
@@ -123,7 +123,7 @@ class SetupTests(unittest.TestCase):
 
     def test_new_stamp_cannot_hide_an_old_executable(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(project, "ROOT", Path(temporary)):
-            with patch.dict(os.environ, {"CARGO_TARGET_DIR": "target", "ELARIS_CHANNEL": "alpha"}):
+            with patch.dict(os.environ, {"CARGO_TARGET_DIR": "target", "ANTHEOS_CHANNEL": "alpha"}):
                 source = project.ROOT / "Cargo.toml"
                 executable = project._executable("release")
                 stamp = project._build_stamp(True, "release")

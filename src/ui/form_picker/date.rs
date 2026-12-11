@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, col, el, row, text};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, col, el, row, text};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use super::{ActivePicker, AppState, Theme};
 
@@ -30,7 +30,7 @@ fn current_month() -> (u32, u32) {
     let elapsed = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default();
-    let local = elaris_ui::time::LocalTime::at(elapsed.as_millis() as i64);
+    let local = antheos_ui::time::LocalTime::at(elapsed.as_millis() as i64);
     (local.year as u32, local.month)
 }
 

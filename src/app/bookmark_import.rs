@@ -6,14 +6,14 @@
 use std::cell::OnceCell;
 use std::path::PathBuf;
 
-use elaris_bookmark_import::{Error, Import, Source};
-use elaris_ui::{FileDialogOptions, Latest, Tx};
+use antheos_bookmark_import::{Error, Import, Source};
+use antheos_ui::{FileDialogOptions, Latest, Tx};
 
 use super::AppState;
 
 /// The file types an import accepts and an export writes.
 const IMPORT_TYPES: [&str; 5] = ["html", "htm", "json", "plist", ""];
-const EXPORT_NAME: &str = "Elaris Bookmarks.html";
+const EXPORT_NAME: &str = "Antheos Bookmarks.html";
 
 /// A read that finished: what was read, and the name its folder takes.
 type Loaded = Result<(String, Import), Error>;
@@ -32,7 +32,7 @@ pub(crate) struct BookmarkImport {
 pub(crate) struct Status {
     pub(crate) message: String,
     pub(crate) failed: bool,
-    /// The system is hiding the file; Full Disk Access would let Elaris read it.
+    /// The system is hiding the file; Full Disk Access would let Antheos read it.
     pub(crate) needs_disk_access: bool,
 }
 
@@ -105,7 +105,7 @@ impl AppState {
         self.bookmark_import.status = None;
         self.bookmark_import.running = Some(name.clone());
         self.bookmark_import.work.request((), move |()| {
-            let import = elaris_bookmark_import::read_file(&path)?;
+            let import = antheos_bookmark_import::read_file(&path)?;
             Ok((name, import))
         });
     }
@@ -120,7 +120,7 @@ impl AppState {
         .filter("Bookmarks HTML", &["html"]);
         tx.save_file(options, |state: &mut AppState, result, tx| match result {
             Ok(Some(path)) => {
-                let html = elaris_bookmark_import::export_html(&state.bookmarks());
+                let html = antheos_bookmark_import::export_html(&state.bookmarks());
                 match std::fs::write(&path, html) {
                     Ok(()) => {
                         state.bookmark_import.status = None;
@@ -145,7 +145,7 @@ impl AppState {
             Ok(loaded) => loaded,
             Err(error) => {
                 self.bookmark_import.fail(&error);
-                // The attempt has just listed Elaris under Full Disk Access, so take them there.
+                // The attempt has just listed Antheos under Full Disk Access, so take them there.
                 if matches!(error, Error::Denied(_)) {
                     self.open_disk_access_settings();
                 }
@@ -154,7 +154,7 @@ impl AppState {
         };
         let now = super::bookmarks::now();
         let merged = self.change_bookmarks(|bookmarks| {
-            elaris_bookmark_import::merge(bookmarks, import, &name, now)
+            antheos_bookmark_import::merge(bookmarks, import, &name, now)
         });
         match merged {
             Some(summary) => {
@@ -171,7 +171,7 @@ impl AppState {
                 ))
                 .icon(&crate::ui::icons::STAR);
                 if summary.skipped > 0 {
-                    toast = toast.detail(format!("{} already in Elaris", summary.skipped));
+                    toast = toast.detail(format!("{} already in Antheos", summary.skipped));
                 }
                 self.toasts.show(tx, toast);
             }
@@ -184,8 +184,8 @@ impl AppState {
         true
     }
 
-    /// Opens the system's Full Disk Access list, where Elaris can be switched on. macOS offers no
-    /// prompt for it, and the setting applies once Elaris is reopened.
+    /// Opens the system's Full Disk Access list, where Antheos can be switched on. macOS offers no
+    /// prompt for it, and the setting applies once Antheos is reopened.
     pub(crate) fn open_disk_access_settings(&mut self) {
         #[cfg(target_os = "macos")]
         let _ = std::process::Command::new("open")

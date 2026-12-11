@@ -3,12 +3,12 @@
 use std::ffi::OsStr;
 use std::time::{Duration, Instant};
 
-use elaris::ladybird::GpuPoll;
+use antheos::ladybird::GpuPoll;
 
 use super::Verdict;
 use super::View;
 use super::thumbnails::{self, Sample};
-use elaris_core::perf::{self, Count, Stage};
+use antheos_core::perf::{self, Count, Stage};
 
 pub(super) const RETAINED_HIDDEN_FRAMES: usize = 2;
 const FALLBACK_MAX_SIDE: u32 = 160;
@@ -89,7 +89,7 @@ fn show_bitmap(
     view: &mut View,
     timing: &mut Timing,
     sample: bool,
-    frame: &elaris::ladybird::Frame,
+    frame: &antheos::ladybird::Frame,
     skipped: u64,
 ) -> Result<Option<Sample>, String> {
     if view.offscreen {
@@ -214,7 +214,7 @@ fn show_gpu_frame(
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 fn thumbnail_of(
     view: &mut View,
-    frame: &elaris::ladybird::Frame,
+    frame: &antheos::ladybird::Frame,
 ) -> Result<Option<Sample>, String> {
     #[cfg(target_os = "linux")]
     {
@@ -257,7 +257,7 @@ fn wants_thumbnail(view: &View) -> bool {
             .is_none_or(|last| last.elapsed() >= THUMBNAIL_INTERVAL)
 }
 
-/// Development timing (`ELARIS_PERF`): the last frame shown, the oldest input not yet on screen,
+/// Development timing (`ANTHEOS_PERF`): the last frame shown, the oldest input not yet on screen,
 /// and the newest size not yet on screen.
 #[derive(Default)]
 pub(super) struct Timing {
@@ -301,7 +301,7 @@ impl Timing {
     }
 }
 
-/// Hidden-frame eviction is on unless a development build sets `ELARIS_EVICT_HIDDEN_FRAMES=0`.
+/// Hidden-frame eviction is on unless a development build sets `ANTHEOS_EVICT_HIDDEN_FRAMES=0`.
 pub(super) fn eviction_enabled(setting: Option<&OsStr>) -> bool {
     setting.is_none_or(|value| value != "0")
 }

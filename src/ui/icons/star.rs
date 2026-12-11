@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use super::icon;
-use elaris_ui::Icon;
+use antheos_ui::Icon;
 
 /// A page that isn't bookmarked, and the bookmarks page.
 pub(crate) static STAR: Icon = icon(

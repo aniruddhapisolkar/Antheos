@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an improvement for Elaris
+about: Suggest an improvement for Antheos
 labels: enhancement
 ---
 

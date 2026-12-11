@@ -1,8 +1,8 @@
 # Compile patched copies of upstream sources without changing the checkout.
-function(elaris_patch_ladybird name)
-    find_program(ELARIS_PATCH patch REQUIRED)
-    set(patch_file "${ELARIS_BRIDGE_DIR}/patches/${name}.patch")
-    set(patched_dir "${CMAKE_BINARY_DIR}/elaris-${name}")
+function(antheos_patch_ladybird name)
+    find_program(ANTHEOS_PATCH patch REQUIRED)
+    set(patch_file "${ANTHEOS_BRIDGE_DIR}/patches/${name}.patch")
+    set(patched_dir "${CMAKE_BINARY_DIR}/antheos-${name}")
     set(inputs ${ARGN})
     foreach(input IN LISTS inputs)
         configure_file("${LADYBIRD_SOURCE_DIR}/${input}" "${patched_dir}/${input}.orig" COPYONLY)
@@ -14,7 +14,7 @@ function(elaris_patch_ladybird name)
     endforeach()
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch_file}")
     execute_process(
-        COMMAND "${ELARIS_PATCH}" --batch --forward -p1 -i "${patch_file}"
+        COMMAND "${ANTHEOS_PATCH}" --batch --forward -p1 -i "${patch_file}"
         WORKING_DIRECTORY "${patched_dir}"
         COMMAND_ERROR_IS_FATAL ANY)
     foreach(input IN LISTS inputs)
@@ -40,12 +40,12 @@ function(elaris_patch_ladybird name)
             endif()
             target_include_directories("${target}" BEFORE PRIVATE "${headers}")
             target_include_directories("${target}" BEFORE INTERFACE "$<BUILD_INTERFACE:${headers}>")
-            set_property(TARGET "${target}" APPEND PROPERTY ELARIS_PATCHED_INCLUDE_DIRS "${headers}")
+            set_property(TARGET "${target}" APPEND PROPERTY ANTHEOS_PATCHED_INCLUDE_DIRS "${headers}")
             continue()
         endif()
         get_target_property(sources "${target}" SOURCES)
         if(NOT relative_source IN_LIST sources)
-            message(FATAL_ERROR "Could not replace ${input} for Elaris patch ${name}")
+            message(FATAL_ERROR "Could not replace ${input} for Antheos patch ${name}")
         endif()
         list(REMOVE_ITEM sources "${relative_source}")
         set_property(TARGET "${target}" PROPERTY SOURCES "${sources}")
@@ -59,11 +59,11 @@ endfunction()
 # target that includes the endpoint, and the patched implementation replaces the original in LibWebCommon.
 #
 # A message may be added only at the end of an endpoint, so message IDs, and with them every target that was not given the
-# patched header, stay compatible. `ELARIS_IPC_CONSUMERS` lists the targets that implement or send these messages.
-function(elaris_patch_ladybird_ipc name)
-    find_program(ELARIS_PATCH patch REQUIRED)
-    set(patch_file "${ELARIS_BRIDGE_DIR}/patches/${name}.patch")
-    set(patched_dir "${CMAKE_BINARY_DIR}/elaris-${name}")
+# patched header, stay compatible. `ANTHEOS_IPC_CONSUMERS` lists the targets that implement or send these messages.
+function(antheos_patch_ladybird_ipc name)
+    find_program(ANTHEOS_PATCH patch REQUIRED)
+    set(patch_file "${ANTHEOS_BRIDGE_DIR}/patches/${name}.patch")
+    set(patched_dir "${CMAKE_BINARY_DIR}/antheos-${name}")
     set(inputs ${ARGN})
     foreach(input IN LISTS inputs)
         configure_file("${LADYBIRD_SOURCE_DIR}/${input}" "${patched_dir}/${input}.orig" COPYONLY)
@@ -71,14 +71,14 @@ function(elaris_patch_ladybird_ipc name)
     endforeach()
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${patch_file}")
     execute_process(
-        COMMAND "${ELARIS_PATCH}" --batch --forward -p1 -i "${patch_file}"
+        COMMAND "${ANTHEOS_PATCH}" --batch --forward -p1 -i "${patch_file}"
         WORKING_DIRECTORY "${patched_dir}"
         COMMAND_ERROR_IS_FATAL ANY)
 
     set(include_root "${patched_dir}/compiled/Services")
     foreach(input IN LISTS inputs)
         if(NOT input MATCHES "^Services/(.*)[.]ipc$")
-            message(FATAL_ERROR "Elaris IPC patch ${name}: ${input} is not a Services/ .ipc file")
+            message(FATAL_ERROR "Antheos IPC patch ${name}: ${input} is not a Services/ .ipc file")
         endif()
         set(stem "Services/${CMAKE_MATCH_1}Endpoint")
         get_filename_component(header_name "${stem}.h" NAME)
@@ -100,14 +100,14 @@ function(elaris_patch_ladybird_ipc name)
                 "${LADYBIRD_SOURCE_DIR}/Meta/Utils/lexer.py"
                 "${LADYBIRD_SOURCE_DIR}/Meta/Utils/utils.py"
             MAIN_DEPENDENCY "${patched_dir}/${input}")
-        add_custom_target(elaris_generate_${name}_${header_name} DEPENDS "${header}" "${implementation}")
-        add_dependencies(ladybird_codegen_accumulator elaris_generate_${name}_${header_name})
+        add_custom_target(antheos_generate_${name}_${header_name} DEPENDS "${header}" "${implementation}")
+        add_dependencies(ladybird_codegen_accumulator antheos_generate_${name}_${header_name})
 
         # The original endpoint implementation is compiled into LibWebCommon; the patched one takes its place.
         get_target_property(sources LibWebCommon SOURCES)
         set(original_implementation "${CMAKE_BINARY_DIR}/${stem}.cpp")
         if(NOT original_implementation IN_LIST sources)
-            message(FATAL_ERROR "Could not replace ${original_implementation} for Elaris IPC patch ${name}")
+            message(FATAL_ERROR "Could not replace ${original_implementation} for Antheos IPC patch ${name}")
         endif()
         list(REMOVE_ITEM sources "${original_implementation}")
         set_property(TARGET LibWebCommon PROPERTY SOURCES "${sources}")
@@ -116,7 +116,7 @@ function(elaris_patch_ladybird_ipc name)
 
     foreach(target IN ITEMS LibWebCommon LibWebView webcontentservice)
         target_include_directories("${target}" BEFORE PRIVATE "${include_root}")
-        set_property(TARGET "${target}" APPEND PROPERTY ELARIS_PATCHED_INCLUDE_DIRS "${include_root}")
+        set_property(TARGET "${target}" APPEND PROPERTY ANTHEOS_PATCHED_INCLUDE_DIRS "${include_root}")
     endforeach()
     target_include_directories(LibWebCommon BEFORE INTERFACE "$<BUILD_INTERFACE:${include_root}>")
 endfunction()
@@ -126,7 +126,7 @@ endfunction()
 # linking the patched library lays the class out differently from the code it calls, and corrupts memory. Ladybird's own
 # test runner was such a target. Targets get the patched directories of the patch that owns the header by linking that
 # library, but its own include directories come first, so that is not enough.
-function(elaris_prefer_patched_headers)
+function(antheos_prefer_patched_headers)
     set(directories "${CMAKE_SOURCE_DIR}")
     set(targets "")
     while(directories)
@@ -139,7 +139,7 @@ function(elaris_prefer_patched_headers)
 
     set(patched "")
     foreach(target IN LISTS targets)
-        get_target_property(dirs "${target}" ELARIS_PATCHED_INCLUDE_DIRS)
+        get_target_property(dirs "${target}" ANTHEOS_PATCHED_INCLUDE_DIRS)
         if(dirs)
             list(APPEND patched ${dirs})
         endif()

@@ -11,7 +11,7 @@ use crate::ui::sidebar::tabs::tab_icon;
 use crate::ui::sidebar::{header, hover};
 use crate::ui::theme::{self, Theme};
 use crate::ui::{bookmarks, downloads, icons, omnibox, viewport};
-use elaris_ui::{Align, Cx, El, Side, row};
+use antheos_ui::{Align, Cx, El, Side, row};
 
 pub(super) fn new_tab_button(theme: &Theme) -> El {
     icon_button(

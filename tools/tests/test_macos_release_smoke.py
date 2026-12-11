@@ -14,10 +14,10 @@ SCRIPT = Path(__file__).resolve().parents[2] / "packaging" / "macos" / "smoke_re
 class PackageSmokeTests(unittest.TestCase):
     def test_smoke_cli_does_not_need_credentials_or_wait_for_the_app_to_exit(self):
         with tempfile.TemporaryDirectory() as directory:
-            app = Path(directory) / "Elaris.app"
-            executable = app / "Contents" / "MacOS" / "elaris"
+            app = Path(directory) / "Antheos.app"
+            executable = app / "Contents" / "MacOS" / "antheos"
             executable.parent.mkdir(parents=True)
-            (app / "Contents" / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "elaris"}))
+            (app / "Contents" / "Info.plist").write_bytes(plistlib.dumps({"CFBundleExecutable": "antheos"}))
             executable.write_text(
                 "#!/usr/bin/env python3\n"
                 "import os, pathlib, sys, time\n"

@@ -19,12 +19,12 @@ impl Browser {
     /// open at it.
     #[cfg_attr(
         not(any(
-            elaris_ui = "macos",
-            all(elaris_ui = "linux", feature = "ladybird-bridge")
+            antheos_ui = "macos",
+            all(antheos_ui = "linux", feature = "ladybird-bridge")
         )),
         allow(dead_code)
     )]
-    pub(crate) fn set_display(&mut self, display: elaris::ladybird::DisplayMetadata) {
+    pub(crate) fn set_display(&mut self, display: antheos::ladybird::DisplayMetadata) {
         if self.display != display {
             self.display = display;
             let tabs = self

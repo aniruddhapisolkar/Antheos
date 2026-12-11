@@ -2,10 +2,10 @@
 
 //! The About page's "Your Passport" section: the card beside its details and actions.
 
-use elaris_core::passport::card::Card;
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{Cycle, El, Transition, col, el, row, text};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_core::passport::card::Card;
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{Cycle, El, Transition, col, el, row, text};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use super::{MATCHED_CARD, card, editor, light, share};
 use crate::app::AppState;
@@ -125,7 +125,7 @@ fn preview(cx: &PageContext, card: &Card, fresh: &[&'static str]) -> El {
     };
     if cx.reduced_motion {
         return card::card(card, CARD_WIDTH, fresh)
-            .cursor(elaris_ui::Cursor::Pointer)
+            .cursor(antheos_ui::Cursor::Pointer)
             .on_press(share);
     }
     if cx.state.passport.sharing {
@@ -195,7 +195,7 @@ fn notice(cx: &PageContext) -> Option<El> {
     let copy = if cx.state.browser.private {
         "Your Passport can't be changed in a private window."
     } else {
-        "This Passport was saved by a newer version of Elaris, so it can't be changed here."
+        "This Passport was saved by a newer version of Antheos, so it can't be changed here."
     };
     Some(
         text(copy)

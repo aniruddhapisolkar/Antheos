@@ -4,12 +4,12 @@
  
  namespace WebView {
  
-+// Elaris does not send reports. Every submission fails before it reaches the network. The rest of the reporting code is
-+// kept, so a future Elaris reporting backend only needs to turn this on and choose its endpoint.
++// Antheos does not send reports. Every submission fails before it reaches the network. The rest of the reporting code is
++// kept, so a future Antheos reporting backend only needs to turn this on and choose its endpoint.
 +static constexpr bool reporting_enabled = false;
-+// Every report names the application that sent it, so Elaris reports are never mistaken for Ladybird's own.
-+static constexpr auto application_name = "elaris"sv;
-+static constexpr auto application_version = StringView { ELARIS_APPLICATION_VERSION, sizeof(ELARIS_APPLICATION_VERSION) - 1 };
++// Every report names the application that sent it, so Antheos reports are never mistaken for Ladybird's own.
++static constexpr auto application_name = "antheos"sv;
++static constexpr auto application_version = StringView { ANTHEOS_APPLICATION_VERSION, sizeof(ANTHEOS_APPLICATION_VERSION) - 1 };
  static constexpr auto default_endpoint = "https://reports.app.ladybird.org"sv;
  static constexpr auto challenge_path = "/api/v1/challenges"sv;
  static constexpr auto report_path = "/api/v1/reports"sv;
@@ -51,7 +51,7 @@
      void set_global_privacy_control(GlobalPrivacyControl);
  
 -    CrashReportSending crash_report_sending() const { return m_crash_report_sending; }
-+    // Elaris never keeps crash reports, whatever the saved setting says. Crash capture still runs, and its reports are
++    // Antheos never keeps crash reports, whatever the saved setting says. Crash capture still runs, and its reports are
 +    // discarded at save time. Change this line to re-enable the review flow.
 +    CrashReportSending crash_report_sending() const { return CrashReportSending::NeverSend; }
      void set_crash_report_sending(CrashReportSending);

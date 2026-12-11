@@ -107,291 +107,295 @@ pub(super) struct RawKeyEvent {
 }
 
 unsafe extern "C" {
-    pub(super) fn elaris_ladybird_set_dev_options(options: u32);
-    pub(super) fn elaris_ladybird_request_gpu_frames(requested: i32);
-    pub(super) fn elaris_ladybird_set_presentation_device(
+    pub(super) fn antheos_ladybird_set_dev_options(options: u32);
+    pub(super) fn antheos_ladybird_request_gpu_frames(requested: i32);
+    pub(super) fn antheos_ladybird_set_presentation_device(
         device: u64,
         modifiers: *const u64,
         count: usize,
     );
-    pub(super) fn elaris_ladybird_create(
+    pub(super) fn antheos_ladybird_create(
         resource_dir: *const c_char,
         profile_dir: *const c_char,
         callback: Option<EventCallback>,
         context: *mut c_void,
         out_bridge: *mut *mut RawBridge,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_download_directory(
+    pub(super) fn antheos_ladybird_set_download_directory(
         bridge: *mut RawBridge,
         path: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_start_download(
+    pub(super) fn antheos_ladybird_start_download(
         bridge: *mut RawBridge,
         url: *const c_char,
         suggested_filename: *const c_char,
         out_download_id: *mut u64,
     ) -> i32;
-    pub(super) fn elaris_ladybird_start_download_to(
+    pub(super) fn antheos_ladybird_start_download_to(
         bridge: *mut RawBridge,
         url: *const c_char,
         destination: *const c_char,
         out_download_id: *mut u64,
     ) -> i32;
-    pub(super) fn elaris_ladybird_cancel_download(bridge: *mut RawBridge, download_id: u64) -> i32;
-    pub(super) fn elaris_ladybird_cancel_active_downloads(bridge: *mut RawBridge) -> i32;
-    pub(super) fn elaris_ladybird_pause_download(
+    pub(super) fn antheos_ladybird_cancel_download(bridge: *mut RawBridge, download_id: u64)
+    -> i32;
+    pub(super) fn antheos_ladybird_cancel_active_downloads(bridge: *mut RawBridge) -> i32;
+    pub(super) fn antheos_ladybird_pause_download(
         bridge: *mut RawBridge,
         id: u64,
         pause: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_suspend_downloads(bridge: *mut RawBridge) -> i32;
-    pub(super) fn elaris_ladybird_create_view(
+    pub(super) fn antheos_ladybird_suspend_downloads(bridge: *mut RawBridge) -> i32;
+    pub(super) fn antheos_ladybird_create_view(
         bridge: *mut RawBridge,
         view_id: u64,
         out_view: *mut *mut RawView,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_display_metadata(
+    pub(super) fn antheos_ladybird_set_display_metadata(
         view: *mut RawView,
         display_id: u32,
         refresh_rate: f64,
     ) -> i32;
-    pub(super) fn elaris_ladybird_load(view: *mut RawView, url: *const c_char) -> i32;
-    pub(super) fn elaris_ladybird_navigation_items(view: *mut RawView, direction: i32) -> i32;
-    pub(super) fn elaris_ladybird_traverse_to_step(view: *mut RawView, step: i32) -> i32;
-    pub(super) fn elaris_ladybird_reload(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_reload_bypassing_cache(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_view_source(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_set_zoom(view: *mut RawView, zoom: f64) -> i32;
-    pub(super) fn elaris_ladybird_stop_loading(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_traverse_history(view: *mut RawView, delta: i32) -> i32;
-    pub(super) fn elaris_ladybird_set_visible(view: *mut RawView, visible: i32) -> i32;
-    pub(super) fn elaris_ladybird_resize(
+    pub(super) fn antheos_ladybird_load(view: *mut RawView, url: *const c_char) -> i32;
+    pub(super) fn antheos_ladybird_navigation_items(view: *mut RawView, direction: i32) -> i32;
+    pub(super) fn antheos_ladybird_traverse_to_step(view: *mut RawView, step: i32) -> i32;
+    pub(super) fn antheos_ladybird_reload(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_reload_bypassing_cache(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_view_source(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_set_zoom(view: *mut RawView, zoom: f64) -> i32;
+    pub(super) fn antheos_ladybird_stop_loading(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_traverse_history(view: *mut RawView, delta: i32) -> i32;
+    pub(super) fn antheos_ladybird_set_visible(view: *mut RawView, visible: i32) -> i32;
+    pub(super) fn antheos_ladybird_resize(
         view: *mut RawView,
         width: i32,
         height: i32,
         scale: f64,
     ) -> i32;
-    pub(super) fn elaris_ladybird_frame(view: *mut RawView, out_frame: *mut RawFrame) -> i32;
-    pub(super) fn elaris_ladybird_copy_frame(
+    pub(super) fn antheos_ladybird_frame(view: *mut RawView, out_frame: *mut RawFrame) -> i32;
+    pub(super) fn antheos_ladybird_copy_frame(
         view: *mut RawView,
         rgba: *mut u8,
         length: usize,
     ) -> i32;
-    pub(super) fn elaris_ladybird_gpu_frames_supported() -> i32;
-    pub(super) fn elaris_ladybird_set_gpu_frames(view: *mut RawView, enabled: i32) -> i32;
-    pub(super) fn elaris_ladybird_set_remote_layer(view: *mut RawView, enabled: i32) -> i32;
-    pub(super) fn elaris_ladybird_request_snapshot(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_gpu_frame(view: *mut RawView, out_frame: *mut RawGpuFrame)
+    pub(super) fn antheos_ladybird_gpu_frames_supported() -> i32;
+    pub(super) fn antheos_ladybird_set_gpu_frames(view: *mut RawView, enabled: i32) -> i32;
+    pub(super) fn antheos_ladybird_set_remote_layer(view: *mut RawView, enabled: i32) -> i32;
+    pub(super) fn antheos_ladybird_request_snapshot(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_gpu_frame(
+        view: *mut RawView,
+        out_frame: *mut RawGpuFrame,
+    ) -> i32;
+    pub(super) fn antheos_ladybird_release_frames(view: *mut RawView, completed_serial: u64)
     -> i32;
-    pub(super) fn elaris_ladybird_release_frames(view: *mut RawView, completed_serial: u64) -> i32;
-    pub(super) fn elaris_ladybird_mouse_event(
+    pub(super) fn antheos_ladybird_mouse_event(
         view: *mut RawView,
         event: *const RawMouseEvent,
     ) -> i32;
-    pub(super) fn elaris_ladybird_pinch_event(
+    pub(super) fn antheos_ladybird_pinch_event(
         view: *mut RawView,
         event: *const RawPinchEvent,
     ) -> i32;
-    pub(super) fn elaris_ladybird_discard_prepared(view: *mut RawView, request: u64) -> i32;
-    pub(super) fn elaris_ladybird_load_prepared(
+    pub(super) fn antheos_ladybird_discard_prepared(view: *mut RawView, request: u64) -> i32;
+    pub(super) fn antheos_ladybird_load_prepared(
         view: *mut RawView,
         source: u64,
         request: u64,
     ) -> i32;
-    pub(super) fn elaris_ladybird_open_context_target(
+    pub(super) fn antheos_ladybird_open_context_target(
         view: *mut RawView,
         request: u64,
         new_tab: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_prepare_context_target(view: *mut RawView, request: u64) -> i32;
-    pub(super) fn elaris_ladybird_peek_context_target(view: *mut RawView, request: u64) -> i32;
-    pub(super) fn elaris_ladybird_copy_context_image(view: *mut RawView, request: u64) -> i32;
-    pub(super) fn elaris_ladybird_media_action(view: *mut RawView, action: i32) -> i32;
-    pub(super) fn elaris_ladybird_set_muted(view: *mut RawView, muted: i32) -> i32;
-    pub(super) fn elaris_ladybird_find(
+    pub(super) fn antheos_ladybird_prepare_context_target(view: *mut RawView, request: u64) -> i32;
+    pub(super) fn antheos_ladybird_peek_context_target(view: *mut RawView, request: u64) -> i32;
+    pub(super) fn antheos_ladybird_copy_context_image(view: *mut RawView, request: u64) -> i32;
+    pub(super) fn antheos_ladybird_media_action(view: *mut RawView, action: i32) -> i32;
+    pub(super) fn antheos_ladybird_set_muted(view: *mut RawView, muted: i32) -> i32;
+    pub(super) fn antheos_ladybird_find(
         view: *mut RawView,
         query: *const c_char,
         request_id: u64,
     ) -> i32;
-    pub(super) fn elaris_ladybird_find_next(view: *mut RawView, request_id: u64) -> i32;
-    pub(super) fn elaris_ladybird_find_previous(view: *mut RawView, request_id: u64) -> i32;
-    pub(super) fn elaris_ladybird_adopt_popup(
+    pub(super) fn antheos_ladybird_find_next(view: *mut RawView, request_id: u64) -> i32;
+    pub(super) fn antheos_ladybird_find_previous(view: *mut RawView, request_id: u64) -> i32;
+    pub(super) fn antheos_ladybird_adopt_popup(
         bridge: *mut RawBridge,
         source: u64,
         request_id: u64,
         id: u64,
         view: *mut *mut RawView,
     ) -> i32;
-    pub(super) fn elaris_ladybird_exit_web_fullscreen(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_create_private_view(
+    pub(super) fn antheos_ladybird_exit_web_fullscreen(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_create_private_view(
         bridge: *mut RawBridge,
         id: u64,
         view: *mut *mut RawView,
     ) -> i32;
-    pub(super) fn elaris_ladybird_reset_private_session(bridge: *mut RawBridge) -> i32;
-    pub(super) fn elaris_ladybird_set_autoplay(
+    pub(super) fn antheos_ladybird_reset_private_session(bridge: *mut RawBridge) -> i32;
+    pub(super) fn antheos_ladybird_set_autoplay(
         bridge: *mut RawBridge,
         default_policy: i32,
         json: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_force_dark(
+    pub(super) fn antheos_ladybird_set_force_dark(
         bridge: *mut RawBridge,
         enabled: i32,
         site_overrides_json: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_private_force_dark(
+    pub(super) fn antheos_ladybird_set_private_force_dark(
         bridge: *mut RawBridge,
         enabled: i32,
         site_overrides_json: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_content_blocking(
+    pub(super) fn antheos_ladybird_set_content_blocking(
         bridge: *mut RawBridge,
         enabled: i32,
         json: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_add_content_blocker_subscription(
+    pub(super) fn antheos_ladybird_add_content_blocker_subscription(
         bridge: *mut RawBridge,
         url: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_content_blocker_lists(
+    pub(super) fn antheos_ladybird_content_blocker_lists(
         bridge: *mut RawBridge,
         out_json: *mut *mut c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_remove_content_blocker_list(
+    pub(super) fn antheos_ladybird_remove_content_blocker_list(
         bridge: *mut RawBridge,
         identifier: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_import_content_blocker_list(
+    pub(super) fn antheos_ladybird_import_content_blocker_list(
         bridge: *mut RawBridge,
         name: *const c_char,
         contents: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_custom_content_blocker_filters(
+    pub(super) fn antheos_ladybird_set_custom_content_blocker_filters(
         bridge: *mut RawBridge,
         filters: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_processes(
+    pub(super) fn antheos_ladybird_processes(
         bridge: *mut RawBridge,
         out_json: *mut *mut c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_end_process(bridge: *mut RawBridge, child_id: u64) -> i32;
-    pub(super) fn elaris_ladybird_free_string(string: *mut c_char);
-    pub(super) fn elaris_ladybird_clear_browsing_data(
+    pub(super) fn antheos_ladybird_end_process(bridge: *mut RawBridge, child_id: u64) -> i32;
+    pub(super) fn antheos_ladybird_free_string(string: *mut c_char);
+    pub(super) fn antheos_ladybird_clear_browsing_data(
         bridge: *mut RawBridge,
         since_ms: i64,
         flags: i32,
         request_id: u64,
     ) -> i32;
-    pub(super) fn elaris_ladybird_reply_to_external_url(
+    pub(super) fn antheos_ladybird_reply_to_external_url(
         view: *mut RawView,
         request_id: u64,
         open: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_reply_to_passkey(
+    pub(super) fn antheos_ladybird_reply_to_passkey(
         view: *mut RawView,
         request_id: u64,
         choice: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_reply_to_passkey_pin(
+    pub(super) fn antheos_ladybird_reply_to_passkey_pin(
         view: *mut RawView,
         request_id: u64,
         pin: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_accessibility(view: *mut RawView, enabled: i32) -> i32;
-    pub(super) fn elaris_ladybird_accessibility_action(
+    pub(super) fn antheos_ladybird_set_accessibility(view: *mut RawView, enabled: i32) -> i32;
+    pub(super) fn antheos_ladybird_accessibility_action(
         view: *mut RawView,
         node: i64,
         action: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_accessibility_select(
+    pub(super) fn antheos_ladybird_accessibility_select(
         view: *mut RawView,
         node: i64,
         start: i32,
         end: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_reply_to_permission(
+    pub(super) fn antheos_ladybird_reply_to_permission(
         view: *mut RawView,
         request_id: u64,
         choice: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_permission_default(
+    pub(super) fn antheos_ladybird_set_permission_default(
         bridge: *mut RawBridge,
         key: *const c_char,
         blocked: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_permissions(
+    pub(super) fn antheos_ladybird_set_permissions(
         bridge: *mut RawBridge,
         json: *const c_char,
     ) -> i32;
-    pub(super) fn elaris_ladybird_private_site_permission(
+    pub(super) fn antheos_ladybird_private_site_permission(
         view: *mut RawView,
         origin: *const c_char,
         key: *const c_char,
         choice: i32,
         result: *mut i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_set_permission(
+    pub(super) fn antheos_ladybird_set_permission(
         bridge: *mut RawBridge,
         origin: *const c_char,
         key: *const c_char,
         choice: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_reply_to_dialog(
+    pub(super) fn antheos_ladybird_reply_to_dialog(
         view: *mut RawView,
         request_id: u64,
         accepted: i32,
         response: *const u8,
         response_size: usize,
     ) -> i32;
-    pub(super) fn elaris_ladybird_reply_to_picker(
+    pub(super) fn antheos_ladybird_reply_to_picker(
         view: *mut RawView,
         request_id: u64,
         response: *const u8,
         response_size: usize,
     ) -> i32;
-    pub(super) fn elaris_ladybird_preflight_close(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_find_end(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_selected_text(view: *mut RawView, request_id: u64) -> i32;
-    pub(super) fn elaris_ladybird_take_screenshot(view: *mut RawView, full: i32) -> i32;
-    pub(super) fn elaris_ladybird_discard(
+    pub(super) fn antheos_ladybird_preflight_close(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_find_end(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_selected_text(view: *mut RawView, request_id: u64) -> i32;
+    pub(super) fn antheos_ladybird_take_screenshot(view: *mut RawView, full: i32) -> i32;
+    pub(super) fn antheos_ladybird_discard(
         view: *mut RawView,
         memory_pressure: i32,
         force: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_restore_discarded(view: *mut RawView) -> i32;
-    pub(super) fn elaris_ladybird_forget_discarded(view_id: u64);
-    pub(super) fn elaris_ladybird_translate(
+    pub(super) fn antheos_ladybird_restore_discarded(view: *mut RawView) -> i32;
+    pub(super) fn antheos_ladybird_forget_discarded(view_id: u64);
+    pub(super) fn antheos_ladybird_translate(
         view: *mut RawView,
         language: *const c_char,
         download: i32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_edit(
+    pub(super) fn antheos_ladybird_edit(
         view: *mut RawView,
         command: i32,
         bytes: *const u8,
         len: usize,
     ) -> i32;
-    pub(super) fn elaris_ladybird_key_event(view: *mut RawView, event: *const RawKeyEvent) -> i32;
-    pub(super) fn elaris_ladybird_set_focus(view: *mut RawView, focused: i32) -> i32;
-    pub(super) fn elaris_ladybird_set_color_scheme(bridge: *mut RawBridge, dark: i32) -> i32;
-    pub(super) fn elaris_ladybird_set_selection_colors(
+    pub(super) fn antheos_ladybird_key_event(view: *mut RawView, event: *const RawKeyEvent) -> i32;
+    pub(super) fn antheos_ladybird_set_focus(view: *mut RawView, focused: i32) -> i32;
+    pub(super) fn antheos_ladybird_set_color_scheme(bridge: *mut RawBridge, dark: i32) -> i32;
+    pub(super) fn antheos_ladybird_set_selection_colors(
         bridge: *mut RawBridge,
         light: u32,
         dark: u32,
     ) -> i32;
-    pub(super) fn elaris_ladybird_pump(bridge: *mut RawBridge) -> i32;
-    pub(super) fn elaris_ladybird_wait(bridge: *mut RawBridge, timeout_us: i32) -> i32;
-    pub(super) fn elaris_ladybird_create_waker(bridge: *mut RawBridge) -> *mut RawWaker;
-    pub(super) fn elaris_ladybird_wake(waker: *mut RawWaker);
-    pub(super) fn elaris_ladybird_destroy_waker(waker: *mut RawWaker);
-    pub(super) fn elaris_ladybird_destroy_view(view: *mut RawView);
-    pub(super) fn elaris_ladybird_destroy(bridge: *mut RawBridge);
-    pub(super) fn elaris_ladybird_last_error() -> *const c_char;
+    pub(super) fn antheos_ladybird_pump(bridge: *mut RawBridge) -> i32;
+    pub(super) fn antheos_ladybird_wait(bridge: *mut RawBridge, timeout_us: i32) -> i32;
+    pub(super) fn antheos_ladybird_create_waker(bridge: *mut RawBridge) -> *mut RawWaker;
+    pub(super) fn antheos_ladybird_wake(waker: *mut RawWaker);
+    pub(super) fn antheos_ladybird_destroy_waker(waker: *mut RawWaker);
+    pub(super) fn antheos_ladybird_destroy_view(view: *mut RawView);
+    pub(super) fn antheos_ladybird_destroy(bridge: *mut RawBridge);
+    pub(super) fn antheos_ladybird_last_error() -> *const c_char;
 }
 
 pub(super) fn last_error() -> String {
     // SAFETY: C API returns a thread-local NUL-terminated string valid until the next bridge call.
-    let error = unsafe { elaris_ladybird_last_error() };
+    let error = unsafe { antheos_ladybird_last_error() };
     if error.is_null() {
         "Ladybird bridge failed without an error message".to_owned()
     } else {

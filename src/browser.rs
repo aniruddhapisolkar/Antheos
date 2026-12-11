@@ -46,7 +46,7 @@ use crate::tab::{Tab, TabId};
 #[cfg(test)]
 use crate::engine::{Engine, Surface};
 #[cfg(test)]
-use elaris_core::internal::{InternalPage, InternalRoute};
+use antheos_core::internal::{InternalPage, InternalRoute};
 
 #[cfg(test)]
 mod tests;

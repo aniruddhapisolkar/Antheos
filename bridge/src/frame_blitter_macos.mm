@@ -5,7 +5,7 @@
 #import <IOSurface/IOSurface.h>
 #import <Metal/Metal.h>
 
-namespace Elaris {
+namespace Antheos {
 
 // One more than the frame on screen and the frame being drawn, so the next copy rarely waits.
 static constexpr size_t SURFACE_COUNT = 3;

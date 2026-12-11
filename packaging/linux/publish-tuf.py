@@ -16,7 +16,7 @@ from tuf_generation import MAX_GENERATION, U64_MAX, validate_generation
 
 MAX_METADATA = 1024 * 1024
 TARGET = re.compile(
-    r"Elaris-(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+    r"Antheos-(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-(alpha|beta)\.([1-9]\d*))?-linux-(x86_64|aarch64)\.AppImage"
 )
 ROOT_NAME = re.compile(r"(0|[1-9]\d*)\.root\.json")
@@ -351,7 +351,7 @@ def snapshot_targets_version(repository, timestamp):
 
 
 def verify_release(name, sha256, length, repo):
-    version = name.removeprefix("Elaris-").rsplit("-linux-", 1)[0]
+    version = name.removeprefix("Antheos-").rsplit("-linux-", 1)[0]
     tag = "v" + version
     release = json.loads(subprocess.check_output([
         "gh", "api", f"repos/{repo}/releases/tags/{tag}"
@@ -370,11 +370,11 @@ if __name__ == "__main__":
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--arch", choices=["x86_64", "aarch64"], required=True)
     parser.add_argument("--channel", choices=["beta", "stable"], required=True)
-    parser.add_argument("--github-repository", default="elarisbrowser/elaris")
+    parser.add_argument("--github-repository", default="aniruddhapisolkar/Antheos")
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
     if args.publish:
-        if os.environ.get("ELARIS_ENABLE_PUBLIC_UPDATES") != "approved":
+        if os.environ.get("ANTHEOS_ENABLE_PUBLIC_UPDATES") != "approved":
             parser.error("publication requires the protected public-update opt-in")
         publish(
             args.site, args.repository, args.root, args.arch, args.channel,

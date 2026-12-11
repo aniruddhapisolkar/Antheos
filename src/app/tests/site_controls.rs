@@ -6,9 +6,9 @@ use super::*;
 use crate::engine::TabUpdate;
 use crate::site_controls::{SiteControlPresentation, SiteControlsPage};
 use crate::ui::site_permissions::{Panel, content};
-use elaris_core::permissions::{AutoplayPolicy, PermissionKind, PermissionState};
-use elaris_core::settings::SiteForceDark;
-use elaris_ui::{Cx, El, Env, Runtime};
+use antheos_core::permissions::{AutoplayPolicy, PermissionKind, PermissionState};
+use antheos_core::settings::SiteForceDark;
+use antheos_ui::{Cx, El, Env, Runtime};
 
 const ORIGIN: &str = "https://example.com";
 
@@ -30,11 +30,11 @@ fn panel(state: &AppState, _: &mut Cx<AppState>) -> El {
         },
     );
     // Sized by its content, as the popover's root is.
-    elaris_ui::row()
+    antheos_ui::row()
         .w_full()
         .h_full()
         .items_start()
-        .child(elaris_ui::col().key("measured").w(300.0).child(page))
+        .child(antheos_ui::col().key("measured").w(300.0).child(page))
 }
 
 fn open() -> Runtime<AppState> {

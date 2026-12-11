@@ -5,9 +5,11 @@
 //! Pages compose these instead of styling their own surfaces, so every page keeps the same
 //! edges, spacing and type. All measurements come from the `PAGE_*` tokens in the theme.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{Align, El, GrowthSpec, Icon, Key, TextEdit, col, el, icon, row, text, text_input};
-use elaris_ui_kit::Kit;
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{
+    Align, El, GrowthSpec, Icon, Key, TextEdit, col, el, icon, row, text, text_input,
+};
+use antheos_ui_kit::Kit;
 
 use crate::app::AppState;
 use crate::ui::theme::{self, Theme};

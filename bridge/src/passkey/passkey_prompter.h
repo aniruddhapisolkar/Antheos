@@ -14,7 +14,7 @@
 #include <optional>
 #include <string>
 
-namespace Elaris {
+namespace Antheos {
 
 // TODO(passkeys): this only draws Ladybird's own passkeys. iCloud Keychain passkeys need Apple's browser entitlement
 // and a separate AuthenticationServices backend; see docs/passkeys.md.
@@ -95,4 +95,4 @@ class PasskeyPrompter {
     uint64_t m_next_id{};
 };
 
-} // namespace Elaris
+} // namespace Antheos

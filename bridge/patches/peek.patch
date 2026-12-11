@@ -5,7 +5,7 @@
                  return HTML::prepare_navigation_from_document(*document, url.release_value(), element.hyperlink_referrer_policy());
              };
 -            if (button == UIEvents::MouseButton::Primary && (modifiers & UIEvents::Mod_PlatformCtrl) != 0) {
-+            // Send a plain Shift-click to the browser process, which opens Elaris Peek.
++            // Send a plain Shift-click to the browser process, which opens Antheos Peek.
 +            auto const peek = modifiers == UIEvents::Mod_Shift && !element.is_editable_or_editing_host();
 +            if (button == UIEvents::MouseButton::Primary && ((modifiers & UIEvents::Mod_PlatformCtrl) != 0 || peek)) {
                  m_navigable->page().client().page_did_click_link(navigation(), link->get_attribute_value(HTML::AttributeNames::target).to_byte_string(), modifiers);
@@ -44,7 +44,7 @@
 +    }
 +    if (modifiers == Web::UIEvents::Mod_Shift) {
 +        if (view().take_input_to_open_link_in_new_tab({}, *this))
-+            view().open_navigation_in_new_tab(verified_navigation.release_value(), Elaris::peek_disposition);
++            view().open_navigation_in_new_tab(verified_navigation.release_value(), Antheos::peek_disposition);
          return;
      }
      auto open_in_background = modifiers == Web::UIEvents::Mod_PlatformCtrl;

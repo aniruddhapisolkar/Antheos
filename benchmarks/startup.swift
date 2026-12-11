@@ -14,17 +14,17 @@ func fail(_ message: String) -> Never {
 }
 
 guard (CommandLine.arguments.count == 4
-       || (CommandLine.arguments.count == 6 && CommandLine.arguments[4] == "--reuse-elaris-profile")),
+       || (CommandLine.arguments.count == 6 && CommandLine.arguments[4] == "--reuse-antheos-profile")),
       let repetitions = Int(CommandLine.arguments[3]), repetitions > 0 else {
-    fail("usage: startup <elaris.app> <ladybird.app> <repetitions> [--reuse-elaris-profile <directory>]")
+    fail("usage: startup <antheos.app> <ladybird.app> <repetitions> [--reuse-antheos-profile <directory>]")
 }
 
-let reusedElarisProfile = CommandLine.arguments.count == 6
+let reusedAntheosProfile = CommandLine.arguments.count == 6
     ? URL(fileURLWithPath: CommandLine.arguments[5], isDirectory: true)
     : nil
 
 let targets = [
-    Target(label: "Elaris", bundlePath: CommandLine.arguments[1], processName: "elaris"),
+    Target(label: "Antheos", bundlePath: CommandLine.arguments[1], processName: "antheos"),
     Target(label: "Ladybird", bundlePath: CommandLine.arguments[2], processName: "ladybird"),
 ]
 
@@ -41,15 +41,15 @@ func visibleWindowPIDs(named processName: String) -> Set<pid_t> {
     })
 }
 
-func measure(_ target: Target, run: Int, reusedElarisProfile: URL?) -> Double {
+func measure(_ target: Target, run: Int, reusedAntheosProfile: URL?) -> Double {
     let baseline = visibleWindowPIDs(named: target.processName)
     let profile: URL
     let keepsProfile: Bool
-    if target.label == "Elaris", let reusedElarisProfile {
-        profile = reusedElarisProfile
+    if target.label == "Antheos", let reusedAntheosProfile {
+        profile = reusedAntheosProfile
         keepsProfile = true
     } else {
-        profile = FileManager.default.temporaryDirectory.appendingPathComponent("elaris-startup-\(UUID().uuidString)", isDirectory: true)
+        profile = FileManager.default.temporaryDirectory.appendingPathComponent("antheos-startup-\(UUID().uuidString)", isDirectory: true)
         keepsProfile = false
     }
     do {
@@ -61,8 +61,8 @@ func measure(_ target: Target, run: Int, reusedElarisProfile: URL?) -> Double {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/open")
     var arguments = ["-n", "-a", target.bundlePath, "--env", "HOME=\(profile.path)"]
-    if target.label == "Elaris" {
-        arguments += ["--env", "ELARIS_DATA_DIR=\(profile.path)", "--env", "ELARIS_LADYBIRD_PROFILE_DIR=\(profile.path)/ladybird"]
+    if target.label == "Antheos" {
+        arguments += ["--env", "ANTHEOS_DATA_DIR=\(profile.path)", "--env", "ANTHEOS_LADYBIRD_PROFILE_DIR=\(profile.path)/ladybird"]
     }
     process.arguments = arguments
 
@@ -103,7 +103,7 @@ func measure(_ target: Target, run: Int, reusedElarisProfile: URL?) -> Double {
 print("browser,run,seconds")
 for run in 1...repetitions {
     for target in targets {
-        _ = measure(target, run: run, reusedElarisProfile: reusedElarisProfile)
+        _ = measure(target, run: run, reusedAntheosProfile: reusedAntheosProfile)
         usleep(500_000)
     }
 }

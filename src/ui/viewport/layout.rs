@@ -12,7 +12,7 @@ use crate::app::AppState;
 use crate::browser::split;
 use crate::tab::TabId;
 use crate::ui::theme::{self, Theme};
-use elaris_ui::{El, el};
+use antheos_ui::{El, el};
 
 /// The container's padding holds the page in from the window's edges, the sidebar being the
 /// edge it sits against; the page's own element clips to rounded corners and takes input in the page's
@@ -40,9 +40,9 @@ pub(crate) fn view(
         state.page_inset()
     };
     let radius = if fullscreen { 0.0 } else { state.page_radius() };
-    let viewport = elaris_ui::row()
+    let viewport = antheos_ui::row()
         .key("viewport-container")
-        .diagnostic_animation_source(elaris_ui::MotionSource::Viewport)
+        .diagnostic_animation_source(antheos_ui::MotionSource::Viewport)
         .grow(1.0)
         // Its size comes from the window, never from the frame inside: otherwise the last
         // frame holds it open and a narrower window never reaches the page.
@@ -73,7 +73,7 @@ pub(crate) fn view(
     let panes = state.browser.visible_tabs();
     let preview = state.split_preview;
     let split = state.browser.displayed_split();
-    let layout = elaris_ui::row()
+    let layout = antheos_ui::row()
         .key("page-layout")
         .w_full()
         .h_full()
@@ -108,7 +108,7 @@ pub(crate) fn view(
             .radius(radius)
             // A page replaces another at once, as in a tab switch. An animated update, such as
             // the sidebar rows closing, must not fade the old pane out and the new one in.
-            .transition(elaris_ui::Transition::none());
+            .transition(antheos_ui::Transition::none());
         let surface = id
             .and_then(|id| state.browser.tab(id))
             .filter(|tab| !tab.is_internal())
@@ -228,7 +228,7 @@ pub(crate) fn view(
                 .children(page_preview),
         );
     }
-    let mut grid = elaris_ui::col()
+    let mut grid = antheos_ui::col()
         .key("split-grid")
         .w_full()
         .h_full()
@@ -240,7 +240,7 @@ pub(crate) fn view(
         let start = range.start;
         let row_rects = &rects[range.clone()];
         let row_panes = &panes[range];
-        let mut grid_row = elaris_ui::row()
+        let mut grid_row = antheos_ui::row()
             .key(format!("split-grid-row-{row_index}"))
             .w_full()
             .h(0.0)
@@ -302,7 +302,7 @@ fn pane_content(
     radius: f32,
     theme: &Theme,
 ) -> (El, bool) {
-    #[cfg(any(elaris_ui = "macos", elaris_ui = "linux"))]
+    #[cfg(any(antheos_ui = "macos", antheos_ui = "linux"))]
     // The surface cuts a hole in the pane, so it waits for the first frame; until then the
     // pane's own fill shows rather than the window behind it.
     if let Some(gpu) = surface
@@ -318,14 +318,14 @@ fn pane_content(
         // A native surface already clips to its own radius. An additional rounded
         // clip multiplies its edge coverage and leaves dark fringes along the cutout.
         return (
-            pane.native_surface(gpu.native(), elaris_ui::SurfaceFit::Fill)
+            pane.native_surface(gpu.native(), antheos_ui::SurfaceFit::Fill)
                 .child(child.clip_rounded(radius)),
             false,
         );
     }
     let pane = pane.continuous_corners().clip_rounded(radius);
     let content = match surface {
-        #[cfg(any(elaris_ui = "macos", elaris_ui = "linux"))]
+        #[cfg(any(antheos_ui = "macos", antheos_ui = "linux"))]
         Some(surface) if surface.gpu.is_some() => pane.child(child),
         Some(surface) => page_surface(pane, surface).child(child),
         None => pane.child(child),

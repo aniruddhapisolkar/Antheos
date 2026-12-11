@@ -16,7 +16,7 @@ from xml.etree import ElementTree
 NS = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
 LIMIT = 1024 * 1024
 VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:alpha|beta)\.[1-9]\d*)?")
-NAME = re.compile(r"Elaris-(.+)-macos-arm64\.dmg")
+NAME = re.compile(r"Antheos-(.+)-macos-arm64\.dmg")
 
 
 def feed_entry(source):
@@ -38,7 +38,7 @@ def feed_entry(source):
 
 
 def validate_dmg_bundle(dmg, version, build, feed_url, public_key):
-    with tempfile.TemporaryDirectory(prefix="elaris-dmg-check-") as directory:
+    with tempfile.TemporaryDirectory(prefix="antheos-dmg-check-") as directory:
         mount = Path(directory) / "mount"
         mount.mkdir()
         subprocess.run([
@@ -46,16 +46,16 @@ def validate_dmg_bundle(dmg, version, build, feed_url, public_key):
             "-mountpoint", mount, dmg,
         ], check=True, stdout=subprocess.DEVNULL)
         try:
-            app = mount / "Elaris.app"
+            app = mount / "Antheos.app"
             subprocess.run(["codesign", "--verify", "--deep", "--strict", app], check=True)
             info_path = app / "Contents/Info.plist"
             with info_path.open("rb") as file:
                 info = plistlib.load(file)
             if (
-                info.get("CFBundleIdentifier") != "org.elarisbrowser.Elaris"
+                info.get("CFBundleIdentifier") != "io.github.aniruddhapisolkar.Antheos"
                 or info.get("CFBundleShortVersionString") != version
                 or info.get("CFBundleVersion") != ".".join(map(str, build))
-                or info.get("ElarisVersion") != version
+                or info.get("AntheosVersion") != version
                 or info.get("SUFeedURL") != feed_url
                 or info.get("SUPublicEDKey") != public_key
             ):
@@ -78,10 +78,10 @@ def verify_release_asset(tag, name, expected_digest, expected_size, repository):
 def validate_public_url(value):
     parsed = urlsplit(value)
     if (
-        parsed.scheme != "https" or parsed.netloc != "elarisbrowser.github.io"
+        parsed.scheme != "https" or parsed.netloc != "aniruddhapisolkar.github.io"
         or parsed.username or parsed.password or parsed.query or parsed.fragment
     ):
-        raise ValueError("Expected the stable HTTPS Elaris GitHub Pages appcast URL")
+        raise ValueError("Expected the stable HTTPS Antheos GitHub Pages appcast URL")
 
 
 def public_key_for_private_key(path):
@@ -131,12 +131,12 @@ def publish(site, feed, dmg, sdk, key, public_key, feed_url, bundle_public_key, 
     if channel == "beta" and "-alpha." in version:
         raise ValueError("Beta feed cannot contain an alpha release")
 
-    if not dmg.is_file() or dmg.name != f"Elaris-{version}-macos-arm64.dmg":
+    if not dmg.is_file() or dmg.name != f"Antheos-{version}-macos-arm64.dmg":
         raise ValueError("The exact versioned macOS DMG is required")
-    if repository != "elarisbrowser/elaris":
+    if repository != "aniruddhapisolkar/Antheos":
         raise ValueError("Unexpected GitHub Release repository")
     expected_feed_url = (
-        f"https://elarisbrowser.github.io/elaris/updates/macos/arm64/{channel}/appcast.xml"
+        f"https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/{channel}/appcast.xml"
     )
     if feed_url != expected_feed_url:
         raise ValueError("Unexpected Sparkle feed URL")
@@ -147,7 +147,7 @@ def publish(site, feed, dmg, sdk, key, public_key, feed_url, bundle_public_key, 
     verify(dmg, enclosure[NS + "edSignature"])
     release_channel = "beta" if "-beta." in version else "stable"
     if bundle_feed_url != (
-        f"https://elarisbrowser.github.io/elaris/updates/macos/arm64/{release_channel}/appcast.xml"
+        f"https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/{release_channel}/appcast.xml"
     ):
         raise ValueError("DMG embeds an unexpected release-channel feed")
     if len(base64.b64decode(bundle_public_key, validate=True)) != 32:
@@ -191,7 +191,7 @@ def main():
     parser.add_argument("--bundle-feed-url", required=True)
     parser.add_argument("--channel", choices=["beta", "stable"], required=True)
     parser.add_argument("--site", required=True, type=Path)
-    parser.add_argument("--repository", default="elarisbrowser/elaris")
+    parser.add_argument("--repository", default="aniruddhapisolkar/Antheos")
     args = parser.parse_args()
     publish(
         args.site, args.feed, args.dmg, args.sdk, args.key, args.public_key,

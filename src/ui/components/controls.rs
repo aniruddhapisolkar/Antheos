@@ -3,8 +3,8 @@
 //! The interface's shared control shapes: square icon buttons, and full-width rows that tabs and
 //! sidebar buttons share.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Color, El, Icon, Transition, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Color, El, Icon, Transition, el, icon, row, text};
 
 use super::hover_highlight;
 use crate::ui::icons;
@@ -70,8 +70,8 @@ pub(crate) fn confirm_glyph(
     reduced: bool,
 ) -> El {
     if confirmed {
-        elaris_ui::canvas(
-            elaris_ui::Shape::new()
+        antheos_ui::canvas(
+            antheos_ui::Shape::new()
                 .stroke(icons::TICK.to_vec(), theme::TICK_STROKE, theme.icon)
                 .view_box(theme::ICON, theme::ICON),
         )

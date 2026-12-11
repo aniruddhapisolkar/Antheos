@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""Small developer command wrapper for Elaris and upstream Ladybird."""
+"""Small developer command wrapper for Antheos and upstream Ladybird."""
 
 import argparse
 from pathlib import Path
 import subprocess
 import sys
 
-from elaris_cli import adopt_rune, clean, cpp, desktop, engine, linux, macos_sign, patches, pin, project, ui
+from antheos_cli import adopt_rune, clean, cpp, desktop, engine, linux, macos_sign, patches, pin, project, ui
 
 
 if sys.version_info < (3, 9):
-    raise SystemExit("elaris: Python 3.9 or newer is required")
+    raise SystemExit("antheos: Python 3.9 or newer is required")
 
 EXAMPLES = """\
 examples:
-  ./elaris setup --ui --run    set up and open the interface without Ladybird
-  ./elaris setup --run         set up, build, and launch the full browser
-  ./elaris run example.com     build if needed, then open a page
-  ./elaris run --verbose       stream build and application logs
-  ./elaris check               format, lint, and test
-  ./elaris clean               remove build and target folders
+  ./antheos setup --ui --run    set up and open the interface without Ladybird
+  ./antheos setup --run         set up, build, and launch the full browser
+  ./antheos run example.com     build if needed, then open a page
+  ./antheos run --verbose       stream build and application logs
+  ./antheos check               format, lint, and test
+  ./antheos clean               remove build and target folders
 
-Run './elaris <command> --help' for a command's options.
-Global options go before the command, for example './elaris --verbose build'. The run command
+Run './antheos <command> --help' for a command's options.
+Global options go before the command, for example './antheos --verbose build'. The run command
 also accepts --verbose after the command.
 Set NO_COLOR=1 to turn off colour. Build logs are kept in build/logs/.
 """
@@ -40,8 +40,8 @@ def run_bench(args: argparse.Namespace) -> None:
 
 def parser() -> argparse.ArgumentParser:
     cli = argparse.ArgumentParser(
-        prog="./elaris",
-        description="Developer commands for Elaris",
+        prog="./antheos",
+        description="Developer commands for Antheos",
         epilog=EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -85,7 +85,7 @@ def main() -> None:
     except SystemExit as error:
         # Command failures pass a message; print it in the same style as every other error.
         if isinstance(error.code, str):
-            ui.error(error.code.removeprefix("elaris: "))
+            ui.error(error.code.removeprefix("antheos: "))
             raise SystemExit(1) from None
         raise
 

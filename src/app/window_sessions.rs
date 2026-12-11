@@ -22,7 +22,7 @@ fn last_closed_window() -> std::sync::MutexGuard<'static, Option<u64>> {
 pub(super) fn send_session_registry_snapshot(registry: &BTreeMap<u64, Session>, storage: &Storage) {
     let sessions = registry.values().cloned().collect();
     if let Err(error) = storage.save_sessions_for_launch(sessions, true) {
-        eprintln!("Elaris: {error}");
+        eprintln!("Antheos: {error}");
     }
 }
 

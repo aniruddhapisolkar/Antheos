@@ -29,11 +29,11 @@ use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use elaris::ladybird::{Favicon, KeyEvent, MediaAction, MouseEvent};
-use elaris_core::downloads::{DownloadId, Request as DownloadRequest, Update as DownloadUpdate};
-use elaris_core::permissions::{PermissionKind, PermissionState};
-use elaris_core::settings::SiteForceDark;
-use elaris_ui::Pixels;
+use antheos::ladybird::{Favicon, KeyEvent, MediaAction, MouseEvent};
+use antheos_core::downloads::{DownloadId, Request as DownloadRequest, Update as DownloadUpdate};
+use antheos_core::permissions::{PermissionKind, PermissionState};
+use antheos_core::settings::SiteForceDark;
+use antheos_ui::Pixels;
 
 use crate::tab::TabId;
 
@@ -114,7 +114,7 @@ impl Default for Surface {
 
 impl Surface {
     /// Whether the surface can show its frames in a layer the window server composites (macOS,
-    /// unless `ELARIS_REMOTE_LAYERS=0`; a Wayland subsurface on Linux): each frame reaches the screen on the next refresh, with no
+    /// unless `ANTHEOS_REMOTE_LAYERS=0`; a Wayland subsurface on Linux): each frame reaches the screen on the next refresh, with no
     /// copy and no redraw of the window's.
     pub(crate) fn hosts_layer(&self) -> bool {
         #[cfg(target_os = "macos")]
@@ -131,14 +131,14 @@ impl Surface {
 
     /// What the page painted at its edges as of its last sampled frame, for the pane to show
     /// wherever the page has yet to fill it, falling back to `fallback`.
-    pub(crate) fn background_or(&self, fallback: elaris_ui::Color) -> elaris_ui::Color {
+    pub(crate) fn background_or(&self, fallback: antheos_ui::Color) -> antheos_ui::Color {
         let packed = self.background.load(Ordering::Relaxed);
         if packed == 0 {
             return fallback;
         }
         let [_, r, g, b] = packed.to_be_bytes();
-        let channel = |value: u8| elaris_ui::color::srgb_decode(f32::from(value) / 255.0);
-        elaris_ui::Color {
+        let channel = |value: u8| antheos_ui::color::srgb_decode(f32::from(value) / 255.0);
+        antheos_ui::Color {
             r: channel(r),
             g: channel(g),
             b: channel(b),
@@ -198,13 +198,13 @@ static PROCESS_ENGINE: OnceLock<Result<Engine, String>> = OnceLock::new();
 pub(crate) enum Command {
     /// Creates the tab's view, which shows its frames in the surface and paces them to the
     /// display. The flag opens it in the shared private session.
-    Open(TabId, Surface, bool, elaris::ladybird::DisplayMetadata),
+    Open(TabId, Surface, bool, antheos::ladybird::DisplayMetadata),
     AdoptPopup {
         source: TabId,
         request: u64,
         tab: TabId,
         surface: Surface,
-        display: elaris::ladybird::DisplayMetadata,
+        display: antheos::ladybird::DisplayMetadata,
     },
     View(TabId, ViewCommand),
     /// Destroys the tab's view. Nothing more is reported for it.
@@ -226,13 +226,13 @@ pub(crate) enum Command {
         dark: u32,
     },
     /// Paces these tabs' views to the display their window is on.
-    SetDisplay(Vec<TabId>, elaris::ladybird::DisplayMetadata),
+    SetDisplay(Vec<TabId>, antheos::ladybird::DisplayMetadata),
     /// Changes the native destination for subsequent downloads.
     SetDownloadDirectory(Option<std::path::PathBuf>),
     /// Replaces the autoplay default and its site exceptions.
     SetAutoplay(
-        elaris_core::permissions::AutoplayPolicy,
-        Vec<(String, elaris_core::permissions::AutoplayPolicy)>,
+        antheos_core::permissions::AutoplayPolicy,
+        Vec<(String, antheos_core::permissions::AutoplayPolicy)>,
     ),
     /// Replaces the global force-dark setting and the saved host overrides.
     SetForceDark(bool, Vec<(String, bool)>),
@@ -259,18 +259,18 @@ pub(crate) enum Command {
     /// Replaces the user's custom content-blocker rules.
     SetCustomContentBlockerFilters(String),
     /// Clears engine data last used at or after the Unix millisecond time, or for all time.
-    ClearBrowsingData(Option<i64>, elaris::ladybird::BrowsingData),
+    ClearBrowsingData(Option<i64>, antheos::ladybird::BrowsingData),
     /// Clears the HTTP cache and reloads the tab without cached resources when it completes.
     ClearCacheAndReload(TabId),
     #[cfg(feature = "ladybird-bridge")]
-    ClearOnQuit(elaris::ladybird::BrowsingData, QuitCleanupReply),
+    ClearOnQuit(antheos::ladybird::BrowsingData, QuitCleanupReply),
     #[cfg(feature = "ladybird-bridge")]
-    SetPermissions(elaris_core::permissions::PermissionStore),
-    SetPermissionDefault(elaris_core::permissions::PermissionKind, bool),
+    SetPermissions(antheos_core::permissions::PermissionStore),
+    SetPermissionDefault(antheos_core::permissions::PermissionKind, bool),
     SetPermission(
         String,
-        elaris_core::permissions::PermissionKind,
-        elaris_core::permissions::PermissionState,
+        antheos_core::permissions::PermissionKind,
+        antheos_core::permissions::PermissionState,
     ),
     /// Reads or changes site permissions in the private session of this tab.
     PrivateSitePermissions(TabId, String, PrivatePermissionChange),
@@ -338,9 +338,9 @@ pub(crate) enum ViewCommand {
         scale: f64,
     },
     Mouse(MouseEvent),
-    Pinch(elaris::ladybird::PinchEvent),
+    Pinch(antheos::ladybird::PinchEvent),
     Key(KeyEvent),
-    Edit(elaris::ladybird::Edit),
+    Edit(antheos::ladybird::Edit),
     LoadPrepared {
         source: TabId,
         request: u64,
@@ -395,7 +395,7 @@ pub(crate) enum ViewCommand {
     },
     ReplyToPasskey {
         request_id: u64,
-        answer: elaris::ladybird::PasskeyAnswer,
+        answer: antheos::ladybird::PasskeyAnswer,
     },
     ReplyToPermission {
         request_id: u64,
@@ -478,10 +478,10 @@ pub(crate) enum Update {
     /// The image a page menu was opened on, to copy to the clipboard.
     ContextImage(TabId, Favicon),
     Peek(TabId, String, u64),
-    ContextMenu(TabId, elaris::ladybird::PageMenu),
+    ContextMenu(TabId, antheos::ladybird::PageMenu),
     Clipboard(TabId, String),
     CloseDecision(TabId, bool),
-    FormPicker(TabId, Option<(u64, elaris::ladybird::FormPicker)>),
+    FormPicker(TabId, Option<(u64, antheos::ladybird::FormPicker)>),
     Download(DownloadId, DownloadUpdate),
     DownloadStartFailed(DownloadId, String),
     DownloadActionFailed(DownloadId, String),
@@ -492,11 +492,11 @@ pub(crate) enum Update {
     ContentBlockerRulesRejected(String),
     PermissionSaved(
         String,
-        elaris_core::permissions::PermissionKind,
-        elaris_core::permissions::PermissionState,
+        antheos_core::permissions::PermissionKind,
+        antheos_core::permissions::PermissionState,
     ),
     /// The engine's processes, for the Task Manager in this tab.
-    Processes(TabId, Result<Vec<elaris_core::processes::Process>, String>),
+    Processes(TabId, Result<Vec<antheos_core::processes::Process>, String>),
     /// A process the Task Manager in this tab asked to end could not be ended.
     EndProcessFailed(TabId, String),
     /// The engine could not start or stopped; no tab will hear from it again.
@@ -511,7 +511,7 @@ pub(crate) enum ContentBlockerListAction {
     ListRemoved,
 }
 
-pub(crate) type CustomContentBlockerList = elaris::ladybird::CustomContentBlockerList;
+pub(crate) type CustomContentBlockerList = antheos::ladybird::CustomContentBlockerList;
 
 #[derive(Debug)]
 pub(crate) struct CustomContentBlockerListsUpdate {
@@ -569,22 +569,22 @@ pub(crate) enum TabUpdate {
         back: bool,
         forward: bool,
     },
-    NavigationItems(Vec<elaris::ladybird::NavigationItem>),
+    NavigationItems(Vec<antheos::ladybird::NavigationItem>),
     LoadError(String),
     HoveredLink(String),
     Tooltip(String),
     Cursor(String),
-    PageDialog(Option<elaris::ladybird::PageDialog>),
-    PermissionPrompt(Option<elaris::ladybird::PermissionPrompt>),
+    PageDialog(Option<antheos::ladybird::PageDialog>),
+    PermissionPrompt(Option<antheos::ladybird::PermissionPrompt>),
     PrivateSitePermissions(String, [PermissionState; PermissionKind::ALL.len()]),
     PrivateSiteForceDark(String, SiteForceDark),
-    ExternalUrl(Option<elaris::ladybird::ExternalUrl>),
-    Passkey(Option<elaris::ladybird::PasskeyPrompt>),
-    Accessibility(elaris::ladybird::AccessibilityEvent),
+    ExternalUrl(Option<antheos::ladybird::ExternalUrl>),
+    Passkey(Option<antheos::ladybird::PasskeyPrompt>),
+    Accessibility(antheos::ladybird::AccessibilityEvent),
     WebFullscreen(bool),
     PlayingAudio(bool),
-    Crashed(Option<elaris::ladybird::Crash>),
-    Translation(elaris::ladybird::Translation),
+    Crashed(Option<antheos::ladybird::Crash>),
+    Translation(antheos::ladybird::Translation),
     /// Whether Ladybird kept what the tab holds, so its view may close, and if not, its reasons.
     Slept {
         kept: bool,
@@ -598,7 +598,7 @@ pub(crate) enum TabUpdate {
     },
     /// The Compositor shows the page's frames in this CoreAnimation context (0: no longer).
     RemoteLayer(u64),
-    PermissionUse(elaris_core::permissions::PermissionKind, bool),
+    PermissionUse(antheos_core::permissions::PermissionKind, bool),
     Error(String),
 }
 
@@ -661,7 +661,7 @@ impl Engine {
             .clone()
     }
 
-    pub(crate) fn clear_on_quit(data: elaris::ladybird::BrowsingData) -> Result<(), String> {
+    pub(crate) fn clear_on_quit(data: antheos::ladybird::BrowsingData) -> Result<(), String> {
         #[cfg(feature = "ladybird-bridge")]
         {
             let engine = PROCESS_ENGINE

@@ -4,10 +4,10 @@
 //! last told about it. The browser owns every tab and is the only one to change them.
 
 use crate::engine::{FindResult, Surface, TabUpdate, Thumbnail};
-use elaris_core::internal::InternalRoute;
-use elaris_core::permissions::{PermissionKind, PermissionState, PermissionStore};
-use elaris_core::settings::SiteForceDark;
-use elaris_ui::Pixels;
+use antheos_core::internal::InternalRoute;
+use antheos_core::permissions::{PermissionKind, PermissionState, PermissionStore};
+use antheos_core::settings::SiteForceDark;
+use antheos_ui::Pixels;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -111,34 +111,34 @@ pub(crate) struct Tab {
     /// Whether the hovered-link bubble has moved to the right to stay clear of the pointer.
     pub(crate) hovered_link_right: bool,
     pub(crate) tooltip: String,
-    pub(crate) page_cursor: elaris_ui::Cursor,
+    pub(crate) page_cursor: antheos_ui::Cursor,
     pub(crate) page_dialog: Option<PageDialog>,
-    pub(crate) permission_prompt: Option<elaris::ladybird::PermissionPrompt>,
+    pub(crate) permission_prompt: Option<antheos::ladybird::PermissionPrompt>,
     /// Read-back for the open private Site Control Centre, never written to storage.
     pub(crate) private_site_permissions: Option<[PermissionState; PermissionKind::ALL.len()]>,
     /// Read-back for the private site's temporary force-dark choice.
     pub(crate) private_site_force_dark: SiteForceDark,
-    pub(crate) external_url: Option<elaris::ladybird::ExternalUrl>,
+    pub(crate) external_url: Option<antheos::ladybird::ExternalUrl>,
     /// The step of a site's passkey ceremony that waits for the user.
     pub(crate) passkey: Option<crate::passkey::PasskeyState>,
     /// Accessibility reports not yet applied; the browser applies them with the page zoom.
-    pub(crate) accessibility_events: Vec<elaris::ladybird::AccessibilityEvent>,
+    pub(crate) accessibility_events: Vec<antheos::ladybird::AccessibilityEvent>,
     pub(crate) accessibility: crate::page_accessibility::PageAccessibility,
     pub(crate) web_fullscreen: bool,
     pub(crate) playing_audio: bool,
     /// The user muted the tab. The engine forgets it with the view, so each new view gets it again.
     pub(crate) muted: bool,
     /// The page's process crashed or ran out of memory; a reload recovers it.
-    pub(crate) crash: Option<elaris::ladybird::Crash>,
+    pub(crate) crash: Option<antheos::ladybird::Crash>,
     /// When a crash last reloaded this page by itself, so a page that keeps crashing isn't
     /// reloaded in a loop.
     pub(crate) crash_reloaded: Option<std::time::Instant>,
     /// What the page can be translated into.
-    pub(crate) translation: elaris::ladybird::Translation,
+    pub(crate) translation: antheos::ladybird::Translation,
     /// Memory Saver closed the page's view; it loads again when next shown.
     pub(crate) asleep: bool,
     /// Why Ladybird last kept the tab loaded when asked to put it to sleep, until it is next shown.
-    pub(crate) kept_awake: Vec<elaris_memory_saver::AwakeReason>,
+    pub(crate) kept_awake: Vec<antheos_memory_saver::AwakeReason>,
     /// When the tab was last shown, from which Memory Saver judges how idle it is.
     pub(crate) last_seen: std::time::Instant,
     pub(crate) permissions_in_use: [bool; PermissionKind::ALL.len()],
@@ -152,7 +152,7 @@ pub(crate) struct Tab {
     /// tab with no address to edit keeps it; a New Tab starts with it showing.
     pub(crate) omnibox_open: bool,
     pub(crate) zoom_override: Option<u16>,
-    pub(crate) navigation_items: Vec<elaris::ladybird::NavigationItem>,
+    pub(crate) navigation_items: Vec<antheos::ladybird::NavigationItem>,
     pub(crate) can_go_back: bool,
     pub(crate) can_go_forward: bool,
     /// The query and latest acknowledged Ladybird result for this tab.
@@ -199,8 +199,8 @@ pub(crate) struct Applied {
 }
 
 pub(crate) struct PageDialog {
-    pub(crate) request: elaris::ladybird::PageDialog,
-    pub(crate) response: elaris_ui::TextEdit,
+    pub(crate) request: antheos::ladybird::PageDialog,
+    pub(crate) response: antheos_ui::TextEdit,
 }
 
 impl Tab {
@@ -218,7 +218,7 @@ impl Tab {
             hovered_link: String::new(),
             hovered_link_right: false,
             tooltip: String::new(),
-            page_cursor: elaris_ui::Cursor::Default,
+            page_cursor: antheos_ui::Cursor::Default,
             page_dialog: None,
             permission_prompt: None,
             private_site_permissions: None,
@@ -277,7 +277,7 @@ impl Tab {
             hovered_link: String::new(),
             hovered_link_right: false,
             tooltip: String::new(),
-            page_cursor: elaris_ui::Cursor::Default,
+            page_cursor: antheos_ui::Cursor::Default,
             page_dialog: None,
             permission_prompt: None,
             private_site_permissions: None,
@@ -407,7 +407,7 @@ impl Tab {
     pub(crate) fn label(&self) -> &str {
         match (self.title.trim(), self.url.as_str()) {
             ("", "" | "about:blank") => "New Tab",
-            ("", url) => elaris_core::address::compact_address(url),
+            ("", url) => antheos_core::address::compact_address(url),
             (title, _) => title,
         }
     }
@@ -423,7 +423,7 @@ impl Tab {
         self.hovered_link_right = false;
         self.hovered_link.clear();
         self.tooltip.clear();
-        self.page_cursor = elaris_ui::Cursor::Default;
+        self.page_cursor = antheos_ui::Cursor::Default;
     }
 
     /// Takes in an engine update and reports whether the window should rebuild.
@@ -481,7 +481,7 @@ impl Tab {
             }
             TabUpdate::PageDialog(dialog) => {
                 self.page_dialog = dialog.map(|request| {
-                    let mut response = elaris_ui::TextEdit::default();
+                    let mut response = antheos_ui::TextEdit::default();
                     response.replace_text(request.default_text.clone());
                     PageDialog { request, response }
                 });
@@ -499,7 +499,7 @@ impl Tab {
                     .collect();
             }
             TabUpdate::Cursor(name) => {
-                use elaris_ui::Cursor;
+                use antheos_ui::Cursor;
                 let cursor = match name.as_str() {
                     "Hidden" => Cursor::Hidden,
                     "Crosshair" | "Eyedropper" => Cursor::Crosshair,
@@ -730,7 +730,7 @@ mod tests {
         assert!(tab.sleeping_favicon().is_none());
 
         let favicon = |rgba| {
-            TabUpdate::Favicon(Some(elaris::ladybird::Favicon {
+            TabUpdate::Favicon(Some(antheos::ladybird::Favicon {
                 width: 1,
                 height: 1,
                 rgba,
@@ -796,7 +796,7 @@ mod tests {
     fn a_crash_is_kept_until_a_reload_recovers_the_tab() {
         let mut tab = tab("https://example.com/");
         tab.loading = true;
-        let crash = elaris::ladybird::Crash {
+        let crash = antheos::ladybird::Crash {
             url: "https://example.com/".into(),
             out_of_memory: true,
         };
@@ -824,7 +824,7 @@ mod tests {
         let json = r#"{"offered":true,"translated":false,"items":[
             {"language":"en","label":"Translate to English","checked":false,"download":false,"enabled":true},
             {"language":"de","label":"Download German to Translate…","checked":false,"download":true,"enabled":true}]}"#;
-        let translation: elaris::ladybird::Translation = serde_json::from_str(json).unwrap();
+        let translation: antheos::ladybird::Translation = serde_json::from_str(json).unwrap();
         let mut tab = tab("https://example.fr/");
         tab.update(TabUpdate::Translation(translation));
         assert!(tab.translation.offered && !tab.translation.translated);

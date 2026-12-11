@@ -5,12 +5,12 @@
 
 use std::f32::consts::FRAC_PI_2;
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Color, Drag, El, Key, KeyEvent, Phase, Shadow, Tx, col, el, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Color, Drag, El, Key, KeyEvent, Phase, Shadow, Tx, col, el, row, text};
 
 use super::Change;
 use crate::ui::theme::{self, Theme};
-use elaris_core::appearance::BackgroundColor;
+use antheos_core::appearance::BackgroundColor;
 
 /// Every saturation (across) and brightness (up) of the colour's hue, as wide as its parent and
 /// `height` tall.

@@ -1110,16 +1110,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 
 [[package]]
-name = "elaris"
+name = "antheos"
 version = "0.1.0-alpha.7"
 dependencies = [
  "block2 0.5.1",
- "elaris-bookmark-import",
- "elaris-core",
- "elaris-memory-saver",
- "elaris-ui",
- "elaris-ui-kit",
- "elaris-updater",
+ "antheos-bookmark-import",
+ "antheos-core",
+ "antheos-memory-saver",
+ "antheos-ui",
+ "antheos-ui-kit",
+ "antheos-updater",
  "fontique",
  "libc",
  "objc2 0.5.3",
@@ -1142,10 +1142,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-bookmark-import"
+name = "antheos-bookmark-import"
 version = "0.1.0-alpha.7"
 dependencies = [
- "elaris-core",
+ "antheos-core",
  "plist",
  "rusqlite",
  "serde_json",
@@ -1153,12 +1153,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-core"
+name = "antheos-core"
 version = "0.1.0-alpha.7"
 dependencies = [
  "adblock",
- "elaris-memory-saver",
- "elaris-migrator",
+ "antheos-memory-saver",
+ "antheos-migrator",
  "rusqlite",
  "serde",
  "serde_json",
@@ -1166,11 +1166,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-memory-saver"
+name = "antheos-memory-saver"
 version = "0.1.0-alpha.7"
 
 [[package]]
-name = "elaris-migrator"
+name = "antheos-migrator"
 version = "0.1.0-alpha.7"
 dependencies = [
  "rusqlite",
@@ -1178,7 +1178,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui"
+name = "antheos-ui"
 version = "0.0.1"
 dependencies = [
  "accesskit",
@@ -1195,16 +1195,16 @@ dependencies = [
  "bytemuck",
  "console_error_panic_hook",
  "dioxus-devtools",
- "elaris-ui-core",
- "elaris-ui-edit",
- "elaris-ui-gpu",
- "elaris-ui-image",
- "elaris-ui-media",
- "elaris-ui-motion",
- "elaris-ui-spell",
- "elaris-ui-staging",
- "elaris-ui-taffy",
- "elaris-ui-text",
+ "antheos-ui-core",
+ "antheos-ui-edit",
+ "antheos-ui-gpu",
+ "antheos-ui-image",
+ "antheos-ui-media",
+ "antheos-ui-motion",
+ "antheos-ui-spell",
+ "antheos-ui-staging",
+ "antheos-ui-taffy",
+ "antheos-ui-text",
  "futures-lite",
  "half",
  "image",
@@ -1259,10 +1259,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-core"
+name = "antheos-ui-core"
 version = "0.0.1"
 dependencies = [
- "elaris-ui-motion",
+ "antheos-ui-motion",
  "js-sys",
  "libc",
  "portable-atomic",
@@ -1277,11 +1277,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-edit"
+name = "antheos-ui-edit"
 version = "0.0.1"
 dependencies = [
- "elaris-ui-core",
- "elaris-ui-text",
+ "antheos-ui-core",
+ "antheos-ui-text",
  "js-sys",
  "parley",
  "serde_json",
@@ -1290,14 +1290,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-gpu"
+name = "antheos-ui-gpu"
 version = "0.0.1"
 dependencies = [
  "blake3",
  "bytemuck",
- "elaris-ui-core",
- "elaris-ui-motion",
- "elaris-ui-staging",
+ "antheos-ui-core",
+ "antheos-ui-motion",
+ "antheos-ui-staging",
  "libc",
  "objc2 0.6.5",
  "objc2-core-foundation",
@@ -1317,7 +1317,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-highlights"
+name = "antheos-ui-highlights"
 version = "0.0.1"
 dependencies = [
  "unicode-ident",
@@ -1325,12 +1325,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-image"
+name = "antheos-ui-image"
 version = "0.0.1"
 dependencies = [
  "avif-parse",
  "blake3",
- "elaris-ui-core",
+ "antheos-ui-core",
  "image",
  "js-sys",
  "libc",
@@ -1347,14 +1347,14 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-kit"
+name = "antheos-ui-kit"
 version = "0.0.1"
 dependencies = [
- "elaris-ui",
- "elaris-ui-highlights",
- "elaris-ui-mermaid",
- "elaris-ui-motion",
- "elaris-ui-theme-opencode",
+ "antheos-ui",
+ "antheos-ui-highlights",
+ "antheos-ui-mermaid",
+ "antheos-ui-motion",
+ "antheos-ui-theme-opencode",
  "icu_normalizer",
  "js-sys",
  "miniz_oxide 0.9.1",
@@ -1371,17 +1371,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-media"
+name = "antheos-ui-media"
 version = "0.0.1"
 dependencies = [
  "ash",
  "blake3",
  "block2 0.6.2",
  "bytemuck",
- "elaris-ui-core",
- "elaris-ui-gpu",
- "elaris-ui-image",
- "elaris-ui-staging",
+ "antheos-ui-core",
+ "antheos-ui-gpu",
+ "antheos-ui-image",
+ "antheos-ui-staging",
  "js-sys",
  "libc",
  "objc2 0.6.5",
@@ -1405,24 +1405,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-mermaid"
+name = "antheos-ui-mermaid"
 version = "0.0.1"
 dependencies = [
- "elaris-ui",
+ "antheos-ui",
 ]
 
 [[package]]
-name = "elaris-ui-motion"
+name = "antheos-ui-motion"
 version = "0.1.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
-name = "elaris-ui-spell"
+name = "antheos-ui-spell"
 version = "0.0.1"
 dependencies = [
- "elaris-ui-core",
+ "antheos-ui-core",
  "js-sys",
  "objc2-app-kit 0.3.2",
  "objc2-foundation 0.3.2",
@@ -1437,7 +1437,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-staging"
+name = "antheos-ui-staging"
 version = "0.0.1"
 dependencies = [
  "wgpu",
@@ -1445,7 +1445,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-taffy"
+name = "antheos-ui-taffy"
 version = "0.0.1"
 dependencies = [
  "stacker",
@@ -1453,13 +1453,13 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-text"
+name = "antheos-ui-text"
 version = "0.0.1"
 dependencies = [
  "bytemuck",
- "elaris-ui-core",
- "elaris-ui-image",
- "elaris-ui-motion",
+ "antheos-ui-core",
+ "antheos-ui-image",
+ "antheos-ui-motion",
  "fontique",
  "icu_properties",
  "icu_segmenter",
@@ -1482,16 +1482,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "elaris-ui-theme-opencode"
+name = "antheos-ui-theme-opencode"
 version = "0.0.1"
 dependencies = [
- "elaris-ui",
- "elaris-ui-kit",
+ "antheos-ui",
+ "antheos-ui-kit",
  "serde_json",
 ]
 
 [[package]]
-name = "elaris-updater"
+name = "antheos-updater"
 version = "0.1.0-alpha.7"
 dependencies = [
  "async-trait",

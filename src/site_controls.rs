@@ -2,16 +2,16 @@
 
 //! The presentation data and edits shared by the native and Rune site controls.
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use crate::app::{self, AppState};
 use crate::platform::haptics::{self, Haptic};
 use crate::tab::TabId;
 use crate::ui::theme;
-use elaris_core::permissions::{
+use antheos_core::permissions::{
     AutoplayPolicy, PermissionDecision, PermissionKind, PermissionState, PermissionStore,
 };
-use elaris_core::settings::SiteForceDark;
+use antheos_core::settings::SiteForceDark;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum SiteControlsPage {

@@ -2,8 +2,8 @@
 
 //! The shared frame around every native page: header, optional toolbar and scrolling content.
 
-use elaris_ui::tok::space;
-use elaris_ui::{El, Icon, ScrollSpec, Transition, col, icon, row, text};
+use antheos_ui::tok::space;
+use antheos_ui::{El, Icon, ScrollSpec, Transition, col, icon, row, text};
 
 use crate::ui::components::rule::hairline;
 use crate::ui::icons;

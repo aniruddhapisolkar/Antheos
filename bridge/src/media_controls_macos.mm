@@ -8,7 +8,7 @@
 #import <Cocoa/Cocoa.h>
 #import <MediaPlayer/MediaPlayer.h>
 
-namespace Elaris {
+namespace Antheos {
 
 struct MediaImplementation {
     AK::Function<void(MediaCommand)> on_command;
@@ -77,4 +77,4 @@ void MediaControls::clear_now_playing() {
     });
 }
 
-} // namespace Elaris
+} // namespace Antheos

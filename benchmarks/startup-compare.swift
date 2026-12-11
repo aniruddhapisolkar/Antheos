@@ -120,11 +120,11 @@ func launch(
     process.executableURL = target.executable
     var environment = ProcessInfo.processInfo.environment
     environment["HOME"] = home.path
-    environment["ELARIS_DATA_DIR"] = data.path
-    environment["ELARIS_LADYBIRD_PROFILE_DIR"] = ladybird.path
-    environment["ELARIS_DOWNLOAD_DIR"] = downloads.path
-    environment["ELARIS_STARTUP_PERF"] = "1"
-    environment["ELARIS_STARTUP_PERF_FILE"] = trace.path
+    environment["ANTHEOS_DATA_DIR"] = data.path
+    environment["ANTHEOS_LADYBIRD_PROFILE_DIR"] = ladybird.path
+    environment["ANTHEOS_DOWNLOAD_DIR"] = downloads.path
+    environment["ANTHEOS_STARTUP_PERF"] = "1"
+    environment["ANTHEOS_STARTUP_PERF_FILE"] = trace.path
     process.environment = environment
 
     let started = DispatchTime.now().uptimeNanoseconds
@@ -145,7 +145,7 @@ func launch(
     }
     let visibleMs = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000
 
-    let settleSeconds = Double(ProcessInfo.processInfo.environment["ELARIS_STARTUP_SETTLE_SECONDS"] ?? "5") ?? 5
+    let settleSeconds = Double(ProcessInfo.processInfo.environment["ANTHEOS_STARTUP_SETTLE_SECONDS"] ?? "5") ?? 5
     Thread.sleep(forTimeInterval: max(0, settleSeconds))
     process.terminate()
     let closeDeadline = Date().addingTimeInterval(15)
@@ -183,9 +183,9 @@ func median(_ values: [Double]) -> Double? {
 }
 
 let workload = profileMode == "fresh"
-    ? "fresh isolated Elaris and Ladybird profiles"
+    ? "fresh isolated Antheos and Ladybird profiles"
     : "isolated persistent profile, seeded by one unmeasured launch"
-let workloadDescription = profileTemplate.map { _ in "\(workload) from a cloned Elaris profile template" } ?? workload
+let workloadDescription = profileTemplate.map { _ in "\(workload) from a cloned Antheos profile template" } ?? workload
 fputs("# model=\(modelIdentifier()), os=\(ProcessInfo.processInfo.operatingSystemVersionString), build=\(build), refresh_hz=\(refreshHz), workload=\(workloadDescription), runs=\(repetitions)\n", stderr)
 print("browser,run,first_visible_window_ms,first_ui_frame_drawn_ms,first_interactive_ui_poll_ms,first_usable_webview_frame_ms,application_state_construction_ms,storage_initialization_ms,database_open_and_migrations_ms")
 
@@ -194,7 +194,7 @@ var profiles: [String: URL] = [:]
 if profileMode == "warm" {
     for target in targets {
         let profile = FileManager.default.temporaryDirectory
-            .appendingPathComponent("elaris-startup-\(target.label)-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("antheos-startup-\(target.label)-\(UUID().uuidString)", isDirectory: true)
         profiles[target.label] = profile
         _ = launch(target, run: 0, root: profile, removeProfile: false, profileTemplate: profileTemplate)
     }
@@ -203,7 +203,7 @@ for run in 1...repetitions {
     let order: [Target] = run.isMultiple(of: 2) ? Array(targets.reversed()) : targets
     for target in order {
         let profile = profiles[target.label] ?? FileManager.default.temporaryDirectory
-            .appendingPathComponent("elaris-startup-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("antheos-startup-\(UUID().uuidString)", isDirectory: true)
         let result = launch(
             target,
             run: run,

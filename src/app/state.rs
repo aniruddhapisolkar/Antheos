@@ -2,7 +2,7 @@
 
 //! The `AppState` struct: the state each Rune window holds, and the record of recently closed tabs.
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 use super::LinuxTitlebar;
 use super::MiniStart;
 use super::clear_data;
@@ -15,17 +15,17 @@ use crate::omnibox;
 use crate::storage::{Session, Storage};
 use crate::tab::{Tab, TabId, TabSection};
 use crate::ui::SidebarState;
-use elaris_core::internal::InternalPage;
-use elaris_core::permissions::PermissionStore;
-use elaris_core::settings::Settings;
-use elaris_ui::{PointerPress, TextEdit};
+use antheos_core::internal::InternalPage;
+use antheos_core::permissions::PermissionStore;
+use antheos_core::settings::Settings;
+use antheos_ui::{PointerPress, TextEdit};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
 
 /// The window's title when the page has none.
-pub(crate) const APP_NAME: &str = "Elaris";
+pub(crate) const APP_NAME: &str = "Antheos";
 pub(super) const RECENTLY_CLOSED_LIMIT: usize = 10;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -65,7 +65,7 @@ pub(crate) struct AppState {
     /// Validation or import error shown in the content-blocking dialog.
     pub(crate) content_blocking_error: Option<String>,
     /// A selected filter list being read away from the UI thread.
-    pub(crate) filter_file_import: elaris_ui::Latest<Result<(String, String), String>>,
+    pub(crate) filter_file_import: antheos_ui::Latest<Result<(String, String), String>>,
     /// Draft URL for a custom filter subscription.
     pub(crate) content_blocking_url: TextEdit,
     /// Draft custom content-blocking rules.
@@ -73,7 +73,7 @@ pub(crate) struct AppState {
     /// Custom subscriptions and imported lists saved in Ladybird's profile.
     pub(crate) custom_content_blocker_lists: Vec<crate::engine::CustomContentBlockerList>,
     /// Parses a proposed ruleset with Ladybird's bundled parser off the UI thread.
-    pub(crate) custom_filter_validation: elaris_ui::Latest<(String, Result<(), String>)>,
+    pub(crate) custom_filter_validation: antheos_ui::Latest<(String, Result<(), String>)>,
     /// Clock guards for website permission prompts and fullscreen.
     pub(crate) page_guards: crate::ui::permission_prompt::Guards,
     /// Whether a page's fullscreen request put the window itself full screen, so leaving it
@@ -131,9 +131,9 @@ pub(crate) struct AppState {
     pub(crate) permission_store: PermissionStore,
     pub(crate) page_menu: crate::ui::PageMenuState,
     /// Prepares images the window copies off the UI thread, waking it when one is ready.
-    pub(crate) images: elaris_ui::ImageCache,
+    pub(crate) images: antheos_ui::ImageCache,
     /// An image Copy Image asked for, copied once Rune has prepared it.
-    pub(crate) copying_image: Option<elaris_ui::Image>,
+    pub(crate) copying_image: Option<antheos_ui::Image>,
     pub(crate) form_picker: Option<crate::ui::form_picker::ActivePicker>,
     pub(crate) sidebar: SidebarState,
     pub(crate) hover_highlight: Option<crate::ui::components::hover_highlight::Target>,
@@ -158,7 +158,7 @@ pub(crate) struct AppState {
     pub(crate) pane_grip: Option<usize>,
     pub(crate) pane_drag: Option<crate::ui::viewport::PaneDrag>,
     /// Where the card of a dragged pane sits in the window, moved without rebuilding the view.
-    pub(crate) pane_drag_card: elaris_ui::Live<[f32; 2]>,
+    pub(crate) pane_drag_card: antheos_ui::Live<[f32; 2]>,
     pub(crate) split_selection: usize,
     /// Tabs picked with Ctrl-click (Cmd-click on macOS), cleared by the next plain activation.
     pub(crate) tab_selection: Vec<TabId>,
@@ -187,14 +187,14 @@ pub(crate) struct AppState {
     pub(crate) font_picker_open: bool,
     pub(crate) font_search: TextEdit,
     pub(crate) installed_fonts: Vec<String>,
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     pub(crate) decorations_picker_open: bool,
-    /// The window frame setting changed and applies the next time Elaris opens.
-    #[cfg(elaris_ui = "linux")]
+    /// The window frame setting changed and applies the next time Antheos opens.
+    #[cfg(antheos_ui = "linux")]
     pub(crate) restart_notice: bool,
     #[cfg(target_os = "linux")]
     pub(crate) quit_confirmation: bool,
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     pub(crate) titlebar: LinuxTitlebar,
     pub(super) storage: Option<std::sync::Arc<Storage>>,
     pub(super) workers_started: bool,
@@ -204,7 +204,7 @@ pub(crate) struct AppState {
         all(target_os = "macos", feature = "sparkle")
     ))]
     pub(super) update_revision: u64,
-    pub(crate) update_outline_trim: elaris_ui::Live<[f32; 2]>,
+    pub(crate) update_outline_trim: antheos_ui::Live<[f32; 2]>,
     /// Whether this window was closed before the application shut down.
     pub(super) window_was_closed: bool,
     pub(super) pending_detach: bool,
@@ -221,7 +221,7 @@ pub(crate) struct AppState {
     pub(super) default_download_directory: PathBuf,
     pub(super) download_directory_override: Option<PathBuf>,
     pub(crate) configuration_issue: Option<String>,
-    /// Whether Elaris is the default web browser, as last read from the system.
+    /// Whether Antheos is the default web browser, as last read from the system.
     pub(crate) default_browser: Option<bool>,
     /// Why the last request to become the default browser failed, until the next request.
     pub(crate) default_browser_error: Option<String>,
@@ -267,7 +267,7 @@ pub(crate) struct AppState {
 impl Default for AppState {
     fn default() -> Self {
         // The first argument Rune leaves alone is a page to open.
-        let mut state = Self::new(elaris_ui::extra_args().first().map(String::as_str));
+        let mut state = Self::new(antheos_ui::extra_args().first().map(String::as_str));
         if state.browser.tabs().is_empty()
             && state.horizontal_tabs()
             && state.settings.open_tab_on_startup

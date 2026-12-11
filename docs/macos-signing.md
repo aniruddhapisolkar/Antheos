@@ -1,6 +1,6 @@
 # macOS code signing and notarization
 
-Official macOS releases use a Developer ID Application certificate and Apple's notarization service. The signing job runs in the protected GitHub Actions `apple-signing` environment after Elaris and Ladybird have been built, bundled, and smoke-tested. Pull requests and the default manual test workflow do not receive Apple credentials.
+Official macOS releases use a Developer ID Application certificate and Apple's notarization service. The signing job runs in the protected GitHub Actions `apple-signing` environment after Antheos and Ladybird have been built, bundled, and smoke-tested. Pull requests and the default manual test workflow do not receive Apple credentials.
 
 ## Prepare credentials
 
@@ -20,12 +20,12 @@ An active Apple Developer Program membership is required.
 
 ## Make a signed DMG on your Mac
 
-For invited testers, run this from a trusted, up-to-date Elaris checkout on an Apple Silicon Mac.
-Install and select full Xcode, run `./elaris setup` if needed, then install the packaging tool with
+For invited testers, run this from a trusted, up-to-date Antheos checkout on an Apple Silicon Mac.
+Install and select full Xcode, run `./antheos setup` if needed, then install the packaging tool with
 `brew install create-dmg`.
 
 ```sh
-./elaris sign-macos --certificate "$HOME/Downloads/DeveloperID.p12"
+./antheos sign-macos --certificate "$HOME/Downloads/DeveloperID.p12"
 ```
 
 Use the actual path to your exported `.p12`. The command builds the optimized app, prompts for
@@ -82,21 +82,21 @@ for source in build/cpp-ladybird/Services/*/*.release.entitlements; do
   cp "$source" "build/signing-entitlements/$name.entitlements"
 done
 python3 packaging/macos/signing.py prepare \
-  --app build/Elaris.app \
+  --app build/Antheos.app \
   --entitlements-dir build/signing-entitlements
 ```
 
-The plan reports the code paths and entitlement files that would be used. It does not read credentials or alter the app. The workflow's unit tests mock signing and notarization to cover failures without a Developer account. They cannot prove Apple's service will accept Elaris; the first credentialed release run after membership activation is the required end-to-end check.
+The plan reports the code paths and entitlement files that would be used. It does not read credentials or alter the app. The workflow's unit tests mock signing and notarization to cover failures without a Developer account. They cannot prove Apple's service will accept Antheos; the first credentialed release run after membership activation is the required end-to-end check.
 
 ## Bundle audit and signing policy
 
-The fresh release bundle contains 94 Mach-O files: the `elaris` executable, 11 Ladybird helper executables, and 82 dynamic libraries. The helpers are `AudioServer`, `Compositor`, `Hub`, `ImageDecoder`, `MediaServer`, `ProcessReaper`, `RequestServer`, `SystemProbe`, `VideoDecoderServer`, `WebContent`, and `WebRTCClient`. The inspected release layout has no embedded frameworks, XPC bundles, or plug-ins; the signing tool discovers Mach-O code and nested code bundles from the bundle on each run, so it does not assume a fixed CPU architecture or fixed library count.
+The fresh release bundle contains 94 Mach-O files: the `antheos` executable, 11 Ladybird helper executables, and 82 dynamic libraries. The helpers are `AudioServer`, `Compositor`, `Hub`, `ImageDecoder`, `MediaServer`, `ProcessReaper`, `RequestServer`, `SystemProbe`, `VideoDecoderServer`, `WebContent`, and `WebRTCClient`. The inspected release layout has no embedded frameworks, XPC bundles, or plug-ins; the signing tool discovers Mach-O code and nested code bundles from the bundle on each run, so it does not assume a fixed CPU architecture or fixed library count.
 
 This inventory was verified by running the existing library-copy and verification steps on a temporary app copy, using the already-built Ladybird outputs. The native engine was not rebuilt.
 
-The signing order is dynamic libraries and standalone executables first, nested code bundles from deepest to shallowest, and `Elaris.app` last. The tool verifies each discovered Mach-O and code bundle individually, then checks linked libraries with `otool`. It does not use `codesign --deep` to sign code.
+The signing order is dynamic libraries and standalone executables first, nested code bundles from deepest to shallowest, and `Antheos.app` last. The tool verifies each discovered Mach-O and code bundle individually, then checks linked libraries with `otool`. It does not use `codesign --deep` to sign code.
 
-Release entitlements come from Ladybird's generated `*.release.entitlements` files. For the inspected pinned build, `WebContent` alone has `com.apple.security.cs.allow-jit`; this is required for Ladybird's JavaScript JIT under Hardened Runtime. The other release helper entitlement files are empty. Production signing rejects `get-task-allow`, disabled library validation, unsigned executable memory, DYLD environment access, executable page protection exceptions, and unreviewed entitlement keys. Library validation stays enabled because Elaris and its bundled libraries are signed by the same Developer ID team. The debug entitlement files are not used for release signing.
+Release entitlements come from Ladybird's generated `*.release.entitlements` files. For the inspected pinned build, `WebContent` alone has `com.apple.security.cs.allow-jit`; this is required for Ladybird's JavaScript JIT under Hardened Runtime. The other release helper entitlement files are empty. Production signing rejects `get-task-allow`, disabled library validation, unsigned executable memory, DYLD environment access, executable page protection exceptions, and unreviewed entitlement keys. Library validation stays enabled because Antheos and its bundled libraries are signed by the same Developer ID team. The debug entitlement files are not used for release signing.
 
 Apple documents the [Hardened Runtime and notarization requirements](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution), the [JIT entitlement for Apple silicon](https://developer.apple.com/documentation/apple-silicon/porting-just-in-time-compilers-to-apple-silicon), and [common notarization failures](https://developer.apple.com/documentation/security/resolving-common-notarization-issues).
 
@@ -124,17 +124,17 @@ From the directory containing the downloaded DMG and checksum:
 Replace `VERSION` below with the version in the downloaded file name.
 
 ```sh
-shasum -a 256 -c Elaris-VERSION-macos-arm64.dmg.sha256
-xcrun stapler validate -v Elaris-VERSION-macos-arm64.dmg
-codesign --verify --strict --verbose=2 Elaris-VERSION-macos-arm64.dmg
-spctl --assess --type open --context context:primary-signature --verbose=4 Elaris-VERSION-macos-arm64.dmg
+shasum -a 256 -c Antheos-VERSION-macos-arm64.dmg.sha256
+xcrun stapler validate -v Antheos-VERSION-macos-arm64.dmg
+codesign --verify --strict --verbose=2 Antheos-VERSION-macos-arm64.dmg
+spctl --assess --type open --context context:primary-signature --verbose=4 Antheos-VERSION-macos-arm64.dmg
 ```
 
 After mounting the DMG, verify the app before opening it:
 
 ```sh
-codesign --verify --strict --verbose=2 /Volumes/Elaris/Elaris.app
-spctl --assess --type execute --verbose=4 /Volumes/Elaris/Elaris.app
+codesign --verify --strict --verbose=2 /Volumes/Antheos/Antheos.app
+spctl --assess --type execute --verbose=4 /Volumes/Antheos/Antheos.app
 ```
 
 The release signer separately enumerates and verifies each Mach-O and nested code bundle; it never relies on recursive signing.

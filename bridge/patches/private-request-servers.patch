@@ -16,8 +16,8 @@
  
  void Application::launch_spare_web_content_process()
  {
-+    // Elaris avoids keeping an idle renderer resident; set this to 1 to trade memory for faster new tabs.
-+    if (Core::Environment::get("ELARIS_PREWARM_WEB_CONTENT"sv) != "1"sv)
++    // Antheos avoids keeping an idle renderer resident; set this to 1 to trade memory for faster new tabs.
++    if (Core::Environment::get("ANTHEOS_PREWARM_WEB_CONTENT"sv) != "1"sv)
 +        return;
 +
      // Spare WebContent processes inherit the active WebDriver endpoint, but they are not part of the

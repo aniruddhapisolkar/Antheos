@@ -2,11 +2,11 @@
 
 //! The Passport editor: name, palette and artwork, previewed live and saved together.
 
-use elaris_core::passport::card::Card;
-use elaris_core::passport::{Artwork, DEFAULT_NAME, Palette};
-use elaris_ui::tok::space;
-use elaris_ui::{col, row, text};
-use elaris_ui_kit::{Button, ButtonVariant, Dialog, SegmentedControl};
+use antheos_core::passport::card::Card;
+use antheos_core::passport::{Artwork, DEFAULT_NAME, Palette};
+use antheos_ui::tok::space;
+use antheos_ui::{col, row, text};
+use antheos_ui_kit::{Button, ButtonVariant, Dialog, SegmentedControl};
 
 use super::card;
 use crate::app::AppState;
@@ -52,14 +52,14 @@ pub(super) fn dialog(cx: &mut PageContext, preview: &Card) {
                     if selected {
                         theme.focus
                     } else {
-                        elaris_ui::Color::TRANSPARENT
+                        antheos_ui::Color::TRANSPARENT
                     },
                 )
                 .role("radio")
                 .label(palette.label())
                 .help(palette.label())
                 .checked(selected)
-                .cursor(elaris_ui::Cursor::Pointer)
+                .cursor(antheos_ui::Cursor::Pointer)
                 .on_press(move |state: &mut AppState| state.preview_passport_palette(palette))
                 .child(card::swatch(palette, SWATCH)),
         );

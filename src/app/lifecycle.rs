@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::{Key, KeyEvent, Tx};
+use antheos_ui::{Key, KeyEvent, Tx};
 
 use super::AppState;
 mod poll;
@@ -8,11 +8,11 @@ mod poll;
 use crate::engine::Engine;
 use crate::omnibox;
 use crate::ui::viewport::focus_key;
-use elaris_core::internal::InternalPage;
+use antheos_core::internal::InternalPage;
 pub(crate) use poll::poll;
 
 /// Connect worker notifications once Rune can schedule a poll.
-pub(crate) fn start_workers(state: &mut AppState, waker: elaris_ui::Waker) {
+pub(crate) fn start_workers(state: &mut AppState, waker: antheos_ui::Waker) {
     crate::engine::register_window_waker(state.window_id, waker.clone());
     #[cfg(all(feature = "update-preview", debug_assertions))]
     crate::ui::updates::start_preview();
@@ -21,18 +21,18 @@ pub(crate) fn start_workers(state: &mut AppState, waker: elaris_ui::Waker) {
         feature = "sparkle",
         not(all(feature = "update-preview", debug_assertions))
     ))]
-    if !elaris_ui::is_headless() {
-        elaris_updater::sparkle::start(
-            env!("ELARIS_BUILD_VERSION"),
-            env!("ELARIS_CHANNEL"),
+    if !antheos_ui::is_headless() {
+        antheos_updater::sparkle::start(
+            env!("ANTHEOS_BUILD_VERSION"),
+            env!("ANTHEOS_CHANNEL"),
             crate::engine::wake_all_windows,
         );
-        let (checks, downloads) = elaris_updater::sparkle::preferences();
+        let (checks, downloads) = antheos_updater::sparkle::preferences();
         if checks != state.settings.automatic_update_checks {
-            elaris_updater::sparkle::toggle(true);
+            antheos_updater::sparkle::toggle(true);
         }
         if downloads != state.settings.automatic_update_downloads {
-            elaris_updater::sparkle::toggle(false);
+            antheos_updater::sparkle::toggle(false);
         }
     }
     #[cfg(all(
@@ -40,13 +40,13 @@ pub(crate) fn start_workers(state: &mut AppState, waker: elaris_ui::Waker) {
         feature = "linux-updates",
         not(all(feature = "update-preview", debug_assertions))
     ))]
-    if !elaris_ui::is_headless() {
+    if !antheos_ui::is_headless() {
         super::linux_updates::start(
             state.settings.automatic_update_checks,
             state.settings.automatic_update_downloads,
         );
     }
-    state.images = elaris_ui::ImageCache::new(waker.clone());
+    state.images = antheos_ui::ImageCache::new(waker.clone());
     state.filter_file_import.set_waker(waker.clone());
     state.custom_filter_validation.set_waker(waker.clone());
     // Rune's real-time replays call both the headless setup and the native ready hook.
@@ -84,7 +84,7 @@ fn start_engine(state: &mut AppState) {
             engine.send(crate::engine::Command::SetPermissions(
                 state.permission_store.clone(),
             ));
-            for kind in elaris_core::permissions::PermissionKind::ALL {
+            for kind in antheos_core::permissions::PermissionKind::ALL {
                 if state.permission_store.default_blocked(kind) {
                     engine.send(crate::engine::Command::SetPermissionDefault(kind, true));
                 }
@@ -104,8 +104,8 @@ fn start_engine(state: &mut AppState) {
 }
 
 /// Headless tooling has no native `on_ready`, so connect workers during Rune's setup callback.
-pub(crate) fn setup_headless(state: &mut AppState, waker: elaris_ui::Waker) {
-    if elaris_ui::is_headless() {
+pub(crate) fn setup_headless(state: &mut AppState, waker: antheos_ui::Waker) {
+    if antheos_ui::is_headless() {
         start_workers(state, waker);
     }
 }
@@ -143,7 +143,7 @@ pub(crate) fn search_bookmarks(state: &mut AppState, tx: &mut Tx) {
     tx.focus("omnibox-input", false);
 }
 
-/// A new tab starts on Elaris's native blank page, with the omnibox ready to type.
+/// A new tab starts on Antheos's native blank page, with the omnibox ready to type.
 pub(crate) fn new_tab(state: &mut AppState, tx: &mut Tx) {
     if state.mini {
         return;
@@ -323,7 +323,7 @@ pub(crate) fn shut_down(state: &mut AppState, _: &mut Tx) {
     if let Some(storage) = &state.storage
         && let Err(error) = storage.flush_on_close()
     {
-        eprintln!("Elaris: {error}");
+        eprintln!("Antheos: {error}");
         #[cfg(all(target_os = "linux", feature = "linux-updates"))]
         super::linux_updates::cancel_install();
     }
@@ -342,7 +342,7 @@ pub(crate) fn on_reopen(_: &mut AppState, has_visible_windows: bool, _: &mut Tx)
 
 /// Saves the browser before Rune hides the last window but keeps the app available to reopen.
 pub(crate) fn window_closed(state: &mut AppState, _: &mut Tx) {
-    if state.window_was_closed || elaris_ui::quitting() {
+    if state.window_was_closed || antheos_ui::quitting() {
         return;
     }
     state.filter_file_import.cancel();
@@ -383,6 +383,6 @@ pub(crate) fn window_closed(state: &mut AppState, _: &mut Tx) {
     if let Some(storage) = &state.storage
         && let Err(error) = storage.queue_close_flush()
     {
-        eprintln!("Elaris: {error}");
+        eprintln!("Antheos: {error}");
     }
 }

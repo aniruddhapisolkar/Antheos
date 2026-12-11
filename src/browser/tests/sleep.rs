@@ -73,7 +73,7 @@ fn a_forced_sleep_leaves_nothing_the_page_was_doing() {
     tab.update(crate::engine::TabUpdate::PlayingAudio(true));
     tab.update(crate::engine::TabUpdate::WebFullscreen(true));
     tab.update(crate::engine::TabUpdate::ExternalUrl(Some(
-        elaris::ladybird::ExternalUrl {
+        antheos::ladybird::ExternalUrl {
             request_id: 1,
             url: "mailto:someone@example.org".into(),
             origin: "https://example.org".into(),
@@ -82,7 +82,7 @@ fn a_forced_sleep_leaves_nothing_the_page_was_doing() {
         },
     )));
     tab.update(crate::engine::TabUpdate::Passkey(
-        elaris::ladybird::PasskeyPrompt::parse(
+        antheos::ladybird::PasskeyPrompt::parse(
             1,
             r#"{"rp_id":"example.org","step":"pin","reason":"security_key_required","shortest":4}"#,
         ),
@@ -151,7 +151,7 @@ fn sleep_handoff_picks_the_nearest_awake_neighbour() {
     browser.tab_mut(a).unwrap().asleep = true;
     assert_eq!(browser.awake_neighbour(b), Some(c));
     browser.sleep_tab(c, false, false);
-    let settings = browser.open_tab("elaris://settings").unwrap();
+    let settings = browser.open_tab("antheos://settings").unwrap();
     assert_eq!(browser.awake_neighbour(b), Some(settings));
 
     // Internal pages count as awake: they never sleep.

@@ -2,10 +2,10 @@
 set -eu
 
 workspace=$(pwd)
-uid=${ELARIS_VOLUME_UID:-$(id -u)}
-gid=${ELARIS_VOLUME_GID:-$(id -g)}
+uid=${ANTHEOS_VOLUME_UID:-$(id -u)}
+gid=${ANTHEOS_VOLUME_GID:-$(id -g)}
 owner="${uid}:${gid}"
-vcpkg_build_dir=${ELARIS_VCPKG_BUILD_DIR:-"${workspace}/.git/modules/Build"}
+vcpkg_build_dir=${ANTHEOS_VCPKG_BUILD_DIR:-"${workspace}/.git/modules/Build"}
 
 for directory in \
     /home/vscode/.cargo \

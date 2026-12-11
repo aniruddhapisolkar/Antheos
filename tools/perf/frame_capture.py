@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Normalize a versioned Elaris UI capture or legacy frame-log JSONL file."""
+"""Normalize a versioned Antheos UI capture or legacy frame-log JSONL file."""
 from __future__ import annotations
 
 import argparse
@@ -444,7 +444,7 @@ def build_capture(
         "window_invalidation_statistics": invalidation_statistics(frames),
         "window_presentation_statistics": presentation_statistics(frames),
         "limitations": [
-            "CPU phase durations come from Elaris UI frame instrumentation.",
+            "CPU phase durations come from Antheos UI frame instrumentation.",
             "GPU render-pass time is reported only when a backend timestamp query completed; it is never inferred from CPU submit duration or presented as total command-buffer time.",
             "GPU resource values are shared-device backend counters. Sampled allocation/release counts are net differences between frames and may miss shorter churn; tracked bytes are not physical residency.",
             "Presentation classifications require matching target, refresh interval, and platform feedback; late feedback alone does not prove a visible dropped frame.",

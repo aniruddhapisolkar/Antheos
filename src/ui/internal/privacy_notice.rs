@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! A concise, in-browser notice describing Elaris's data practices.
+//! A concise, in-browser notice describing Antheos's data practices.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{col, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{col, text};
 
 use crate::ui::{icons, theme};
 
@@ -15,17 +15,17 @@ const SECTIONS: &[(&str, &[&str])] = &[
     (
         "Data stored on this device",
         &[
-            "Elaris stores browsing history, open tabs, bookmarks, settings, website permission choices, and download records in your local application data. Ladybird keeps website data such as cookies and cache in the browser profile.",
+            "Antheos stores browsing history, open tabs, bookmarks, settings, website permission choices, and download records in your local application data. Ladybird keeps website data such as cookies and cache in the browser profile.",
             "History, settings, bookmarks, and completed download records can be removed from the browser. Use Settings → Privacy & security → Clear browsing data to clear browsing data and site data.",
         ],
     ),
     (
         "Data sent to websites and providers",
         &[
-            "When you visit a website, Elaris and Ladybird make network requests to that site and its embedded resources. The site receives the request data needed to provide its content, such as your IP address and browser request details.",
-            "When you show bookmarks in an ordinary window, Elaris may load bookmarked pages in the background to fill in missing titles or icons. Private windows do not do this.",
-            "Search terms entered in the address bar are sent to your selected search provider when you choose a search suggestion or submit the search. Elaris does not send typed queries for remote autocomplete.",
-            "When content blocking is enabled, Elaris downloads filter lists and refreshes them daily. Your browsing history is not sent to Elaris.",
+            "When you visit a website, Antheos and Ladybird make network requests to that site and its embedded resources. The site receives the request data needed to provide its content, such as your IP address and browser request details.",
+            "When you show bookmarks in an ordinary window, Antheos may load bookmarked pages in the background to fill in missing titles or icons. Private windows do not do this.",
+            "Search terms entered in the address bar are sent to your selected search provider when you choose a search suggestion or submit the search. Antheos does not send typed queries for remote autocomplete.",
+            "When content blocking is enabled, Antheos downloads filter lists and refreshes them daily. Your browsing history is not sent to Antheos.",
         ],
     ),
     (
@@ -38,8 +38,8 @@ const SECTIONS: &[(&str, &[&str])] = &[
     (
         "Diagnostics and contact",
         &[
-            "Elaris does not use telemetry, analytics, or automatic crash reporting. If you report a problem, include only diagnostic details you are comfortable sharing; do not attach history or session files.",
-            "This notice describes the current alpha and may change as Elaris develops. Report privacy questions or concerns at github.com/elarisbrowser/elaris/issues.",
+            "Antheos does not use telemetry, analytics, or automatic crash reporting. If you report a problem, include only diagnostic details you are comfortable sharing; do not attach history or session files.",
+            "This notice describes the current alpha and may change as Antheos develops. Report privacy questions or concerns at github.com/aniruddhapisolkar/Antheos/issues.",
         ],
     ),
 ];

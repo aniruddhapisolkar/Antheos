@@ -3,9 +3,9 @@
 //! Category navigation: a column of icon and title beside the page in wide panes, and a row of
 //! icons above it in narrow ones. A highlight slides to the selected category.
 
-use elaris_ui::tok::space;
-use elaris_ui::tok::type_;
-use elaris_ui::{Color, El, Icon, Spring, col, el, icon, row, text};
+use antheos_ui::tok::space;
+use antheos_ui::tok::type_;
+use antheos_ui::{Color, El, Icon, Spring, col, el, icon, row, text};
 
 use crate::app::AppState;
 use crate::ui::internal::PageContext;

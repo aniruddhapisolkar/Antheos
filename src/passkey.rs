@@ -2,8 +2,8 @@
 
 //! The passkey step a tab is showing, and what the user has typed into it.
 
-use elaris::ladybird::{PasskeyPrompt, PasskeyStep};
-use elaris_ui::TextEdit;
+use antheos::ladybird::{PasskeyPrompt, PasskeyStep};
+use antheos_ui::TextEdit;
 
 /// A step of a site's passkey ceremony that waits for the user.
 pub(crate) struct PasskeyState {

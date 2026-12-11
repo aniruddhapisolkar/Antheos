@@ -7,10 +7,10 @@
 mod copy;
 mod qr;
 
-use elaris::ladybird::{PasskeyAnswer, PasskeyPrompt, PasskeyStep, PhoneState, PinReason};
-use elaris_ui::tok::space;
-use elaris_ui::{El, Key, Tx, col, row, text};
-use elaris_ui_kit::{Button, ButtonVariant, TextInput};
+use antheos::ladybird::{PasskeyAnswer, PasskeyPrompt, PasskeyStep, PhoneState, PinReason};
+use antheos_ui::tok::space;
+use antheos_ui::{El, Key, Tx, col, row, text};
+use antheos_ui_kit::{Button, ButtonVariant, TextInput};
 
 use crate::app::AppState;
 use crate::engine::ViewCommand;
@@ -30,7 +30,7 @@ struct Step<'a> {
     prompt: &'a PasskeyPrompt,
     passkey: &'a PasskeyState,
     theme: &'a Theme,
-    kit: elaris_ui_kit::Kit,
+    kit: antheos_ui_kit::Kit,
     interactive: bool,
 }
 
@@ -87,7 +87,7 @@ impl Step<'_> {
         &self,
         card: PromptCard<'a>,
         site: &str,
-        kind: elaris::ladybird::ChoiceKind,
+        kind: antheos::ladybird::ChoiceKind,
         options: &[String],
     ) -> PromptCard<'a> {
         if options.is_empty() {
@@ -139,7 +139,7 @@ impl Step<'_> {
             .detail(copy::choice_detail(kind))
             .child(
                 list.max_h(theme::PASSKEY_LIST_MAX_HEIGHT)
-                    .scroll(elaris_ui::ScrollSpec {
+                    .scroll(antheos_ui::ScrollSpec {
                         stick_bottom: false,
                     }),
             )
@@ -154,7 +154,7 @@ impl Step<'_> {
         &self,
         card: PromptCard<'a>,
         site: &str,
-        qr_code: Option<&elaris::ladybird::QrCode>,
+        qr_code: Option<&antheos::ladybird::QrCode>,
         phone: Option<PhoneState>,
     ) -> PromptCard<'a> {
         let PasskeyStep::SecurityKey { action, .. } = self.prompt.step else {
@@ -166,15 +166,14 @@ impl Step<'_> {
             // A phone that scanned the code has no more use for it, and no other phone can use it.
             (Some(code), None) => qr::view(code),
             (Some(_), Some(status)) => text(status)
-                .font(elaris_ui::tok::type_::LABEL)
+                .font(antheos_ui::tok::type_::LABEL)
                 .color(theme.text_muted)
                 .wrap(),
-            (None, _) => {
-                elaris_ui::icon(&icons::SECURITY_KEY, theme::PASSKEY_TOUCH_ICON).color(theme.accent)
-            }
+            (None, _) => antheos_ui::icon(&icons::SECURITY_KEY, theme::PASSKEY_TOUCH_ICON)
+                .color(theme.accent),
         };
         card.title(copy::action_title(
-            action == elaris::ladybird::SecurityKeyAction::CreatePasskey,
+            action == antheos::ladybird::SecurityKeyAction::CreatePasskey,
             site,
         ))
         .detail(copy::security_key_detail(qr_code.is_some()))
@@ -197,7 +196,7 @@ impl Step<'_> {
         let theme = self.theme;
         let id = self.tab;
         let field =
-            |edit: &elaris_ui::TextEdit, key: &'static str, label: &'static str, again: bool| {
+            |edit: &antheos_ui::TextEdit, key: &'static str, label: &'static str, again: bool| {
                 let input = TextInput::new(edit)
                     .secure()
                     .placeholder(label)
@@ -237,7 +236,7 @@ impl Step<'_> {
         if let Some(retry) = copy.retry {
             card = card.child(
                 text(retry)
-                    .font(elaris_ui::tok::type_::LABEL)
+                    .font(antheos_ui::tok::type_::LABEL)
                     .color(theme.danger)
                     .wrap(),
             );
@@ -257,7 +256,7 @@ impl Step<'_> {
         &self,
         card: PromptCard<'a>,
         site: &str,
-        message: elaris::ladybird::PasskeyMessage,
+        message: antheos::ladybird::PasskeyMessage,
     ) -> PromptCard<'a> {
         let (title, detail) = copy::message(message, site);
         let card = card.title(title);

@@ -2,10 +2,10 @@
 
 //! Privacy & security: content blocking, browsing data, what is cleared on quit, and the privacy notice.
 
-use elaris_core::settings::BrowsingDataKind;
-use elaris_ui::tok::type_;
-use elaris_ui::{El, text};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_core::settings::BrowsingDataKind;
+use antheos_ui::tok::type_;
+use antheos_ui::{El, text};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::{self, AppState};
 use crate::ui::components::widgets::{self, switch_kit};
@@ -19,7 +19,7 @@ use super::section;
 
 const NOTICE: Entry = Entry::new(
     "privacy-notice",
-    "How Elaris handles your data",
+    "How Antheos handles your data",
     "What stays on this device, what is sent to websites and providers, and how private windows work.",
 )
 .keywords(&["private browsing", "private windows", "incognito", "policy", "telemetry"]);
@@ -32,7 +32,7 @@ const CLEAR_DATA: Entry = Entry::new(
 const CLEAR_ON_QUIT: Entry = Entry::new(
     "clear-on-quit",
     "Clear on quit",
-    "Choose what to clear when Elaris quits normally. Force quit may skip cleanup.",
+    "Choose what to clear when Antheos quits normally. Force quit may skip cleanup.",
 )
 .keywords(&[
     "cookies",
@@ -106,9 +106,9 @@ fn browsing_data(cx: &mut PageContext) -> El {
 fn clear_on_quit(cx: &mut PageContext) -> El {
     let kit = switch_kit(&cx.kit);
     let message = if cx.state.previous_quit_cleanup_incomplete() {
-        "Elaris could not confirm that the last cleanup finished. You can clear browsing data manually above."
+        "Antheos could not confirm that the last cleanup finished. You can clear browsing data manually above."
     } else {
-        "Choose what to clear when Elaris quits normally. Force quit may skip cleanup."
+        "Choose what to clear when Antheos quits normally. Force quit may skip cleanup."
     };
     let intro = marked(
         cx,
@@ -116,7 +116,7 @@ fn clear_on_quit(cx: &mut PageContext) -> El {
         text(message).font(type_::BODY).color(cx.theme.text).wrap(),
     );
     let rows = BrowsingDataKind::ALL.into_iter().map(|kind| {
-        let control = elaris_ui_kit::Switch::new(cx.state.settings.clear_on_quit.contains(&kind))
+        let control = antheos_ui_kit::Switch::new(cx.state.settings.clear_on_quit.contains(&kind))
             .standard()
             .label(kind.label())
             .hide_label()

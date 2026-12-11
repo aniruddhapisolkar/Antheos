@@ -67,7 +67,7 @@ jobs:
               exit 1
             }
             test "$ALLOW_PUBLIC_SIGNED_ARTIFACT" = true || {
-              echo "Manual signed builds require explicit consent to a public Actions artifact. For a private build, run ./elaris sign-macos locally." >&2
+              echo "Manual signed builds require explicit consent to a public Actions artifact. For a private build, run ./antheos sign-macos locally." >&2
               exit 1
             }
             route=signed-test
@@ -96,7 +96,7 @@ jobs:
       - name: Require production updater configuration for public channels
         if: startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-alpha.') && inputs.channel != 'canary'
         env:
-          ENABLE_PUBLIC_UPDATES: ${{ vars.ELARIS_ENABLE_PUBLIC_UPDATES }}
+          ENABLE_PUBLIC_UPDATES: ${{ vars.ANTHEOS_ENABLE_PUBLIC_UPDATES }}
         run: |
           if [ "$ENABLE_PUBLIC_UPDATES" != approved ]; then
             echo "Beta and stable release tags require approved update configuration; see docs/update-publication.md." >&2
@@ -130,10 +130,10 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 300
     env:
-      ELARIS_VERSION: ${{ needs.verify.outputs.version }}
-      ELARIS_BASELINE_CPU: "1"
+      ANTHEOS_VERSION: ${{ needs.verify.outputs.version }}
+      ANTHEOS_BASELINE_CPU: "1"
       # Leave memory headroom on the standard Apple Silicon runner.
-      ELARIS_JOBS: "2"
+      ANTHEOS_JOBS: "2"
       CARGO_BUILD_JOBS: "2"
       CCACHE_COMPILERCHECK: content
       # Hash preprocessed inputs: new or removed headers must invalidate previous results too.
@@ -166,8 +166,8 @@ jobs:
             exit 1
           }
 
-      - name: Set up Elaris and Ladybird
-        run: ./elaris setup
+      - name: Set up Antheos and Ladybird
+        run: ./antheos setup
 
       - name: Identify the native cache toolchain
         id: native-cache-key
@@ -180,9 +180,9 @@ jobs:
             sw_vers -buildVersion
             ccache --version
           } | shasum -a 256 | cut -d ' ' -f 1)"
-          echo "prefix=release-native-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ELARIS_BASELINE_CPU}-${toolchain}" >> "$GITHUB_OUTPUT"
+          echo "prefix=release-native-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ANTHEOS_BASELINE_CPU}-${toolchain}" >> "$GITHUB_OUTPUT"
           echo "CCACHE_DIR=$GITHUB_WORKSPACE/.release-ccache" >> "$GITHUB_ENV"
-          # Resolve Rust tools the same way as ./elaris for every subsequent step.
+          # Resolve Rust tools the same way as ./antheos for every subsequent step.
           cargo_home="${CARGO_HOME:-${HOME:+$HOME/.cargo}}"
           if [ -n "$cargo_home" ] && [ -d "$cargo_home/bin" ]; then
             case ":$PATH:" in
@@ -194,7 +194,7 @@ jobs:
       - name: Identify exact Ladybird build inputs
         id: engine-key
         run: |
-          key="$("${ELARIS_PYTHON:-python3}" -m tools.elaris_cli.release_engine prepare)"
+          key="$("${ANTHEOS_PYTHON:-python3}" -m tools.antheos_cli.release_engine prepare)"
           echo "key=$key" >> "$GITHUB_OUTPUT"
 
       - name: Restore exact Ladybird release outputs
@@ -218,7 +218,7 @@ jobs:
           key: ${{ steps.native-cache-key.outputs.prefix }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ steps.native-cache-key.outputs.prefix }}-
 
-      - name: Identify exact Elaris executable inputs
+      - name: Identify exact Antheos executable inputs
         id: app-key
         if: ${{ steps.engine-key.outputs.key != '' }}
         shell: bash
@@ -230,10 +230,10 @@ jobs:
           if [ "$CHANNEL" = canary ]; then
             channel_args+=(--canary)
           fi
-          key="$("${ELARIS_PYTHON:-python3}" -m tools.elaris_cli.release_app "$ENGINE_KEY" "${channel_args[@]}")"
+          key="$("${ANTHEOS_PYTHON:-python3}" -m tools.antheos_cli.release_app "$ENGINE_KEY" "${channel_args[@]}")"
           echo "key=$key" >> "$GITHUB_OUTPUT"
 
-      - name: Restore exact Elaris executable
+      - name: Restore exact Antheos executable
         id: app-cache
         if: ${{ steps.app-key.outputs.key != '' && steps.engine-cache.outputs.cache-hit == 'true' }}
         continue-on-error: true
@@ -250,18 +250,18 @@ jobs:
           cache-on-failure: true
 
       - name: Cache the pinned Sparkle SDK
-        if: startsWith(github.ref, 'refs/tags/v') && inputs.channel != 'canary' && vars.ELARIS_ENABLE_PUBLIC_UPDATES == 'approved' && !contains(github.ref_name, '-alpha.')
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.channel != 'canary' && vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' && !contains(github.ref_name, '-alpha.')
         uses: actions/cache@v4
         with:
-          path: ${{ runner.temp }}/elaris-sparkle-sdk
+          path: ${{ runner.temp }}/antheos-sparkle-sdk
           key: sparkle-2.10.1-${{ hashFiles('packaging/macos/sparkle.py') }}
 
       - name: Configure Sparkle for public beta or stable
-        if: startsWith(github.ref, 'refs/tags/v') && inputs.channel != 'canary' && vars.ELARIS_ENABLE_PUBLIC_UPDATES == 'approved' && !contains(github.ref_name, '-alpha.')
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.channel != 'canary' && vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' && !contains(github.ref_name, '-alpha.')
         env:
           TAG: ${{ github.ref_name }}
-          BETA_KEY: ${{ vars.ELARIS_SPARKLE_BETA_PUBLIC_KEY }}
-          STABLE_KEY: ${{ vars.ELARIS_SPARKLE_STABLE_PUBLIC_KEY }}
+          BETA_KEY: ${{ vars.ANTHEOS_SPARKLE_BETA_PUBLIC_KEY }}
+          STABLE_KEY: ${{ vars.ANTHEOS_SPARKLE_STABLE_PUBLIC_KEY }}
         run: |
           set -euo pipefail
           version="${TAG#v}"
@@ -275,15 +275,15 @@ jobs:
           fi
           test -n "$key"
           [[ "$key" =~ ^[A-Za-z0-9+/]+=*$ ]]
-          feed="https://elarisbrowser.github.io/elaris/updates/macos/arm64/$channel/appcast.xml"
-          sdk="$RUNNER_TEMP/elaris-sparkle-sdk"
+          feed="https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/$channel/appcast.xml"
+          sdk="$RUNNER_TEMP/antheos-sparkle-sdk"
           if [ ! -d "$sdk" ]; then
             python3 packaging/macos/sparkle.py fetch "$sdk"
           fi
-          printf 'ELARIS_SPARKLE_SDK=%s\nELARIS_SPARKLE_FEED_URL=%s\nELARIS_SPARKLE_PUBLIC_KEY=%s\n' \
+          printf 'ANTHEOS_SPARKLE_SDK=%s\nANTHEOS_SPARKLE_FEED_URL=%s\nANTHEOS_SPARKLE_PUBLIC_KEY=%s\n' \
             "$sdk" "$feed" "$key" >> "$GITHUB_ENV"
 
-      - name: Build and bundle Elaris
+      - name: Build and bundle Antheos
         id: bundle
         shell: bash
         env:
@@ -306,14 +306,14 @@ jobs:
           if [ "$APP_CACHE_HIT" = true ]; then
             cache_args+=(--release-app-cache-hit)
           fi
-          ./elaris bundle "${cache_args[@]}" ${{ inputs.channel == 'canary' && '--canary' || '' }}
+          ./antheos bundle "${cache_args[@]}" ${{ inputs.channel == 'canary' && '--canary' || '' }}
           # Save only outputs exported by this build, not stale or rejected restores.
           if grep -Fxq 'Native engine: built natively' build/release-engine-info.txt 2>/dev/null &&
               grep -Fxq "Native engine cache key: $ENGINE_KEY" build/release-engine-info.txt; then
             echo "engine-cache-ready=true" >> "$GITHUB_OUTPUT"
           fi
-          if grep -Fxq 'Elaris executable: built with Cargo' build/release-app-info.txt 2>/dev/null &&
-              grep -Fxq "Elaris executable cache key: $APP_KEY" build/release-app-info.txt; then
+          if grep -Fxq 'Antheos executable: built with Cargo' build/release-app-info.txt 2>/dev/null &&
+              grep -Fxq "Antheos executable cache key: $APP_KEY" build/release-app-info.txt; then
             echo "app-cache-ready=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -334,10 +334,10 @@ jobs:
 
       - name: Verify the bundle is self-contained
         run: |
-          app=build/Elaris.app
+          app=build/Antheos.app
           codesign --verify --strict "$app"
           plutil -lint "$app/Contents/Info.plist"
-          if otool -l "$app/Contents/MacOS/elaris" | grep -q "$GITHUB_WORKSPACE"; then
+          if otool -l "$app/Contents/MacOS/antheos" | grep -q "$GITHUB_WORKSPACE"; then
             echo "The bundle still points into the build tree" >&2
             exit 1
           fi
@@ -347,15 +347,15 @@ jobs:
           # Exact engine archives contain runtime outputs, not CMake or CTest state.
           if ! grep -qx 'Native engine: reused exact output' build/release-engine-info.txt 2>/dev/null; then
             cmake --build build/cpp-ladybird --parallel 2 --target \
-              elaris_ladybird_smoke elaris_ladybird_engine_features elaris_ladybird_download_smoke
-            ctest --test-dir build/cpp-ladybird --output-on-failure --no-tests=error -R '^elaris_ladybird_(smoke|engine_features|download_smoke)$'
+              antheos_ladybird_smoke antheos_ladybird_engine_features antheos_ladybird_download_smoke
+            ctest --test-dir build/cpp-ladybird --output-on-failure --no-tests=error -R '^antheos_ladybird_(smoke|engine_features|download_smoke)$'
           fi
 
       - name: Smoke test the packaged browser
         timeout-minutes: 5
         run: |
-          relocated="$RUNNER_TEMP/Elaris.app"
-          ditto build/Elaris.app "$relocated"
+          relocated="$RUNNER_TEMP/Antheos.app"
+          ditto build/Antheos.app "$relocated"
           python3 packaging/macos/smoke_release.py --app "$relocated"
 
       - name: Save verified Ladybird release outputs
@@ -366,7 +366,7 @@ jobs:
           path: build/release-engine-cache
           key: ${{ steps.engine-key.outputs.key }}
 
-      - name: Save verified Elaris executable
+      - name: Save verified Antheos executable
         if: ${{ steps.bundle.outputs.app-cache-ready == 'true' && steps.app-cache.outputs.cache-hit != 'true' && hashFiles('build/release-app-cache/manifest.json') != '' }}
         continue-on-error: true
         uses: actions/cache/save@v4
@@ -377,14 +377,14 @@ jobs:
       - name: Stage production release entitlements and inspect signing plan
         run: |
           python3 packaging/macos/signing.py prepare \
-            --app build/Elaris.app \
+            --app build/Antheos.app \
             --ladybird-services-dir build/cpp-ladybird/Services \
             --entitlements-dir build/signing-entitlements
           cat > build/BUILD-INFO.txt <<EOF
-          Elaris ${ELARIS_VERSION} (macOS arm64)
-          Elaris commit: ${GITHUB_SHA}
+          Antheos ${ANTHEOS_VERSION} (macOS arm64)
+          Antheos commit: ${GITHUB_SHA}
           Ladybird commit: $(git rev-parse HEAD:vendor/ladybird)
-          Elaris UI: built from this commit (derived from Rune; see third_party/rune/PROVENANCE.md)
+          Antheos UI: built from this commit (derived from Rune; see third_party/rune/PROVENANCE.md)
           Xcode: $(xcodebuild -version | tr '\n' ' ')
           EOF
           if [ -f build/release-engine-info.txt ]; then
@@ -395,7 +395,7 @@ jobs:
           if [ -f build/release-app-info.txt ]; then
             cat build/release-app-info.txt >> build/BUILD-INFO.txt
           else
-            echo "Elaris executable: built with Cargo (exact cache unavailable)" >> build/BUILD-INFO.txt
+            echo "Antheos executable: built with Cargo (exact cache unavailable)" >> build/BUILD-INFO.txt
           fi
 
       - name: Package an unsigned test image
@@ -403,19 +403,19 @@ jobs:
         run: |
           mkdir -p dist
           brew install create-dmg
-          image="dist/Elaris-${ELARIS_VERSION}-macos-arm64-unsigned-test.dmg"
-          packaging/macos/make-dmg.sh build/Elaris.app "$image" Elaris
+          image="dist/Antheos-${ANTHEOS_VERSION}-macos-arm64-unsigned-test.dmg"
+          packaging/macos/make-dmg.sh build/Antheos.app "$image" Antheos
           echo "Package status: unsigned development test image; not for distribution" > dist/BUILD-INFO.txt
           cat build/BUILD-INFO.txt >> dist/BUILD-INFO.txt
-          cp dist/BUILD-INFO.txt "dist/Elaris-${ELARIS_VERSION}-macos-arm64-unsigned-test.BUILD-INFO.txt"
+          cp dist/BUILD-INFO.txt "dist/Antheos-${ANTHEOS_VERSION}-macos-arm64-unsigned-test.BUILD-INFO.txt"
           (cd dist && shasum -a 256 "$(basename "$image")" > "$(basename "$image").sha256")
 
       - name: Upload unsigned macOS DMG
         if: needs.verify.outputs.release_route == 'unsigned-test'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-macos-arm64-unsigned-test.dmg
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-macos-arm64-unsigned-test.dmg
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64-unsigned-test.dmg
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64-unsigned-test.dmg
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -425,8 +425,8 @@ jobs:
         if: needs.verify.outputs.release_route == 'unsigned-test'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-macos-arm64-unsigned-test.dmg.sha256
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-macos-arm64-unsigned-test.dmg.sha256
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64-unsigned-test.dmg.sha256
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64-unsigned-test.dmg.sha256
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -436,8 +436,8 @@ jobs:
         if: needs.verify.outputs.release_route == 'unsigned-test'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-macos-arm64-unsigned-test.BUILD-INFO.txt
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-macos-arm64-unsigned-test.BUILD-INFO.txt
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64-unsigned-test.BUILD-INFO.txt
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64-unsigned-test.BUILD-INFO.txt
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -445,14 +445,14 @@ jobs:
 
       - name: Archive the app and its release entitlements for the signing job
         if: contains(fromJSON('["canary", "tag", "signed-test"]'), needs.verify.outputs.release_route)
-        run: tar -cf "$RUNNER_TEMP/elaris-macos-signing-input.tar" -C build Elaris.app signing-entitlements BUILD-INFO.txt
+        run: tar -cf "$RUNNER_TEMP/antheos-macos-signing-input.tar" -C build Antheos.app signing-entitlements BUILD-INFO.txt
 
       - name: Upload the short-lived signing input
         if: contains(fromJSON('["canary", "tag", "signed-test"]'), needs.verify.outputs.release_route)
         uses: actions/upload-artifact@v4
         with:
-          name: elaris-macos-signing-input
-          path: ${{ runner.temp }}/elaris-macos-signing-input.tar
+          name: antheos-macos-signing-input
+          path: ${{ runner.temp }}/antheos-macos-signing-input.tar
           if-no-files-found: error
           retention-days: 1
           compression-level: 0
@@ -471,7 +471,7 @@ jobs:
         ${{ steps.signed-mac-build-info.outputs.artifact-id }},
         ${{ steps.mac-signing-info.outputs.artifact-id }}
     env:
-      ELARIS_VERSION: ${{ needs.verify.outputs.version }}
+      ANTHEOS_VERSION: ${{ needs.verify.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -479,13 +479,13 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: elaris-macos-signing-input
+          name: antheos-macos-signing-input
           path: ${{ runner.temp }}/signing-input
 
       - name: Restore the assembled app and release entitlements
         run: |
           mkdir -p build
-          tar -xf "$RUNNER_TEMP/signing-input/elaris-macos-signing-input.tar" -C build
+          tar -xf "$RUNNER_TEMP/signing-input/antheos-macos-signing-input.tar" -C build
 
       - name: Prepare release metadata
         run: mkdir -p dist && cp build/BUILD-INFO.txt dist/BUILD-INFO.txt
@@ -502,10 +502,10 @@ jobs:
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
         run: |
           python3 packaging/macos/signing.py release \
-            --app build/Elaris.app \
+            --app build/Antheos.app \
             --entitlements-dir build/signing-entitlements \
-            --dmg "dist/Elaris-${ELARIS_VERSION}-macos-arm64.dmg" \
-            --volume-name Elaris --public-output
+            --dmg "dist/Antheos-${ANTHEOS_VERSION}-macos-arm64.dmg" \
+            --volume-name Antheos --public-output
 
       - name: Verify release files before upload
         run: python3 packaging/macos/verify_release_artifacts.py --directory dist
@@ -514,8 +514,8 @@ jobs:
         id: signed-mac-dmg
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-macos-arm64.dmg
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-macos-arm64.dmg
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64.dmg
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64.dmg
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -525,8 +525,8 @@ jobs:
         id: signed-mac-checksum
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-macos-arm64.dmg.sha256
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-macos-arm64.dmg.sha256
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64.dmg.sha256
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64.dmg.sha256
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -536,8 +536,8 @@ jobs:
         id: signed-mac-build-info
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-macos-arm64.BUILD-INFO.txt
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-macos-arm64.BUILD-INFO.txt
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64.BUILD-INFO.txt
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-macos-arm64.BUILD-INFO.txt
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -611,15 +611,15 @@ jobs:
           release_flags=(--draft)
           if [[ "$VERSION" == *-alpha.* ]]; then
             release_flags+=(--prerelease)
-            title="Elaris $TAG (experimental alpha)"
+            title="Antheos $TAG (experimental alpha)"
             notes="Experimental alpha builds. These are distributed manually and do not use automatic updates. Verify the .sha256 checksum before running."
           elif [[ "$VERSION" == *-beta.* ]]; then
             release_flags+=(--prerelease)
-            title="Elaris $TAG (public beta)"
-            notes="Public beta builds of Elaris. See each platform's BUILD-INFO.txt for the exact Elaris and Ladybird revisions, and verify the .sha256 checksum before running."
+            title="Antheos $TAG (public beta)"
+            notes="Public beta builds of Antheos. See each platform's BUILD-INFO.txt for the exact Antheos and Ladybird revisions, and verify the .sha256 checksum before running."
           else
-            title="Elaris $TAG"
-            notes="Stable release of Elaris. See each platform's BUILD-INFO.txt for the exact Elaris and Ladybird revisions, and verify the .sha256 checksum before running."
+            title="Antheos $TAG"
+            notes="Stable release of Antheos. See each platform's BUILD-INFO.txt for the exact Antheos and Ladybird revisions, and verify the .sha256 checksum before running."
           fi
           gh release create "$TAG" "${assets[@]}" \
             "${release_flags[@]}" --title "$title" --notes "$notes"
@@ -666,5 +666,5 @@ jobs:
           gh release create canary "${assets[@]}" \
             --target "$SHA" \
             --prerelease --latest=false \
-            --title "Elaris canary ($(date -u +%Y-%m-%d))" \
+            --title "Antheos canary ($(date -u +%Y-%m-%d))" \
             --notes "Built nightly from main at ${SHA:0:7}. Canary builds are unreleased and may break; they share the stable profile, so back up your data first. See the platform's BUILD-INFO.txt file for the exact revisions and verify the .sha256 checksum before running."

@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use super::runtime::Runtime;
 use super::{Command, Engine, Notify, Update, Wake, drain};
-use elaris::ladybird::Waker;
-use elaris_core::perf::{self, Stage};
+use antheos::ladybird::Waker;
+use antheos_core::perf::{self, Stage};
 
 /// How many times in a row the engine is restarted before it stays down.
 const MAX_RESTARTS: u32 = 3;
@@ -89,7 +89,7 @@ pub(super) fn start(
         let wake = Arc::clone(&wake);
         let updates = Arc::clone(&updates);
         std::thread::Builder::new()
-            .name("elaris-engine".to_owned())
+            .name("antheos-engine".to_owned())
             .spawn(move || {
                 run(
                     &received,
@@ -181,7 +181,7 @@ fn run(
             failures = 0;
         }
         failures += 1;
-        eprintln!("Elaris: the web engine stopped: {failure}");
+        eprintln!("Antheos: the web engine stopped: {failure}");
         if failures > MAX_RESTARTS || !pause(commands, RESTART_DELAY) {
             report(Update::Failed(failure));
             return;
@@ -238,7 +238,7 @@ fn serve(
         }));
     }
     #[cfg(target_os = "macos")]
-    let mut progress = elaris_core::downloads::PublicProgress::default();
+    let mut progress = antheos_core::downloads::PublicProgress::default();
     loop {
         let open = drain(commands, |command| {
             if let Some(error) = runtime.apply(command) {

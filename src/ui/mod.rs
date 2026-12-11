@@ -54,11 +54,11 @@ pub(crate) use sidebar::{settle_copy_link, settle_peek as settle_sidebar_peek};
 pub(crate) use site_permissions::settle_site_action;
 pub(crate) use theme::{TAB_REORDER_MOTION, WINDOW_MIN_SIZE, traffic_lights_origin};
 
-use elaris_ui::SystemMaterial;
-use elaris_ui::{Cx, El, MotionSource, col, row};
+use antheos_ui::SystemMaterial;
+use antheos_ui::{Cx, El, MotionSource, col, row};
 
 use crate::app::AppState;
-use elaris_core::appearance::GlassStyle;
+use antheos_core::appearance::GlassStyle;
 
 /// The focus key of the page viewport.
 pub(crate) const VIEWPORT: &str = "viewport";
@@ -74,7 +74,7 @@ pub(crate) use sidebar::tabs::floating_drag_preview;
 pub(crate) use theme::FIND_MOTION;
 
 pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     crate::platform::macos::menu::refresh(state);
     if state.is_mini() {
         return mini::view(state, cx);
@@ -105,7 +105,7 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
 
     let fullscreen = state.browser.fullscreen_tab().is_some();
     let horizontal = state.horizontal_tabs();
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     cx.set_titlebar(theme::native_titlebar(
         if horizontal {
             theme::HORIZONTAL_STRIP_HEIGHT
@@ -117,12 +117,12 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
     let window_size = cx
         .layout_size("window")
         .unwrap_or([WINDOW_MIN_SIZE.0, WINDOW_MIN_SIZE.1]);
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     let titlebar_inset = cx.titlebar_inset();
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     let titlebar_inset = 0.0;
     let mut window = window_surface(state, &theme, horizontal, cx.env().scale);
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     if !horizontal && state.titlebar.reveals_on_hover() {
         window = sidebar::header::observe_top_edge(window);
     }
@@ -208,9 +208,9 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
     overlays.extend(tab_preview::view(state, cx, &theme, reduced_motion));
     viewport::menu::view(state, &theme, &mut overlays, window_size[1]);
     sidebar::tabs::context_menu(state, &theme, &mut overlays, window_size[1]);
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     customize::screen_anchor(state, &mut overlays, window_size);
-    #[cfg(not(elaris_ui = "macos"))]
+    #[cfg(not(antheos_ui = "macos"))]
     customize::view(state, &theme, &mut overlays, window_size, reduced_motion);
     sidebar::header::history_menu(state, &theme, &mut overlays, window_size[1]);
     sidebar::header::reload_menu(state, &theme, &mut overlays, window_size[1]);
@@ -230,7 +230,7 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
         window_size[0],
         reduced_motion,
     ));
-    #[cfg(not(elaris_ui = "macos"))]
+    #[cfg(not(antheos_ui = "macos"))]
     site_permissions::view(state, cx, &theme, &mut overlays, reduced_motion);
     overlays.extend(cpu_notice::view(
         state,
@@ -254,7 +254,7 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
             format!("{count} tabs")
         };
         let kit = theme.kit(theme.overlay_panel);
-        elaris_ui_kit::Dialog::new("quit-confirmation", "Quit Elaris?")
+        antheos_ui_kit::Dialog::new("quit-confirmation", "Quit Antheos?")
             .open(true)
             .fit()
             .width(theme::PAGE_DIALOG_WIDTH)
@@ -263,22 +263,22 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
             .child(
                 col()
                     .w_full()
-                    .gap(elaris_ui::tok::space::S3)
-                    .px(elaris_ui::tok::space::S3)
-                    .pb(elaris_ui::tok::space::S3)
+                    .gap(antheos_ui::tok::space::S3)
+                    .px(antheos_ui::tok::space::S3)
+                    .pb(antheos_ui::tok::space::S3)
                     .child(
-                        elaris_ui::text(format!("You have {label} open."))
-                            .font(elaris_ui::tok::type_::BODY)
+                        antheos_ui::text(format!("You have {label} open."))
+                            .font(antheos_ui::tok::type_::BODY)
                             .color(theme.text_muted)
                             .wrap(),
                     )
                     .child(
                         row()
-                            .gap(elaris_ui::tok::space::S2)
+                            .gap(antheos_ui::tok::space::S2)
                             .justify_end()
                             .child(
-                                elaris_ui_kit::Button::new("Cancel")
-                                    .variant(elaris_ui_kit::ButtonVariant::Neutral)
+                                antheos_ui_kit::Button::new("Cancel")
+                                    .variant(antheos_ui_kit::ButtonVariant::Neutral)
                                     .on_press(|state: &mut AppState| {
                                         state.quit_confirmation = false
                                     })
@@ -286,8 +286,8 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
                                     .press_on_return(),
                             )
                             .child(
-                                elaris_ui_kit::Button::new("Quit Elaris")
-                                    .variant(elaris_ui_kit::ButtonVariant::Danger)
+                                antheos_ui_kit::Button::new("Quit Antheos")
+                                    .variant(antheos_ui_kit::ButtonVariant::Danger)
                                     .on_press_tx(AppState::confirm_window_close)
                                     .build(&kit)
                                     .autofocus()
@@ -298,11 +298,11 @@ pub(crate) fn view(state: &AppState, cx: &mut Cx<AppState>) -> El {
             .build(&kit, &mut overlays);
     }
     let (hover_enter, hover_exit) = if reduced_motion {
-        (elaris_ui::Anim::INSTANT, elaris_ui::Anim::INSTANT)
+        (antheos_ui::Anim::INSTANT, antheos_ui::Anim::INSTANT)
     } else {
         (theme::HOVER_ENTER, theme::HOVER_EXIT)
     };
-    elaris_ui_kit::root(
+    antheos_ui_kit::root(
         window
             .diagnostic_animation_source(MotionSource::BrowserChrome)
             .hover_motion_within(hover_enter, hover_exit),
@@ -325,7 +325,7 @@ fn window_surface(state: &AppState, theme: &theme::Theme, vertical: bool, scale:
     // update their opacity in place instead of rebuilding the window's content tree.
     window
         .child(
-            elaris_ui::el()
+            antheos_ui::el()
                 .key("window-frost")
                 .absolute(0.0, 0.0)
                 .w_full()
@@ -338,7 +338,7 @@ fn window_surface(state: &AppState, theme: &theme::Theme, vertical: bool, scale:
                 .system_material(SystemMaterial::Popover),
         )
         .child(
-            elaris_ui::el()
+            antheos_ui::el()
                 .key("window-tint")
                 .absolute(0.0, 0.0)
                 .w_full()

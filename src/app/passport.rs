@@ -8,12 +8,12 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use elaris_core::passport::card::Card;
-use elaris_core::passport::stamps::{
+use antheos_core::passport::card::Card;
+use antheos_core::passport::stamps::{
     ANNIVERSARY_WINDOWS, AnniversaryWindow, PUBLIC_RELEASE, THE_ORBIT,
 };
-use elaris_core::passport::{Appearance, Artwork, Palette, Passport};
-use elaris_ui::{FileDialogOptions, TextEdit, Tx};
+use antheos_core::passport::{Appearance, Artwork, Palette, Passport};
+use antheos_ui::{FileDialogOptions, TextEdit, Tx};
 
 use super::AppState;
 use crate::ui::icons;
@@ -24,7 +24,7 @@ static REVISION: AtomicU64 = AtomicU64::new(0);
 
 pub(crate) struct Shared {
     passport: Passport,
-    /// False when the file on disk is from a newer Elaris, which this run must not overwrite.
+    /// False when the file on disk is from a newer Antheos, which this run must not overwrite.
     writable: bool,
     loaded: bool,
     /// Stamps earned this run that haven't been on show yet, which are pressed on as they appear.
@@ -83,9 +83,9 @@ pub(super) fn apply_startup(loaded: crate::storage::LoadedPassport) {
 
 fn unsaved_passport() -> Passport {
     Passport::new(
-        elaris_core::passport::PassportId::generate(),
-        elaris_core::passport::now(),
-        env!("ELARIS_BUILD_VERSION"),
+        antheos_core::passport::PassportId::generate(),
+        antheos_core::passport::now(),
+        env!("ANTHEOS_BUILD_VERSION"),
     )
 }
 
@@ -167,7 +167,7 @@ impl AppState {
     }
 
     #[cfg(test)]
-    pub(crate) fn local_passport_id(&self) -> elaris_core::passport::PassportId {
+    pub(crate) fn local_passport_id(&self) -> antheos_core::passport::PassportId {
         self.shared_passport().passport.id().clone()
     }
 
@@ -199,7 +199,7 @@ impl AppState {
         self.shared_passport().loaded
     }
 
-    /// Applies a change and saves it. Private windows and a Passport from a newer Elaris change
+    /// Applies a change and saves it. Private windows and a Passport from a newer Antheos change
     /// nothing. Reports whether anything changed.
     fn change_passport(&mut self, change: impl FnOnce(&mut Passport) -> bool) -> bool {
         if self.browser.private {
@@ -214,7 +214,7 @@ impl AppState {
         if let Some(storage) = &self.storage
             && let Err(error) = storage.save_passport(encoded)
         {
-            eprintln!("Elaris: {error}");
+            eprintln!("Antheos: {error}");
         }
         self.passport.seen = REVISION.fetch_add(1, Ordering::Relaxed) + 1;
         crate::engine::wake_all_windows();
@@ -235,7 +235,7 @@ impl AppState {
             self.passport.next_anniversary_check = clock + 60.0;
             tx.wake_at(self.passport.next_anniversary_check);
             changed |= self.award_passport_anniversaries(
-                elaris_core::passport::now(),
+                antheos_core::passport::now(),
                 release,
                 ANNIVERSARY_WINDOWS,
             );
@@ -290,7 +290,7 @@ impl AppState {
 
     /// Whether the Passport is on screen: the About settings or its expanded view.
     fn passport_on_show(&self) -> bool {
-        use elaris_core::internal::{InternalPage, InternalRoute};
+        use antheos_core::internal::{InternalPage, InternalRoute};
         self.passport.sharing
             || self.passport.editor.is_some()
             || self.browser.active_tab().is_some_and(|tab| {
@@ -364,7 +364,7 @@ impl AppState {
         let Some(editor) = self.passport.editor.take() else {
             return;
         };
-        let now = elaris_core::passport::now();
+        let now = antheos_core::passport::now();
         self.change_passport(|passport| {
             let renamed = passport.set_display_name(editor.name.text.as_str(), now);
             passport.set_appearance(editor.appearance, now) | renamed
@@ -383,14 +383,14 @@ impl AppState {
         }
         let options = FileDialogOptions {
             title: "Save Passport Image".into(),
-            file_name: Some("Elaris Passport.png".into()),
+            file_name: Some("Antheos Passport.png".into()),
             ..Default::default()
         }
         .filter("PNG image", &["png"]);
         tx.save_file(options, |state: &mut AppState, result, _| match result {
             Ok(Some(path)) => state.start_export(ExportAction::Save(path)),
             Ok(None) => {}
-            Err(error) => eprintln!("Elaris: {error}"),
+            Err(error) => eprintln!("Antheos: {error}"),
         });
     }
 
@@ -404,7 +404,7 @@ impl AppState {
         let slot = Arc::clone(&result);
         let job_action = action.clone();
         let spawned = std::thread::Builder::new()
-            .name("elaris-passport-export".to_owned())
+            .name("antheos-passport-export".to_owned())
             .spawn(move || {
                 let rendered = export::render(card, &font).and_then(|rendered| {
                     if let ExportAction::Save(path) = &job_action {
@@ -419,7 +419,7 @@ impl AppState {
             });
         match spawned {
             Ok(_) => self.passport.export = Some(Export { action, result }),
-            Err(error) => eprintln!("Elaris: cannot start the Passport export: {error}"),
+            Err(error) => eprintln!("Antheos: cannot start the Passport export: {error}"),
         }
     }
 
@@ -439,13 +439,13 @@ impl AppState {
         let action = self.passport.export.take().map(|export| export.action);
         match (result, action) {
             (Ok(rendered), Some(ExportAction::Copy)) => {
-                match elaris_ui::ClipboardImage::from_rgba(
+                match antheos_ui::ClipboardImage::from_rgba(
                     rendered.width,
                     rendered.height,
                     &rendered.rgba,
                 ) {
                     Some(image) => {
-                        tx.copy_rich(elaris_ui::ClipboardContent::default().with_image(image));
+                        tx.copy_rich(antheos_ui::ClipboardContent::default().with_image(image));
                         self.toasts.show(
                             tx,
                             crate::toast::Toast::new("Passport copied").icon(&icons::COPY),
@@ -456,7 +456,7 @@ impl AppState {
             }
             (Ok(_), _) => self.toasts.show(tx, "Passport saved"),
             (Err(error), _) => {
-                eprintln!("Elaris: cannot export the Passport: {error}");
+                eprintln!("Antheos: cannot export the Passport: {error}");
                 self.toasts.show(tx, "Couldn't create the Passport image");
             }
         }

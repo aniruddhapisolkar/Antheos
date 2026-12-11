@@ -6,8 +6,8 @@
 
 use super::*;
 use crate::omnibox::{self, Completion};
-use elaris_core::address::SearchEngine;
-use elaris_core::settings::TabLayout;
+use antheos_core::address::SearchEngine;
+use antheos_core::settings::TabLayout;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -17,7 +17,7 @@ static NEXT_STORAGE: AtomicU64 = AtomicU64::new(1);
 fn temp_paths() -> storage::Paths {
     let id = NEXT_STORAGE.fetch_add(1, Ordering::Relaxed);
     let data =
-        std::env::temp_dir().join(format!("elaris-omnibox-cache-{}-{id}", std::process::id()));
+        std::env::temp_dir().join(format!("antheos-omnibox-cache-{}-{id}", std::process::id()));
     storage::Paths {
         application_dir: data.clone(),
         profile_dir: data.join("profile"),

@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.elaris_cli import packaging
+from tools.antheos_cli import packaging
 
 
 class RuntimeLoadedLibraries(unittest.TestCase):
@@ -39,7 +39,7 @@ class SystemLibraries(unittest.TestCase):
             build.mkdir()
             for name in ("libfontconfig.so.1", "libfreetype.so.6"):
                 Path(build, name).touch()
-            binary = Path(root, "elaris")
+            binary = Path(root, "antheos")
             binary.touch()
             needed = {binary: ["libfontconfig.so.1", "libfreetype.so.6"]}
             originals = packaging._linux_search_directories, packaging._elf_needed
@@ -60,7 +60,7 @@ class AtomicRuntime(unittest.TestCase):
             root = Path(root)
             build, bundle = root / "build", root / "lib"
             build.mkdir()
-            binary, dependency = root / "elaris", build / "libexample.so.1"
+            binary, dependency = root / "antheos", build / "libexample.so.1"
             binary.touch()
             dependency.touch()
             gcc_runtime = root / "gcc" / "libatomic.so.1"
@@ -82,7 +82,7 @@ class AtomicRuntime(unittest.TestCase):
     def test_missing_runtime_fails_packaging_instead_of_leaving_it_to_the_host(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)
-            binary = root / "elaris"
+            binary = root / "antheos"
             binary.touch()
             with (
                 patch.object(packaging, "_linux_search_directories", return_value=[]),

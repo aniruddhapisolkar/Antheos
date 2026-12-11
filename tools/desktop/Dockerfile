@@ -11,25 +11,25 @@ RUN apt-get update \
         xvfb x11-utils x11vnc openbox novnc websockify \
     && rm -rf /var/lib/apt/lists/*
 
-RUN groupadd --non-unique --gid "${USER_GID}" elaris \
-    && useradd --non-unique --uid "${USER_UID}" --gid elaris --create-home --shell /bin/bash elaris
+RUN groupadd --non-unique --gid "${USER_GID}" antheos \
+    && useradd --non-unique --uid "${USER_UID}" --gid antheos --create-home --shell /bin/bash antheos
 
-COPY entrypoint.sh /usr/local/bin/elaris-desktop-entrypoint
-COPY openbox.xml /etc/elaris-desktop/openbox.xml
-RUN chmod 0755 /usr/local/bin/elaris-desktop-entrypoint
+COPY entrypoint.sh /usr/local/bin/antheos-desktop-entrypoint
+COPY openbox.xml /etc/antheos-desktop/openbox.xml
+RUN chmod 0755 /usr/local/bin/antheos-desktop-entrypoint
 
-USER elaris
+USER antheos
 WORKDIR /workspace
-ENV HOME=/home/elaris \
-    PATH=/home/elaris/.cargo/bin:${PATH} \
-    CARGO_TARGET_DIR=/home/elaris/target
+ENV HOME=/home/antheos \
+    PATH=/home/antheos/.cargo/bin:${PATH} \
+    CARGO_TARGET_DIR=/home/antheos/target
 
 # Create the build directory as this user, so a new named volume inherits its ownership.
-RUN mkdir -p /home/elaris/target
+RUN mkdir -p /home/antheos/target
 
 # The repository's rust-toolchain.toml tracks stable, so the image ships the same toolchain.
 RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable \
         --component rustfmt --component clippy
 
-ENTRYPOINT ["/usr/local/bin/elaris-desktop-entrypoint"]
-CMD ["./elaris", "run", "--ui"]
+ENTRYPOINT ["/usr/local/bin/antheos-desktop-entrypoint"]
+CMD ["./antheos", "run", "--ui"]

@@ -1,0 +1,20 @@
+#!/bin/sh
+cargo_home=${CARGO_HOME:-${HOME:+$HOME/.cargo}}
+if [ -n "$cargo_home" ] && [ -d "$cargo_home/bin" ]; then
+    case ":$PATH:" in
+        *":$cargo_home/bin:"*) ;;
+        *) export PATH="$cargo_home/bin:$PATH" ;;
+    esac
+fi
+
+ANTHEOS_PYTHON=${ANTHEOS_PYTHON:-python3}
+if ! command -v "$ANTHEOS_PYTHON" >/dev/null 2>&1; then
+    printf '%s\n' "antheos: Python 3.9 or newer is required (set ANTHEOS_PYTHON to its path)." >&2
+    exit 127
+fi
+if ! "$ANTHEOS_PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 9))'; then
+    printf '%s\n' "antheos: Python 3.9 or newer is required; set ANTHEOS_PYTHON to a compatible interpreter." >&2
+    exit 1
+fi
+
+exec "$ANTHEOS_PYTHON" "$(dirname "$0")/tools/cli.py" "$@"

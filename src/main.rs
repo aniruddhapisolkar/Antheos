@@ -19,12 +19,12 @@ mod ui;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use elaris_core::perf;
-use elaris_ui::{App, AppSpec, Chrome, WindowOptions, WindowSpec};
+use antheos_core::perf;
+use antheos_ui::{App, AppSpec, Chrome, WindowOptions, WindowSpec};
 
 #[cfg(target_os = "macos")]
 use platform::macos::{drag_overlay, menu};
-#[cfg(elaris_ui = "macos")]
+#[cfg(antheos_ui = "macos")]
 use platform::macos::{titlebar, window};
 
 static FIRST_INTERACTIVE_UI_POLL: AtomicBool = AtomicBool::new(false);
@@ -34,21 +34,21 @@ fn main() {
     startup_perf::start();
     // The normal UI exit path terminates before `app.run()` returns, so save the opt-in trace in
     // the final fast-exit hook as well as below for orderly exits.
-    elaris_ui::fast_exit(startup_perf::write_report);
+    antheos_ui::fast_exit(startup_perf::write_report);
     #[cfg(all(target_os = "macos", feature = "sparkle-test-feed", not(test)))]
     if std::env::args_os()
         .nth(1)
         .is_some_and(|arg| arg == "--sparkle-fixture-probe")
     {
-        let accepted = elaris_updater::sparkle::fixture_probe(
-            env!("ELARIS_BUILD_VERSION"),
-            env!("ELARIS_CHANNEL"),
+        let accepted = antheos_updater::sparkle::fixture_probe(
+            env!("ANTHEOS_BUILD_VERSION"),
+            env!("ANTHEOS_CHANNEL"),
         );
         std::process::exit(if accepted { 0 } else { 1 });
     }
-    // Matches the desktop entry's id, so Linux desktops show Elaris's name and icon for its windows.
+    // Matches the desktop entry's id, so Linux desktops show Antheos's name and icon for its windows.
     #[cfg(target_os = "linux")]
-    elaris_ui::set_app_id("org.elarisbrowser.Elaris");
+    antheos_ui::set_app_id("io.github.aniruddhapisolkar.Antheos");
     let app = startup_perf::measure_once("application_setup", || {
         configure_app(App::new(app_spec(app::AppState::default, false)))
     });
@@ -56,7 +56,7 @@ fn main() {
     let app = {
         let mut app = app.keep_running().release_gpu_when_closed();
         drag_overlay::install(&mut app);
-        #[cfg(elaris_ui = "macos")]
+        #[cfg(antheos_ui = "macos")]
         {
             platform::macos::customize::install(&mut app);
             platform::macos::site_controls::install(&mut app);
@@ -110,8 +110,8 @@ fn configure_app(app: App<app::AppState>) -> App<app::AppState> {
     let app = app
         .window_options(WindowOptions {
             transparent: true,
-            #[cfg(elaris_ui = "linux")]
-            borderless: app::LinuxDecorations::current() == app::LinuxDecorations::Elaris,
+            #[cfg(antheos_ui = "linux")]
+            borderless: app::LinuxDecorations::current() == app::LinuxDecorations::Antheos,
             ..WindowOptions::default()
         })
         // The tab strip shares the native titlebar band. Rune owns window dragging so
@@ -121,9 +121,9 @@ fn configure_app(app: App<app::AppState>) -> App<app::AppState> {
             drag_regions: true,
             ..Chrome::DEFAULT
         });
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     let app = app.titlebar(ui::theme::native_titlebar(ui::theme::HEADER_HEIGHT, 0.0));
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     let app = {
         let app_handle = app.handle();
         app.on_window(move |window| {
@@ -139,7 +139,7 @@ fn configure_app(app: App<app::AppState>) -> App<app::AppState> {
     };
     // Forward per-frame display changes so each window's pages follow its current monitor cadence.
     #[cfg(all(
-        any(elaris_ui = "linux", elaris_ui = "macos"),
+        any(antheos_ui = "linux", antheos_ui = "macos"),
         feature = "ladybird-bridge"
     ))]
     let app = {
@@ -154,7 +154,7 @@ fn configure_app(app: App<app::AppState>) -> App<app::AppState> {
             }
         })
     };
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     let app = {
         let app_handle = app.handle();
         app.on_window(move |window| {
@@ -191,10 +191,10 @@ fn configure_app(app: App<app::AppState>) -> App<app::AppState> {
         .on_open_url(app::open_external_url)
 }
 
-fn start_window_workers(handle: elaris_ui::AppHandle<app::AppState>) {
+fn start_window_workers(handle: antheos_ui::AppHandle<app::AppState>) {
     let wake_handle = handle.clone();
     let performance_handle = handle.clone();
-    let waker: elaris_ui::Waker = Arc::new(move || wake_handle.wake());
+    let waker: antheos_ui::Waker = Arc::new(move || wake_handle.wake());
     #[cfg(target_os = "macos")]
     let menu_handle = handle.clone();
     #[cfg(all(target_os = "linux", feature = "linux-updates"))]
@@ -245,8 +245,11 @@ fn open_browser_window_with_session(session: storage::Session) {
 fn queue_browser_window(
     state: app::AppState,
     placement: Option<app::detach::Placement>,
-) -> (elaris_ui::WindowHandle, elaris_ui::AppHandle<app::AppState>) {
-    let key = format!("elaris-window-{}", state.window_id);
+) -> (
+    antheos_ui::WindowHandle,
+    antheos_ui::AppHandle<app::AppState>,
+) {
+    let key = format!("antheos-window-{}", state.window_id);
     let window_id = state.window_id;
     let mini = state.is_mini();
     let app =
@@ -262,7 +265,7 @@ fn queue_browser_window(
         }
         start_window_workers(workers.clone());
     });
-    let native = elaris_ui::open_window(WindowSpec::from_app(key, app));
+    let native = antheos_ui::open_window(WindowSpec::from_app(key, app));
     app::register_window(window_id, native.clone());
     native.open();
     (native, handle)

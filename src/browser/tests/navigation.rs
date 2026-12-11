@@ -162,7 +162,7 @@ fn transferring_tabs_keeps_file_zoom_and_reconciles_the_destination_default() {
 #[test]
 fn internal_tabs_never_open_ladybird_views_and_close_like_other_tabs() {
     let (mut browser, fake) = connected();
-    let settings = browser.open_tab("elaris://settings").unwrap();
+    let settings = browser.open_tab("antheos://settings").unwrap();
     let tab = browser
         .tab(settings)
         .expect("native settings tab is present");
@@ -320,7 +320,7 @@ fn provisional_titles_do_not_update_the_previous_history_entry() {
 fn restored_internal_tabs_stay_native_and_do_not_record_history() {
     let (mut browser, fake) = connected();
     let settings = browser
-        .restore_tab("elaris://settings", "Old title", true)
+        .restore_tab("antheos://settings", "Old title", true)
         .unwrap();
     let website = browser
         .restore_tab("https://example.com/", "Example", true)
@@ -335,7 +335,7 @@ fn restored_internal_tabs_stay_native_and_do_not_record_history() {
     fake.updates
         .send(Update::Tab(
             settings,
-            crate::engine::TabUpdate::NavigationCommitted("elaris://settings".into()),
+            crate::engine::TabUpdate::NavigationCommitted("antheos://settings".into()),
         ))
         .unwrap();
     assert!(browser.poll().committed.is_empty());
@@ -384,11 +384,11 @@ fn website_navigation_cannot_open_privileged_internal_pages() {
     browser.poll();
     sent(&fake);
 
-    assert!(browser.navigate(website, "elaris://settings").is_err());
+    assert!(browser.navigate(website, "antheos://settings").is_err());
     fake.updates
         .send(Update::Tab(
             website,
-            TabUpdate::NavigationCommitted("elaris://settings".into()),
+            TabUpdate::NavigationCommitted("antheos://settings".into()),
         ))
         .unwrap();
     let result = browser.poll();

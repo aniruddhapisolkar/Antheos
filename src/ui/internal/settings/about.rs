@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Elaris branding, build versions, the Passport and open source acknowledgements.
+//! Antheos branding, build versions, the Passport and open source acknowledgements.
 
 use std::sync::{Arc, OnceLock};
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, Image, ImageCache, Link, LinkPaint, Span, col, el, rich, row, text};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, Image, ImageCache, Link, LinkPaint, Span, col, el, rich, row, text};
 
 use crate::app::AppState;
 use crate::ui::internal::PageContext;
@@ -38,7 +38,7 @@ fn identity(theme: &Theme) -> El {
         .child(brand_mark(channel, theme))
         .child(
             col().grow(1.0).min_w(0.0).child(
-                text("Elaris")
+                text("Antheos")
                     .font(theme::PAGE_TITLE)
                     .color(theme.text)
                     .wrap()
@@ -57,14 +57,14 @@ fn identity(theme: &Theme) -> El {
 fn brand_mark(channel: BuildChannel, theme: &Theme) -> El {
     let label = channel.badge_label();
     let description = label.map_or_else(
-        || "Elaris logo".to_owned(),
-        |label| format!("Elaris {label} build logo"),
+        || "Antheos logo".to_owned(),
+        |label| format!("Antheos {label} build logo"),
     );
     let mut mark = el()
         .key("about-logo")
         .size(LOGO_SIZE, LOGO_SIZE)
         .center()
-        .pixels(elaris_logo(channel.uses_yellow_logo()))
+        .pixels(antheos_logo())
         .role("img")
         .label(description);
     if let (Some(label), Some((fill, text_color))) = (label, channel.badge_colors(theme)) {
@@ -88,7 +88,7 @@ fn brand_mark(channel: BuildChannel, theme: &Theme) -> El {
                 .a11y_hidden()
                 .child(
                     text(label)
-                        .font(elaris_ui::TextStyle::new(9.0, 700.0).lh(11.0))
+                        .font(antheos_ui::TextStyle::new(9.0, 700.0).lh(11.0))
                         .color(text_color)
                         .single_line(),
                 ),
@@ -98,7 +98,7 @@ fn brand_mark(channel: BuildChannel, theme: &Theme) -> El {
 }
 
 fn acknowledgements(theme: &Theme) -> El {
-    let copy = "Elaris is made possible by the Ladybird open source project and other open source software.";
+    let copy = "Antheos is made possible by the Ladybird open source project and other open source software.";
     let start = copy.find("Ladybird").expect("credit contains Ladybird");
     let end = start + "Ladybird".len();
     let credit = rich(
@@ -123,27 +123,17 @@ fn acknowledgements(theme: &Theme) -> El {
     super::settings_rows(theme, [credit])
 }
 
-fn elaris_logo(yellow: bool) -> &'static elaris_ui::Pixels {
-    static BLUE_LOGO: OnceLock<Image> = OnceLock::new();
-    static YELLOW_LOGO: OnceLock<Image> = OnceLock::new();
-    let logo = if yellow {
-        YELLOW_LOGO.get_or_init(|| load_logo(include_bytes!(
-            "../../../../assets/brand-kit/apple/Icon Exports/Icon-Dev.icon/Assets/logo-color.svg"
-        )))
-    } else {
-        BLUE_LOGO.get_or_init(|| {
-            load_logo(include_bytes!(
-                "../../../../assets/brand-kit/logo/logo-color.svg"
-            ))
-        })
-    };
-    logo.pixels()
-}
-
-fn load_logo(bytes: &[u8]) -> Image {
-    let cache = ImageCache::new(Arc::new(crate::engine::wake_all_windows));
-    // The fixed-size logo slot can paint before its pixels arrive.
-    cache.load_scaled(bytes, LOGO_SIZE, 3.0)
+fn antheos_logo() -> &'static antheos_ui::Pixels {
+    static LOGO: OnceLock<Image> = OnceLock::new();
+    LOGO.get_or_init(|| {
+        let cache = ImageCache::new(Arc::new(crate::engine::wake_all_windows));
+        cache.load_scaled(
+            &include_bytes!("../../../../assets/brand-kit/logo/logo-color.svg")[..],
+            LOGO_SIZE,
+            3.0,
+        )
+    })
+    .pixels()
 }
 
 #[derive(Clone, Copy)]
@@ -162,7 +152,7 @@ impl BuildChannel {
             return channel;
         }
 
-        Self::from_name(env!("ELARIS_CHANNEL")).unwrap_or(Self::Stable)
+        Self::from_name(env!("ANTHEOS_CHANNEL")).unwrap_or(Self::Stable)
     }
 
     fn from_name(channel: &str) -> Option<Self> {
@@ -175,10 +165,6 @@ impl BuildChannel {
         }
     }
 
-    fn uses_yellow_logo(self) -> bool {
-        matches!(self, Self::Dev | Self::Canary)
-    }
-
     fn badge_label(self) -> Option<&'static str> {
         match self {
             Self::Alpha => Some("ALPHA"),
@@ -187,7 +173,7 @@ impl BuildChannel {
         }
     }
 
-    fn badge_colors(self, theme: &Theme) -> Option<(elaris_ui::Color, elaris_ui::Color)> {
+    fn badge_colors(self, theme: &Theme) -> Option<(antheos_ui::Color, antheos_ui::Color)> {
         match self {
             Self::Alpha => Some((theme.build_badge_alpha_fill, theme.build_badge_alpha_text)),
             Self::Dev => Some((theme.build_badge_dev_fill, theme.build_badge_dev_text)),

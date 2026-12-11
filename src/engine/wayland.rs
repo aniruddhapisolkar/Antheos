@@ -22,7 +22,7 @@ use std::os::fd::{AsFd, OwnedFd};
 use std::ptr::NonNull;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError, Weak};
 
-use elaris_ui::native_surface::linux::WaylandSurface;
+use antheos_ui::native_surface::linux::WaylandSurface;
 use wayland_backend::client::Backend;
 use wayland_client::globals::{GlobalListContents, registry_queue_init};
 use wayland_client::protocol::wl_buffer::{self, WlBuffer};
@@ -62,15 +62,15 @@ static PRESENTER: OnceLock<Option<Presenter>> = OnceLock::new();
 /// animates the window's size or a frame for a smaller size waits for the next, the page colour
 /// shows instead of the desktop. Every window has the same appearance, so one colour serves them
 /// all. Linux windows are never translucent, so nothing needs to show through the chrome.
-static BACKDROP: Mutex<Option<elaris_ui::Color>> = Mutex::new(None);
+static BACKDROP: Mutex<Option<antheos_ui::Color>> = Mutex::new(None);
 
 /// Records the page's colour. The view calls it as it builds, because only the view knows the
 /// system's appearance.
-pub(crate) fn note_page(page: elaris_ui::Color) {
+pub(crate) fn note_page(page: antheos_ui::Color) {
     *BACKDROP.lock().unwrap_or_else(PoisonError::into_inner) = Some(page);
 }
 
-/// Whether Elaris runs under Wayland, as winit decides it: with a compositor to connect to. The
+/// Whether Antheos runs under Wayland, as winit decides it: with a compositor to connect to. The
 /// variables alone aren't enough, since a stale `WAYLAND_DISPLAY` makes winit use X11, where frames
 /// can't show in subsurfaces, so the connection is tried once.
 pub(crate) fn session() -> bool {
@@ -88,7 +88,7 @@ pub(crate) fn session() -> bool {
 /// anything; without the protocols it needs, frames go through Rune as before.
 ///
 /// # Safety
-/// `display` is the live `wl_display` of every window Elaris opens, which outlives them.
+/// `display` is the live `wl_display` of every window Antheos opens, which outlives them.
 unsafe fn start(display: NonNull<c_void>) {
     PRESENTER.get_or_init(|| {
         // SAFETY: the caller promises a `wl_display` that outlives the windows; a foreign
@@ -107,7 +107,7 @@ unsafe fn start(display: NonNull<c_void>) {
             .bind::<ZwpLinuxDmabufV1, _, _>(&handle, 3..=3, ())
             .ok()?;
         std::thread::Builder::new()
-            .name("elaris-wayland".to_owned())
+            .name("antheos-wayland".to_owned())
             .spawn(move || while queue.blocking_dispatch(&mut State).is_ok() {})
             .ok()?;
         Some(Presenter {
@@ -121,9 +121,9 @@ unsafe fn start(display: NonNull<c_void>) {
 }
 
 /// Starts showing page frames on `window`'s display, if it is a Wayland one.
-pub(crate) fn start_for(window: &elaris_ui::WindowHandle) {
+pub(crate) fn start_for(window: &antheos_ui::WindowHandle) {
     let display = window.with_raw_display_handle(|handle| match handle.as_raw() {
-        elaris_ui::raw_window_handle::RawDisplayHandle::Wayland(display) => Some(display.display),
+        antheos_ui::raw_window_handle::RawDisplayHandle::Wayland(display) => Some(display.display),
         _ => None,
     });
     if let Ok(Some(display)) = display {
@@ -515,7 +515,7 @@ impl Dispatch<ZwpLinuxBufferParamsV1, Arc<Buffer>> for State {
                 Made::Ready(wl_buffer)
             }
             zwp_linux_buffer_params_v1::Event::Failed => {
-                eprintln!("Elaris: the compositor can't show a page's frames; Rune draws them");
+                eprintln!("Antheos: the compositor can't show a page's frames; Rune draws them");
                 Made::Failed
             }
             _ => return,

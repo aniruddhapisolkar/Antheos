@@ -7,7 +7,7 @@
 //! on its page.
 
 use crate::app::AppState;
-use elaris_ui::El;
+use antheos_ui::El;
 
 use super::PageContext;
 use super::nav::NavItem;

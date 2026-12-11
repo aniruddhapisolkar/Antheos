@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use super::Browser;
 use crate::engine::{Command, Surface, TabUpdate, ViewCommand};
 use crate::tab::TabId;
-use elaris_core::bookmarks::Favicon;
+use antheos_core::bookmarks::Favicon;
 
 /// How many pages load at once, so fetching never crowds out the user's tabs.
 const MAX_FETCHES: usize = 2;

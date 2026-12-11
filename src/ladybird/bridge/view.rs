@@ -8,7 +8,7 @@ use std::os::fd::FromRawFd;
 use std::ptr::NonNull;
 use std::rc::Rc;
 
-use elaris_core::permissions::{PermissionKind, PermissionState};
+use antheos_core::permissions::{PermissionKind, PermissionState};
 
 use super::app::Owner;
 use super::ffi::*;
@@ -35,7 +35,7 @@ impl WebView {
     pub fn set_display_metadata(&self, display: DisplayMetadata) -> Result<(), String> {
         // SAFETY: The view is live and owned by this thread.
         status_result(unsafe {
-            elaris_ladybird_set_display_metadata(
+            antheos_ladybird_set_display_metadata(
                 self.raw.as_ptr(),
                 display.id.unwrap_or(0),
                 display.refresh_rate,
@@ -49,33 +49,33 @@ impl WebView {
             .map_err(|_| "find query contains an interior NUL byte".to_owned())?;
         // SAFETY: The view is live on its owner's thread and the query outlives the call.
         status_result(unsafe {
-            elaris_ladybird_find(self.raw.as_ptr(), query.as_ptr(), request_id)
+            antheos_ladybird_find(self.raw.as_ptr(), query.as_ptr(), request_id)
         })
     }
 
     /// Selects the next highlighted match and reports its position asynchronously.
     pub fn find_next(&mut self, request_id: u64) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_find_next(self.raw.as_ptr(), request_id) })
+        status_result(unsafe { antheos_ladybird_find_next(self.raw.as_ptr(), request_id) })
     }
 
     /// Selects the previous highlighted match and reports its position asynchronously.
     pub fn find_previous(&mut self, request_id: u64) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_find_previous(self.raw.as_ptr(), request_id) })
+        status_result(unsafe { antheos_ladybird_find_previous(self.raw.as_ptr(), request_id) })
     }
 
     /// Asks the active document to exit element fullscreen.
     pub fn exit_web_fullscreen(&mut self) -> Result<(), String> {
         // SAFETY: The view is live on its owner thread.
-        status_result(unsafe { elaris_ladybird_exit_web_fullscreen(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_exit_web_fullscreen(self.raw.as_ptr()) })
     }
 
     /// Starts or stops reporting the page's accessibility tree. Starting asks for it whole.
     pub fn set_accessibility(&mut self, enabled: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner thread.
         status_result(unsafe {
-            elaris_ladybird_set_accessibility(self.raw.as_ptr(), i32::from(enabled))
+            antheos_ladybird_set_accessibility(self.raw.as_ptr(), i32::from(enabled))
         })
     }
 
@@ -84,7 +84,7 @@ impl WebView {
         let action = CString::new(action).map_err(|error| error.to_string())?;
         // SAFETY: The view is live on its owner thread and borrows the string for this call.
         status_result(unsafe {
-            elaris_ladybird_accessibility_action(self.raw.as_ptr(), node, action.as_ptr())
+            antheos_ladybird_accessibility_action(self.raw.as_ptr(), node, action.as_ptr())
         })
     }
 
@@ -92,7 +92,7 @@ impl WebView {
     pub fn accessibility_select(&mut self, node: i64, start: i32, end: i32) -> Result<(), String> {
         // SAFETY: The view is live on its owner thread.
         status_result(unsafe {
-            elaris_ladybird_accessibility_select(self.raw.as_ptr(), node, start, end)
+            antheos_ladybird_accessibility_select(self.raw.as_ptr(), node, start, end)
         })
     }
 
@@ -100,7 +100,7 @@ impl WebView {
     pub fn reply_to_external_url(&mut self, request_id: u64, open: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner thread.
         status_result(unsafe {
-            elaris_ladybird_reply_to_external_url(self.raw.as_ptr(), request_id, i32::from(open))
+            antheos_ladybird_reply_to_external_url(self.raw.as_ptr(), request_id, i32::from(open))
         })
     }
 
@@ -116,12 +116,12 @@ impl WebView {
             match answer {
                 PasskeyAnswer::Choose(index) => {
                     let index = i32::try_from(index).map_err(|error| error.to_string())?;
-                    elaris_ladybird_reply_to_passkey(view, request_id, index)
+                    antheos_ladybird_reply_to_passkey(view, request_id, index)
                 }
-                PasskeyAnswer::Cancel => elaris_ladybird_reply_to_passkey(view, request_id, -1),
+                PasskeyAnswer::Cancel => antheos_ladybird_reply_to_passkey(view, request_id, -1),
                 PasskeyAnswer::Pin(pin) => {
                     let pin = CString::new(pin).map_err(|error| error.to_string())?;
-                    elaris_ladybird_reply_to_passkey_pin(view, request_id, pin.as_ptr())
+                    antheos_ladybird_reply_to_passkey_pin(view, request_id, pin.as_ptr())
                 }
             }
         })
@@ -135,7 +135,7 @@ impl WebView {
     ) -> Result<(), String> {
         // SAFETY: The view is live on its owner thread.
         status_result(unsafe {
-            elaris_ladybird_reply_to_permission(
+            antheos_ladybird_reply_to_permission(
                 self.raw.as_ptr(),
                 request_id,
                 permission_choice(choice),
@@ -155,7 +155,7 @@ impl WebView {
         let mut result = -1;
         // SAFETY: The view is live on its owner thread; the strings and out pointer last for the call.
         status_result(unsafe {
-            elaris_ladybird_private_site_permission(
+            antheos_ladybird_private_site_permission(
                 self.raw.as_ptr(),
                 origin.as_ptr(),
                 key.as_ptr(),
@@ -180,7 +180,7 @@ impl WebView {
         let text = response.unwrap_or_default();
         // SAFETY: The view is live on its owner thread and the text is borrowed for the call.
         status_result(unsafe {
-            elaris_ladybird_reply_to_dialog(
+            antheos_ladybird_reply_to_dialog(
                 self.raw.as_ptr(),
                 request_id,
                 i32::from(response.is_some()),
@@ -200,32 +200,32 @@ impl WebView {
             response.map_or((std::ptr::null(), 0), |bytes| (bytes.as_ptr(), bytes.len()));
         // SAFETY: The view belongs to this thread and the response is borrowed for the call.
         status_result(unsafe {
-            elaris_ladybird_reply_to_picker(self.raw.as_ptr(), request_id, bytes, size)
+            antheos_ladybird_reply_to_picker(self.raw.as_ptr(), request_id, bytes, size)
         })
     }
 
     /// Asks the live page whether the tab can close, including its beforeunload handler.
     pub fn preflight_close(&mut self) -> Result<(), String> {
         // SAFETY: The handle belongs to this live view on its owner thread.
-        status_result(unsafe { elaris_ladybird_preflight_close(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_preflight_close(self.raw.as_ptr()) })
     }
 
     pub fn find_end(&mut self) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_find_end(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_find_end(self.raw.as_ptr()) })
     }
 
     /// Reads the selected webpage text asynchronously without blocking the owner thread.
     pub fn selected_text(&mut self, request_id: u64) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_selected_text(self.raw.as_ptr(), request_id) })
+        status_result(unsafe { antheos_ladybird_selected_text(self.raw.as_ptr(), request_id) })
     }
 
     /// Saves a PNG of the visible page, or the whole page, to the download directory.
     pub fn take_screenshot(&mut self, full: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
         status_result(unsafe {
-            elaris_ladybird_take_screenshot(self.raw.as_ptr(), i32::from(full))
+            antheos_ladybird_take_screenshot(self.raw.as_ptr(), i32::from(full))
         })
     }
 
@@ -236,7 +236,7 @@ impl WebView {
             .map_err(|_| "language contains an interior NUL byte".to_owned())?;
         // SAFETY: The view is live on its owner's thread, and the string outlives the call.
         status_result(unsafe {
-            elaris_ladybird_translate(self.raw.as_ptr(), language.as_ptr(), i32::from(download))
+            antheos_ladybird_translate(self.raw.as_ptr(), language.as_ptr(), i32::from(download))
         })
     }
 
@@ -246,7 +246,7 @@ impl WebView {
     pub fn discard(&mut self, memory_pressure: bool, force: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
         status_result(unsafe {
-            elaris_ladybird_discard(
+            antheos_ladybird_discard(
                 self.raw.as_ptr(),
                 i32::from(memory_pressure),
                 i32::from(force),
@@ -258,7 +258,7 @@ impl WebView {
     /// there is none, and the page must be loaded instead.
     pub fn restore_discarded(&mut self) -> Result<bool, String> {
         // SAFETY: The view is live on its owner's thread.
-        match unsafe { elaris_ladybird_restore_discarded(self.raw.as_ptr()) } {
+        match unsafe { antheos_ladybird_restore_discarded(self.raw.as_ptr()) } {
             1 => Ok(true),
             0 => Ok(false),
             _ => Err(super::ffi::last_error()),
@@ -268,72 +268,72 @@ impl WebView {
     pub fn load(&mut self, url: &str) -> Result<(), String> {
         let url = CString::new(url).map_err(|_| "URL contains an interior NUL byte".to_owned())?;
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_load(self.raw.as_ptr(), url.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_load(self.raw.as_ptr(), url.as_ptr()) })
     }
 
     pub fn reload(&mut self) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_reload(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_reload(self.raw.as_ptr()) })
     }
 
     /// Reloads the current page without using cached resources.
     pub fn reload_bypassing_cache(&mut self) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_reload_bypassing_cache(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_reload_bypassing_cache(self.raw.as_ptr()) })
     }
 
     /// Opens the page's highlighted source in a new tab, reported as a source tab event.
     pub fn view_source(&mut self) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_view_source(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_view_source(self.raw.as_ptr()) })
     }
 
     /// Sets the page zoom factor.
     pub fn set_zoom(&mut self, zoom: f64) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread; the bridge validates zoom.
-        status_result(unsafe { elaris_ladybird_set_zoom(self.raw.as_ptr(), zoom) })
+        status_result(unsafe { antheos_ladybird_set_zoom(self.raw.as_ptr(), zoom) })
     }
 
     pub fn stop_loading(&mut self) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_stop_loading(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_stop_loading(self.raw.as_ptr()) })
     }
 
     /// Requests the targets in one direction of the view's session history.
     pub fn navigation_items(&mut self, direction: i32) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread and the bridge validates the direction.
-        status_result(unsafe { elaris_ladybird_navigation_items(self.raw.as_ptr(), direction) })
+        status_result(unsafe { antheos_ladybird_navigation_items(self.raw.as_ptr(), direction) })
     }
 
     /// Traverses to a step reported by the view's session history.
     pub fn traverse_to_step(&mut self, step: i32) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_traverse_to_step(self.raw.as_ptr(), step) })
+        status_result(unsafe { antheos_ladybird_traverse_to_step(self.raw.as_ptr(), step) })
     }
 
     /// Moves through the session history: -1 goes back, 1 forward.
     pub fn traverse_history(&mut self, delta: i32) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_traverse_history(self.raw.as_ptr(), delta) })
+        status_result(unsafe { antheos_ladybird_traverse_history(self.raw.as_ptr(), delta) })
     }
 
     /// Whether the view is on screen; a hidden one stops painting.
     pub fn set_visible(&mut self, visible: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_set_visible(self.raw.as_ptr(), visible.into()) })
+        status_result(unsafe { antheos_ladybird_set_visible(self.raw.as_ptr(), visible.into()) })
     }
 
     /// Sets the viewport in device pixels and the display scale it is laid out at.
     pub fn resize(&mut self, width: i32, height: i32, scale: f64) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_resize(self.raw.as_ptr(), width, height, scale) })
+        status_result(unsafe { antheos_ladybird_resize(self.raw.as_ptr(), width, height, scale) })
     }
 
     /// The frame on display, or `None` before the first one.
     pub fn frame(&self) -> Result<Option<Frame>, String> {
         let mut raw = RawFrame::default();
         // SAFETY: The view is live on its owner's thread and `raw` is a valid output.
-        match unsafe { elaris_ladybird_frame(self.raw.as_ptr(), &mut raw) } {
+        match unsafe { antheos_ladybird_frame(self.raw.as_ptr(), &mut raw) } {
             0 => {}
             NO_FRAME => return Ok(None),
             _ => return Err(last_error()),
@@ -365,7 +365,7 @@ impl WebView {
     /// the host's GPU finishes frames.
     pub fn set_gpu_frames(&mut self, enabled: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_set_gpu_frames(self.raw.as_ptr(), enabled.into()) })
+        status_result(unsafe { antheos_ladybird_set_gpu_frames(self.raw.as_ptr(), enabled.into()) })
     }
 
     /// Lets the Compositor show the view's frames itself, in a CoreAnimation context it reports
@@ -373,7 +373,7 @@ impl WebView {
     pub fn set_remote_layer(&mut self, enabled: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
         status_result(unsafe {
-            elaris_ladybird_set_remote_layer(self.raw.as_ptr(), enabled.into())
+            antheos_ladybird_set_remote_layer(self.raw.as_ptr(), enabled.into())
         })
     }
 
@@ -381,14 +381,14 @@ impl WebView {
     /// [`Self::copy_frame`], it works while a remote layer shows the frames.
     pub fn request_snapshot(&mut self) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_request_snapshot(self.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_request_snapshot(self.raw.as_ptr()) })
     }
 
     /// Copies the frame on display into a GPU surface of the bridge's own.
     pub fn gpu_frame(&self) -> Result<GpuPoll, String> {
         let mut raw = RawGpuFrame::default();
         // SAFETY: The view is live on its owner's thread and `raw` is a valid output.
-        match unsafe { elaris_ladybird_gpu_frame(self.raw.as_ptr(), &mut raw) } {
+        match unsafe { antheos_ladybird_gpu_frame(self.raw.as_ptr(), &mut raw) } {
             0 => {}
             NO_FRAME => return Ok(GpuPoll::NoFrame),
             BUSY => return Ok(GpuPoll::Busy),
@@ -436,7 +436,7 @@ impl WebView {
     pub fn release_frames(&mut self, completed_serial: u64) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
         status_result(unsafe {
-            elaris_ladybird_release_frames(self.raw.as_ptr(), completed_serial)
+            antheos_ladybird_release_frames(self.raw.as_ptr(), completed_serial)
         })
     }
 
@@ -447,7 +447,7 @@ impl WebView {
         let mut rgba = Vec::<u8>::with_capacity(length);
         // SAFETY: The buffer has room for `length` bytes; C++ checks it matches the frame.
         let status =
-            unsafe { elaris_ladybird_copy_frame(self.raw.as_ptr(), rgba.as_mut_ptr(), length) };
+            unsafe { antheos_ladybird_copy_frame(self.raw.as_ptr(), rgba.as_mut_ptr(), length) };
         status_result(status)?;
         // SAFETY: A successful copy wrote every byte of the frame.
         unsafe { rgba.set_len(length) };
@@ -466,55 +466,57 @@ impl WebView {
         };
         // SAFETY: Text is borrowed only during this call on the view's owner thread.
         status_result(unsafe {
-            elaris_ladybird_edit(self.raw.as_ptr(), command, text.as_ptr(), text.len())
+            antheos_ladybird_edit(self.raw.as_ptr(), command, text.as_ptr(), text.len())
         })
     }
 
     pub fn load_prepared(&mut self, source: u64, request: u64) -> Result<(), String> {
         // SAFETY: The bridge resolves both identifiers on the owner thread.
-        status_result(unsafe { elaris_ladybird_load_prepared(self.raw.as_ptr(), source, request) })
+        status_result(unsafe { antheos_ladybird_load_prepared(self.raw.as_ptr(), source, request) })
     }
 
-    /// Releases a prepared navigation Elaris chose not to open.
+    /// Releases a prepared navigation Antheos chose not to open.
     pub fn discard_prepared(&mut self, request: u64) -> Result<(), String> {
         // SAFETY: The view lives on the calling engine thread.
-        status_result(unsafe { elaris_ladybird_discard_prepared(self.raw.as_ptr(), request) })
+        status_result(unsafe { antheos_ladybird_discard_prepared(self.raw.as_ptr(), request) })
     }
 
     /// Keeps the link the context menu `request` was opened on, for `load_prepared` in another view.
     pub fn prepare_context_target(&mut self, request: u64) -> Result<(), String> {
         // SAFETY: The bridge checks that this request is still current.
-        status_result(unsafe { elaris_ladybird_prepare_context_target(self.raw.as_ptr(), request) })
+        status_result(unsafe {
+            antheos_ladybird_prepare_context_target(self.raw.as_ptr(), request)
+        })
     }
 
     /// Opens the link the context menu `request` was opened on in Peek, as a Shift click would.
     pub fn peek_context_target(&mut self, request: u64) -> Result<(), String> {
         // SAFETY: The bridge checks that this request is still current.
-        status_result(unsafe { elaris_ladybird_peek_context_target(self.raw.as_ptr(), request) })
+        status_result(unsafe { antheos_ladybird_peek_context_target(self.raw.as_ptr(), request) })
     }
 
     /// Asks for the image the context menu `request` was opened on, which arrives as
     /// [`Event::ContextImage`](crate::ladybird::Event::ContextImage).
     pub fn copy_context_image(&mut self, request: u64) -> Result<(), String> {
         // SAFETY: The bridge checks that this request is still current.
-        status_result(unsafe { elaris_ladybird_copy_context_image(self.raw.as_ptr(), request) })
+        status_result(unsafe { antheos_ladybird_copy_context_image(self.raw.as_ptr(), request) })
     }
 
     pub fn open_context_target(&mut self, request: u64, new_tab: bool) -> Result<(), String> {
         // SAFETY: The bridge checks that this request is still current.
         status_result(unsafe {
-            elaris_ladybird_open_context_target(self.raw.as_ptr(), request, new_tab.into())
+            antheos_ladybird_open_context_target(self.raw.as_ptr(), request, new_tab.into())
         })
     }
 
     pub fn media_action(&mut self, action: crate::ladybird::MediaAction) -> Result<(), String> {
         // SAFETY: The view lives on the calling engine thread.
-        status_result(unsafe { elaris_ladybird_media_action(self.raw.as_ptr(), action as i32) })
+        status_result(unsafe { antheos_ladybird_media_action(self.raw.as_ptr(), action as i32) })
     }
 
     pub fn set_muted(&mut self, muted: bool) -> Result<(), String> {
         // SAFETY: The view lives on the calling engine thread.
-        status_result(unsafe { elaris_ladybird_set_muted(self.raw.as_ptr(), muted.into()) })
+        status_result(unsafe { antheos_ladybird_set_muted(self.raw.as_ptr(), muted.into()) })
     }
 
     pub fn mouse_event(&mut self, event: MouseEvent) -> Result<(), String> {
@@ -532,7 +534,7 @@ impl WebView {
             click_count: event.clicks,
         };
         // SAFETY: The view is live on its owner's thread and `raw` outlives the call.
-        status_result(unsafe { elaris_ladybird_mouse_event(self.raw.as_ptr(), &raw) })
+        status_result(unsafe { antheos_ladybird_mouse_event(self.raw.as_ptr(), &raw) })
     }
 
     pub fn pinch_event(&mut self, event: PinchEvent) -> Result<(), String> {
@@ -544,7 +546,7 @@ impl WebView {
             continues_gesture: event.continues.into(),
         };
         // SAFETY: The view is live on its owner's thread and `raw` outlives the call.
-        status_result(unsafe { elaris_ladybird_pinch_event(self.raw.as_ptr(), &raw) })
+        status_result(unsafe { antheos_ladybird_pinch_event(self.raw.as_ptr(), &raw) })
     }
 
     pub fn key_event(&mut self, event: KeyEvent) -> Result<(), String> {
@@ -590,18 +592,18 @@ impl WebView {
             repeat: event.repeat.into(),
         };
         // SAFETY: The view is live on its owner's thread and `raw` outlives the call.
-        status_result(unsafe { elaris_ladybird_key_event(self.raw.as_ptr(), &raw) })
+        status_result(unsafe { antheos_ladybird_key_event(self.raw.as_ptr(), &raw) })
     }
 
     pub fn set_focus(&mut self, focused: bool) -> Result<(), String> {
         // SAFETY: The view is live on its owner's thread.
-        status_result(unsafe { elaris_ladybird_set_focus(self.raw.as_ptr(), focused.into()) })
+        status_result(unsafe { antheos_ladybird_set_focus(self.raw.as_ptr(), focused.into()) })
     }
 }
 
 impl Drop for WebView {
     fn drop(&mut self) {
         // SAFETY: The view handle is uniquely owned by this wrapper and its bridge is still alive.
-        unsafe { elaris_ladybird_destroy_view(self.raw.as_ptr()) };
+        unsafe { antheos_ladybird_destroy_view(self.raw.as_ptr()) };
     }
 }

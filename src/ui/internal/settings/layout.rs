@@ -3,15 +3,15 @@
 //! Tabs & sidebar: where tabs, the sidebar and the address bar sit, pinned tabs and Split View.
 //! Layout presets and the page style are in Appearance.
 
-use elaris_ui::El;
-use elaris_ui_kit::SegmentedControl;
+use antheos_ui::El;
+use antheos_ui_kit::SegmentedControl;
 
 use crate::app::AppState;
 use crate::ui::components::menu::Dropdown;
 use crate::ui::components::widgets::switch_kit;
 use crate::ui::internal::PageContext;
 use crate::ui::theme;
-use elaris_core::settings::{
+use antheos_core::settings::{
     AddressBarPosition, NewTabPosition, PinnedClose, SidebarSide, TabLayout,
 };
 
@@ -155,7 +155,7 @@ fn layout_switch(
     on: bool,
     set: fn(&mut AppState, bool),
 ) -> El {
-    elaris_ui_kit::Switch::new(on)
+    antheos_ui_kit::Switch::new(on)
         .standard()
         .label(label)
         .hide_label()
@@ -174,7 +174,7 @@ fn plain_switch(
     on: bool,
     set: fn(&mut AppState, bool),
 ) -> El {
-    elaris_ui_kit::Switch::new(on)
+    antheos_ui_kit::Switch::new(on)
         .standard()
         .label(label)
         .hide_label()

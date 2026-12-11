@@ -6,15 +6,17 @@
 
 use std::time::{Duration, SystemTime};
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{Cx, El, LoopSpec, MotionSource, ScrollSpec, Transition, col, el, icon, row, text};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{
+    Cx, El, LoopSpec, MotionSource, ScrollSpec, Transition, col, el, icon, row, text,
+};
 
 use crate::app::AppState;
 use crate::ui::components::animated_icon;
 use crate::ui::components::controls;
 use crate::ui::components::hover_highlight;
 use crate::ui::theme::{self, Theme};
-use elaris_core::downloads::{Download, DownloadId, Status};
+use antheos_core::downloads::{Download, DownloadId, Status};
 
 /// The Downloads button for browser chrome, unless the idle setting hides it.
 pub(crate) fn visible_trigger(state: &AppState, theme: &Theme) -> Option<El> {
@@ -78,7 +80,7 @@ pub(crate) fn trigger(state: &AppState, theme: &Theme) -> El {
 }
 
 /// Shows or hides the Downloads panel.
-pub(crate) fn toggle(state: &mut AppState, tx: &mut elaris_ui::Tx) {
+pub(crate) fn toggle(state: &mut AppState, tx: &mut antheos_ui::Tx) {
     state.downloads_open = !state.downloads_open;
     if state.downloads_open {
         state.omnibox.close();
@@ -87,7 +89,7 @@ pub(crate) fn toggle(state: &mut AppState, tx: &mut elaris_ui::Tx) {
     tx.animated();
 }
 
-fn close(state: &mut AppState, tx: &mut elaris_ui::Tx) {
+fn close(state: &mut AppState, tx: &mut antheos_ui::Tx) {
     state.downloads_open = false;
     tx.focus(super::viewport::focus_key(&state.browser), false);
 }
@@ -210,8 +212,8 @@ fn ordered(downloads: &[Download]) -> (Vec<&Download>, Vec<&Download>) {
 
 /// ↑ and ↓ move the selection as in the omnibox; Return runs the selected row's main action and
 /// Delete cancels it or takes it off the list.
-fn on_key(state: &mut AppState, event: &elaris_ui::KeyEvent, tx: &mut elaris_ui::Tx) -> bool {
-    use elaris_ui::Key;
+fn on_key(state: &mut AppState, event: &antheos_ui::KeyEvent, tx: &mut antheos_ui::Tx) -> bool {
+    use antheos_ui::Key;
     let downloads = state.browser.downloads();
     let (active, finished) = ordered(&downloads);
     let rows: Vec<&Download> = active.into_iter().chain(finished).collect();
@@ -401,7 +403,7 @@ fn hoverable(element: El, state: &AppState, key: String, theme: &Theme) -> El {
 }
 
 /// Holds the shelf while transfers run and for a while after the last one ends.
-pub(crate) fn settle_shelf(state: &mut AppState, clock: f64, tx: &mut elaris_ui::Tx) -> bool {
+pub(crate) fn settle_shelf(state: &mut AppState, clock: f64, tx: &mut antheos_ui::Tx) -> bool {
     let shelf = &mut state.downloads_shelf;
     let graced = match shelf.grace_until {
         Some(until) if shelf.hovered || clock >= until => {
@@ -493,7 +495,7 @@ pub(crate) fn strip(state: &AppState, theme: &Theme, reduced: bool) -> Option<El
                 .combined(Transition::opacity())
         })
         .token_motion(if reduced {
-            elaris_ui::Spring::NONE
+            antheos_ui::Spring::NONE
         } else {
             theme::OMNIBOX_MOTION
         });
@@ -634,7 +636,7 @@ fn progress_bar(download: &Download, theme: &Theme, reduced: bool, scope: &str) 
             .radius(theme::DOWNLOAD_PROGRESS_HEIGHT / 2.0)
             .fill(theme.icon)
             .token_motion(if reduced {
-                elaris_ui::Spring::NONE
+                antheos_ui::Spring::NONE
             } else {
                 theme::DOWNLOAD_PROGRESS_MOTION
             }),
@@ -727,7 +729,7 @@ fn download_row(
         .fill(if selected {
             theme.overlay_selected
         } else {
-            elaris_ui::Color::TRANSPARENT
+            antheos_ui::Color::TRANSPARENT
         })
         .hover(theme.hover)
         .role("listitem")
@@ -814,7 +816,7 @@ fn action_button(
     state: &AppState,
     id: DownloadId,
     label: &'static str,
-    glyph: &'static elaris_ui::Icon,
+    glyph: &'static antheos_ui::Icon,
     theme: &Theme,
     action: impl Fn(&mut crate::browser::Browser, DownloadId) -> Result<(), crate::browser::Error>
     + 'static,

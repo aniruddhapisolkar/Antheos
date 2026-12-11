@@ -2,8 +2,8 @@
 
 """Check that the UI framework builds from this repository and not from an external checkout.
 
-Elaris UI lives in `crates/`. Nothing in `Cargo.lock` may resolve from a Git source of the standalone Rune fork,
-and every Elaris UI crate carries the same `clippy.toml` (clippy reads the one beside each crate's manifest).
+Antheos UI lives in `crates/`. Nothing in `Cargo.lock` may resolve from a Git source of the standalone Rune fork,
+and every Antheos UI crate carries the same `clippy.toml` (clippy reads the one beside each crate's manifest).
 """
 
 import re
@@ -11,7 +11,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-FORK = re.compile(r"git\+https?://github\.com/(?:elarisbrowser|anomalyco)/rune(?:\.git)?[?#]", re.IGNORECASE)
+FORK = re.compile(r"git\+https?://github\.com/[^/]+/rune(?:\.git)?[?#]", re.IGNORECASE)
 
 
 def external_ui_sources(lock: dict) -> list[str]:
@@ -24,10 +24,10 @@ def external_ui_sources(lock: dict) -> list[str]:
 
 
 def stale_clippy_configs(crates: Path) -> list[str]:
-    """Elaris UI crates whose clippy.toml is missing or differs from the one in `elaris-ui`."""
-    reference = (crates / "elaris-ui" / "clippy.toml").read_text()
+    """Antheos UI crates whose clippy.toml is missing or differs from the one in `antheos-ui`."""
+    reference = (crates / "antheos-ui" / "clippy.toml").read_text()
     stale = []
-    for directory in sorted(crates.glob("elaris-ui*")):
+    for directory in sorted(crates.glob("antheos-ui*")):
         config = directory / "clippy.toml"
         if (directory / "Cargo.toml").exists() and (not config.is_file() or config.read_text() != reference):
             stale.append(directory.name)
@@ -43,7 +43,7 @@ def main() -> int:
         return 1
     stale = stale_clippy_configs(Path("crates"))
     if stale:
-        print("These Elaris UI crates need crates/elaris-ui/clippy.toml copied in:", ", ".join(stale), file=sys.stderr)
+        print("These Antheos UI crates need crates/antheos-ui/clippy.toml copied in:", ", ".join(stale), file=sys.stderr)
         return 1
     if offenders:
         print("The UI framework must come from this repository, but these packages use the Rune fork:", file=sys.stderr)

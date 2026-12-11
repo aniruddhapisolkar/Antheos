@@ -5,7 +5,7 @@
 
 use std::cell::RefCell;
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use super::{AppState, SESSION_REGISTRY, WINDOW_REGISTRY};
 use crate::browser::{Browser, split::Split};
@@ -140,7 +140,7 @@ impl AppState {
             [self.window_id, destination].into_iter().all(|id| {
                 registry
                     .get(&id)
-                    .is_some_and(elaris_ui::WindowHandle::is_ready)
+                    .is_some_and(antheos_ui::WindowHandle::is_ready)
             })
         });
         if !registered {
@@ -289,7 +289,7 @@ impl AppState {
                         }
                         Err(error) => {
                             super::cross_window_drag::finish(self, &transfer.tabs, false, tx);
-                            eprintln!("Elaris: {error}");
+                            eprintln!("Antheos: {error}");
                             Phase::Cancelled(moved)
                         }
                     }
@@ -304,7 +304,7 @@ impl AppState {
                                 .lock()
                                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                                 .get(&transfer.destination)
-                                .is_some_and(elaris_ui::WindowHandle::is_ready)
+                                .is_some_and(antheos_ui::WindowHandle::is_ready)
                         })
                     {
                         self.merged_away = true;
@@ -545,7 +545,7 @@ impl InTransit {
                     )
                 {
                     eprintln!(
-                        "Elaris: could not put a tab back after a failed transfer: {error:?}"
+                        "Antheos: could not put a tab back after a failed transfer: {error:?}"
                     );
                 }
             }
@@ -571,7 +571,7 @@ impl InTransit {
                 index,
                 self.group.is_none(),
             ) {
-                eprintln!("Elaris: could not restore a tab after a failed transfer: {error:?}");
+                eprintln!("Antheos: could not restore a tab after a failed transfer: {error:?}");
             }
         }
         let tabs: Vec<TabId> = self.origins.iter().map(|origin| origin.tab).collect();
@@ -708,7 +708,7 @@ mod tests {
     fn a_missing_tab_fails_the_transfer_check_after_a_web_tab() {
         let mut browser = Browser::default();
         let web = browser.open_tab("a.example").unwrap();
-        let settings = browser.open_tab("elaris://settings").unwrap();
+        let settings = browser.open_tab("antheos://settings").unwrap();
         let missing = browser.open_tab("gone.example").unwrap();
         browser.close_tab(missing);
         assert_eq!(all_internal(&browser, &[web, missing]), None);
@@ -896,7 +896,7 @@ mod tests {
         let destination_tabs: Vec<_> = destination.browser.tabs().iter().map(Tab::id).collect();
         let destination_active = destination.browser.active_tab().unwrap().id();
         let data =
-            std::env::temp_dir().join(format!("elaris-failed-group-move-{}", std::process::id()));
+            std::env::temp_dir().join(format!("antheos-failed-group-move-{}", std::process::id()));
         let session_file = data.join("session.json");
         let storage = crate::storage::Storage::open(crate::storage::Paths {
             application_dir: data.clone(),
@@ -955,7 +955,7 @@ mod tests {
         source.browser.activate_tab(keep);
         source.browser.tab_mut(c).unwrap().asleep = true;
         let data = std::env::temp_dir().join(format!(
-            "elaris-failed-sleeping-group-move-{}",
+            "antheos-failed-sleeping-group-move-{}",
             std::process::id()
         ));
         std::fs::create_dir_all(&data).unwrap();
@@ -1099,8 +1099,10 @@ mod tests {
         browser.activate_tab(a);
         browser.place_split(b, 1);
         let before = section_index(&destination, c);
-        let data =
-            std::env::temp_dir().join(format!("elaris-failed-merge-splits-{}", std::process::id()));
+        let data = std::env::temp_dir().join(format!(
+            "antheos-failed-merge-splits-{}",
+            std::process::id()
+        ));
         let session_file = data.join("session.json");
         let storage = crate::storage::Storage::open(crate::storage::Paths {
             application_dir: data.clone(),
@@ -1153,7 +1155,7 @@ mod tests {
         destination.browser.connect(engine);
         while fake.commands.try_recv().is_ok() {}
         let data =
-            std::env::temp_dir().join(format!("elaris-transfer-session-{}", std::process::id()));
+            std::env::temp_dir().join(format!("antheos-transfer-session-{}", std::process::id()));
         let paths = crate::storage::Paths {
             application_dir: data.clone(),
             profile_dir: data.join("profile"),
@@ -1226,7 +1228,7 @@ mod tests {
         destination.browser.private = true;
         destination.workers_started = true;
         let data = std::env::temp_dir().join(format!(
-            "elaris-private-transfer-{}-{}",
+            "antheos-private-transfer-{}-{}",
             std::process::id(),
             destination.window_id
         ));
@@ -1276,7 +1278,8 @@ mod tests {
         let previous = source.session_snapshot();
         let mut destination = AppState::new(Some("two.example"));
         destination.workers_started = true;
-        let data = std::env::temp_dir().join(format!("elaris-failed-merge-{}", std::process::id()));
+        let data =
+            std::env::temp_dir().join(format!("antheos-failed-merge-{}", std::process::id()));
         let session_file = data.join("session.json");
         let storage = crate::storage::Storage::open(crate::storage::Paths {
             application_dir: data.clone(),
@@ -1435,9 +1438,9 @@ mod tests {
             if escape {
                 assert!(crate::shortcuts::on_key(
                     &mut source,
-                    &elaris_ui::KeyEvent {
-                        key: elaris_ui::Key::Escape,
-                        mods: elaris_ui::Mods::default(),
+                    &antheos_ui::KeyEvent {
+                        key: antheos_ui::Key::Escape,
+                        mods: antheos_ui::Mods::default(),
                     },
                     tx
                 ));

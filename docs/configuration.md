@@ -5,15 +5,15 @@ Most preferences are in Settings. A few advanced ones are set only in `config.to
 changes without restarting, and **Reset…** to restore every setting to its default after a confirmation.
 Invalid entries are reported on the Settings
 page and skipped; the rest of the file still applies.
-See [profile migrations](profile-migrations.md) for how Elaris handles older or newer config files.
+See [profile migrations](profile-migrations.md) for how Antheos handles older or newer config files.
 
 ## Clear browsing data on quit
 
-Under **Settings → Privacy & security → Clear on quit**, select the categories Elaris
+Under **Settings → Privacy & security → Clear on quit**, select the categories Antheos
 should clear at the end of a normal quit. Nothing is selected by default. Clearing cookies
 and site data signs you out. Clearing history or finished download records does not remove
 bookmarks, open tabs, or downloaded files. Closing one of several windows never triggers it.
-Force quit and power loss can interrupt cleanup. Elaris reports an unconfirmed cleanup in
+Force quit and power loss can interrupt cleanup. Antheos reports an unconfirmed cleanup in
 Privacy settings the next time it starts.
 
 ```toml
@@ -79,7 +79,7 @@ generic search glyph instead of a brand mark.
 
 ## Linux page rendering
 
-On Wayland, Elaris normally presents each page in a separate compositor layer. To draw pages through
+On Wayland, Antheos normally presents each page in a separate compositor layer. To draw pages through
 Rune's GPU path instead, turn on **Draw pages in Rune** in Settings → Advanced, or set:
 
 ```toml
@@ -87,13 +87,13 @@ Rune's GPU path instead, turn on **Draw pages in Rune** in Settings → Advanced
 rune_compositor = true
 ```
 
-Elaris shows frames through the CPU instead, with no GPU sharing, when no Wayland compositor
+Antheos shows frames through the CPU instead, with no GPU sharing, when no Wayland compositor
 answers or the proprietary NVIDIA driver is loaded.
 
-Pages are drawn in this order: the compositor layer, then Rune's GPU path, then the CPU. Elaris
+Pages are drawn in this order: the compositor layer, then Rune's GPU path, then the CPU. Antheos
 falls back to the CPU when Vulkan does not start, the Compositor cannot share a GPU buffer, or Rune
 cannot import one. It then shows a notice over the page, which you can close; it returns the next
-time Elaris opens while the GPU is still unavailable.
+time Antheos opens while the GPU is still unavailable.
 
 The setting takes effect immediately. Rune still imports Ladybird's dmabuf frames, so this can
 help with Wayland layer presentation issues; it does not disable GPU sharing.
@@ -176,25 +176,25 @@ to one of `mod+1` to `mod+8` takes precedence over tab selection.
 | `toggle_bookmarks_bar` | `mod+shift+b` |
 | `open_task_manager` | none |
 
-Menus and the shortcut hints in Elaris's own menus follow the keymap after Reload config.toml.
+Menus and the shortcut hints in Antheos's own menus follow the keymap after Reload config.toml.
 
 ## Editing bookmarks
 
 Open the Bookmarks page and right-click a blank area for **Edit bookmarks.toml** and
 **Reload bookmarks.toml**. Save in your editor, then reload to apply the changes in every
-window. Restarting Elaris also reads the file.
+window. Restarting Antheos also reads the file.
 
-`bookmarks.toml` lives beside `config.toml`. On upgrade, Elaris creates it from the old
+`bookmarks.toml` lives beside `config.toml`. On upgrade, Antheos creates it from the old
 `bookmarks.json` if the TOML file does not already exist. The original JSON stays in the
-data folder as a backup. If it is invalid, Elaris starts a new bookmarks file and
+data folder as a backup. If it is invalid, Antheos starts a new bookmarks file and
 shows a warning without modifying the JSON.
 
 ```toml
 version = 1
 
 [[bar]]
-title = "Elaris"
-url = "https://elarisbrowser.com/"
+title = "Antheos"
+url = "https://github.com/aniruddhapisolkar/Antheos"
 
 [[other]]
 title = "Work"
@@ -206,15 +206,15 @@ url = "https://doc.rust-lang.org/"
 
 `[[bar]]` entries go in the Bookmarks Bar and `[[other]]` entries go in Other Bookmarks.
 An entry without a URL is a folder. Keep its children directly after it and add another
-`.children` for each level below it. The order in the file is the order in Elaris. IDs
-are not required; Elaris may add optional timestamps and cached icons.
+`.children` for each level below it. The order in the file is the order in Antheos. IDs
+are not required; Antheos may add optional timestamps and cached icons.
 
 If reload reports an error, the current bookmarks stay in place and the file is left
 untouched. If the file already changed on disk, reload before making browser edits.
-If an external save lands during the browser's save, Elaris keeps the displaced file in
+If an external save lands during the browser's save, Antheos keeps the displaced file in
 a private `bookmarks-recovery-*` folder beside `bookmarks.toml` and shows its location.
-Use an editor that saves by replacing the file, or close Elaris before running a script
-that writes directly into it. If the filesystem cannot safely swap files, Elaris refuses
+Use an editor that saves by replacing the file, or close Antheos before running a script
+that writes directly into it. If the filesystem cannot safely swap files, Antheos refuses
 the save.
-After a successful browser edit, Elaris rewrites the file in its standard format, so
+After a successful browser edit, Antheos rewrites the file in its standard format, so
 custom comments and spacing are not retained.

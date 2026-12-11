@@ -10,7 +10,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use elaris_ui::{
+use antheos_ui::{
     App, ColorScheme, Cx, El, NativePopover, OverlayHandle, OverlayInput, OverlayOptions,
     OverlaySpec, Tx,
 };
@@ -22,7 +22,7 @@ use crate::site_controls::{
 use crate::ui::site_control_style as design;
 use crate::ui::site_permissions::{self, Panel};
 use crate::ui::theme;
-use elaris_core::settings::Settings;
+use antheos_core::settings::Settings;
 
 struct Popover {
     settings: Settings,
@@ -64,7 +64,7 @@ thread_local! {
 pub(crate) fn install(app: &mut App<AppState>) {
     // Each show gives it the size of the page it opens on.
     let spec = OverlaySpec::new(
-        "Elaris site controls",
+        "Antheos site controls",
         (design::WIDTH, design::ROW_HEIGHT),
         view,
     )
@@ -92,7 +92,7 @@ pub(crate) fn install(app: &mut App<AppState>) {
 
 fn view(popover: &Popover, cx: &mut Cx<Popover>) -> El {
     let Some(site) = &popover.site else {
-        return elaris_ui::el();
+        return antheos_ui::el();
     };
     let theme = theme::for_settings(&popover.settings, cx.system_dark());
     let reduced = popover.settings.reduce_motion || cx.is_reduced_motion();
@@ -103,7 +103,7 @@ fn view(popover: &Popover, cx: &mut Cx<Popover>) -> El {
         theme: &theme,
         reduced,
     };
-    elaris_ui::col()
+    antheos_ui::col()
         .w(design::WIDTH)
         .padding(design::PADDING)
         .child(site_permissions::content(&panel, edit))

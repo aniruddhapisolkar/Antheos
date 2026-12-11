@@ -4,14 +4,14 @@
 
 use std::cell::Cell;
 
-use elaris_core::downloads::PublicProgress;
+use antheos_core::downloads::PublicProgress;
 use objc2_05::msg_send;
 use objc2_05::rc::{Retained, autoreleasepool};
 use objc2_05::runtime::{AnyClass, AnyObject};
 use objc2_06::MainThreadMarker;
 use objc2_foundation_02::{NSBundle, NSPoint, NSRect, NSSize, NSString};
 
-const CHANNEL_KEY: &str = "ElarisChannel";
+const CHANNEL_KEY: &str = "AntheosChannel";
 
 /// Brand colours as (r, g, b): the logo's yellow for the pill and the icon background for the text.
 const TAG_FILL: (f64, f64, f64) = (1.0, 0.788, 0.122);
@@ -105,7 +105,7 @@ pub(crate) fn queue_progress(progress: PublicProgress) {
 }
 
 fn update(change: impl FnOnce(&mut Overlays)) {
-    if MainThreadMarker::new().is_none() || elaris_ui::is_headless() {
+    if MainThreadMarker::new().is_none() || antheos_ui::is_headless() {
         return;
     }
     autoreleasepool(|_| {

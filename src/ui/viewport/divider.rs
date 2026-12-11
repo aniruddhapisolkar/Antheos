@@ -6,7 +6,7 @@ use crate::platform::haptics::{self, Haptic};
 use crate::app::AppState;
 use crate::browser::split;
 use crate::ui::theme::Theme;
-use elaris_ui::{El, MotionSource, Phase, el};
+use antheos_ui::{El, MotionSource, Phase, el};
 
 pub(super) fn divider(live: bool, theme: &Theme) -> El {
     let handle = el()
@@ -27,7 +27,7 @@ pub(super) fn divider(live: bool, theme: &Theme) -> El {
         return handle;
     }
     handle
-        .cursor(elaris_ui::Cursor::ResizeColumn)
+        .cursor(antheos_ui::Cursor::ResizeColumn)
         .label("Resize split panes")
         .on_drag(|state: &mut AppState, drag, tx| {
             if drag.phase == Phase::Down {
@@ -46,7 +46,7 @@ pub(super) fn divider(live: bool, theme: &Theme) -> El {
 pub(super) fn grid_divider(row: usize, columns: usize, theme: &Theme) -> El {
     divider(false, theme)
         .key(format!("split-grid-divider-{row}"))
-        .cursor(elaris_ui::Cursor::ResizeColumn)
+        .cursor(antheos_ui::Cursor::ResizeColumn)
         .label("Resize split panes")
         .on_drag(move |state: &mut AppState, drag, tx| {
             let available =

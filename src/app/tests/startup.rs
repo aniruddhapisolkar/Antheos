@@ -3,7 +3,7 @@
 use super::*;
 use crate::omnibox;
 use crate::storage::SessionTab;
-use elaris_ui::Mods;
+use antheos_ui::Mods;
 
 #[test]
 fn starts_with_an_empty_window_without_an_about_blank_tab() {
@@ -22,7 +22,7 @@ fn a_new_browser_window_starts_on_the_native_new_tab_page() {
     assert!(first.browser.active_tab().is_some());
     assert_eq!(
         second.browser.active_tab().unwrap().url,
-        elaris_core::internal::InternalPage::NewTab.address()
+        antheos_core::internal::InternalPage::NewTab.address()
     );
     assert_eq!(second.browser.tabs().len(), 1);
     assert!(second.omnibox.open);
@@ -40,7 +40,7 @@ fn blank_window_startup_does_not_create_a_web_tab() {
 fn horizontal_blank_window_startup_opens_the_configured_new_tab() {
     let mut state = AppState::new(None);
     state.settings.set_startup(StartupMode::BlankWindow);
-    state.settings.tab_layout = elaris_core::settings::TabLayout::Horizontal;
+    state.settings.tab_layout = antheos_core::settings::TabLayout::Horizontal;
     state.settings.open_tab_on_startup = true;
     state.open_start_page(None, None);
 
@@ -53,7 +53,7 @@ fn horizontal_blank_window_startup_opens_the_configured_new_tab() {
 #[test]
 fn horizontal_session_startup_opens_a_new_tab_without_discarding_restored_tabs() {
     let mut state = AppState::new(None);
-    state.settings.tab_layout = elaris_core::settings::TabLayout::Horizontal;
+    state.settings.tab_layout = antheos_core::settings::TabLayout::Horizontal;
     state.settings.open_tab_on_startup = true;
     let session = Session::new(
         vec![SessionTab {
@@ -71,7 +71,7 @@ fn horizontal_session_startup_opens_a_new_tab_without_discarding_restored_tabs()
     assert_eq!(state.browser.tabs()[0].url, "https://restored.example/");
     assert_eq!(
         state.browser.active_tab().unwrap().url,
-        elaris_core::internal::InternalPage::NewTab.address()
+        antheos_core::internal::InternalPage::NewTab.address()
     );
     assert!(state.omnibox.open);
     assert_eq!(state.omnibox.mode, omnibox::Mode::New);
@@ -80,7 +80,7 @@ fn horizontal_session_startup_opens_a_new_tab_without_discarding_restored_tabs()
 #[test]
 fn horizontal_startup_can_leave_the_window_without_tabs() {
     let mut state = AppState::new(None);
-    state.settings.tab_layout = elaris_core::settings::TabLayout::Horizontal;
+    state.settings.tab_layout = antheos_core::settings::TabLayout::Horizontal;
     state.settings.open_tab_on_startup = false;
     let session = Session::new(
         vec![SessionTab {
@@ -99,7 +99,7 @@ fn horizontal_startup_can_leave_the_window_without_tabs() {
 #[test]
 fn url_windows_drop_the_startup_blank_tab() {
     let mut state = AppState::new(None);
-    state.settings.tab_layout = elaris_core::settings::TabLayout::Horizontal;
+    state.settings.tab_layout = antheos_core::settings::TabLayout::Horizontal;
     state.settings.open_tab_on_startup = true;
     state.open_start_page(None, None);
     assert_eq!(state.browser.tabs().len(), 1);
@@ -121,11 +121,11 @@ fn url_windows_drop_the_startup_blank_tab() {
 fn reduced_motion_anchors_the_resized_omnibox_immediately() {
     let mut state = AppState::new(None);
     state.open_omnibox(omnibox::Mode::New);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.set_system_reduced_motion(true);
     runtime.frame(0.0);

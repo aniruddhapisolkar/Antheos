@@ -13,26 +13,26 @@ use super::ffi::*;
 use super::view::WebView;
 use crate::ladybird::{DisplayMetadata, Event};
 
-// The bridge's development and test switches, matching `ELARIS_LADYBIRD_DEV_*` in `elaris_ladybird.h`.
+// The bridge's development and test switches, matching `ANTHEOS_LADYBIRD_DEV_*` in `antheos_ladybird.h`.
 const DEV_SANDBOX_OFF: u32 = 1;
 const DEV_TEST_LOCATION: u32 = 2;
 const DEV_MICROPHONE_DENIED: u32 = 4;
 const DEV_GPU_FRAMES: u32 = 8;
 
-/// The switches the environment sets. Only debug builds read them (see `elaris_core::dev`).
+/// The switches the environment sets. Only debug builds read them (see `antheos_core::dev`).
 fn dev_options() -> u32 {
-    let enabled = |name: &str| elaris_core::dev::var(name).is_some_and(|value| value == "1");
+    let enabled = |name: &str| antheos_core::dev::var(name).is_some_and(|value| value == "1");
     let mut options = 0;
-    if enabled("ELARIS_TEST_DISABLE_SANDBOX") {
+    if enabled("ANTHEOS_TEST_DISABLE_SANDBOX") {
         options |= DEV_SANDBOX_OFF;
     }
-    if enabled("ELARIS_TEST_LOCATION") {
+    if enabled("ANTHEOS_TEST_LOCATION") {
         options |= DEV_TEST_LOCATION;
     }
-    if enabled("ELARIS_TEST_MICROPHONE_DENIED") {
+    if enabled("ANTHEOS_TEST_MICROPHONE_DENIED") {
         options |= DEV_MICROPHONE_DENIED;
     }
-    if elaris_core::dev::var("ELARIS_GPU_FRAMES").is_some_and(|value| value != "0") {
+    if antheos_core::dev::var("ANTHEOS_GPU_FRAMES").is_some_and(|value| value != "0") {
         options |= DEV_GPU_FRAMES;
     }
     options
@@ -48,7 +48,7 @@ pub(super) struct Owner {
 impl Owner {
     fn pump(&self) -> Result<(), String> {
         // SAFETY: `Owner` is reachable only through non-Send `Rc`s on the initializing thread.
-        status_result(unsafe { elaris_ladybird_pump(self.raw.as_ptr()) })?;
+        status_result(unsafe { antheos_ladybird_pump(self.raw.as_ptr()) })?;
         self.check_callback()
     }
 
@@ -64,7 +64,7 @@ impl Owner {
 impl Drop for Owner {
     fn drop(&mut self) {
         // SAFETY: Every view holds an `Rc<Owner>`, so all were destroyed before this bridge.
-        unsafe { elaris_ladybird_destroy(self.raw.as_ptr()) };
+        unsafe { antheos_ladybird_destroy(self.raw.as_ptr()) };
         // SAFETY: The bridge is gone, so nothing can call back with this pointer any more.
         drop(unsafe { Box::from_raw(self.callback.as_ptr()) });
     }
@@ -79,21 +79,23 @@ pub struct Ladybird {
 /// Whether this build of the bridge can share frames with the host's GPU.
 pub fn gpu_frames_supported() -> bool {
     // SAFETY: A pure query with no arguments.
-    unsafe { elaris_ladybird_gpu_frames_supported() != 0 }
+    unsafe { antheos_ladybird_gpu_frames_supported() != 0 }
 }
 
 /// Asks Ladybird for frames the host shows from GPU memory, before [`Ladybird::new`]: on Linux,
 /// dmabufs Rune or the window system reads in place.
 pub fn request_gpu_frames(requested: bool) {
     // SAFETY: The setter only stores a value.
-    unsafe { elaris_ladybird_request_gpu_frames(requested.into()) };
+    unsafe { antheos_ladybird_request_gpu_frames(requested.into()) };
 }
 
 /// Names the DRM device (`dev_t`) the window system presents on, before [`Ladybird::new`], so
 /// Ladybird's Compositor paints its GPU frames there (Linux).
 pub fn set_presentation_device(device: u64, modifiers: &[u64]) {
     // SAFETY: The setter only stores a value.
-    unsafe { elaris_ladybird_set_presentation_device(device, modifiers.as_ptr(), modifiers.len()) };
+    unsafe {
+        antheos_ladybird_set_presentation_device(device, modifiers.as_ptr(), modifiers.len())
+    };
 }
 
 impl Ladybird {
@@ -112,10 +114,10 @@ impl Ladybird {
         })));
         let mut raw = std::ptr::null_mut();
         // SAFETY: The setter only stores a value, and it runs before the bridge is created.
-        unsafe { elaris_ladybird_set_dev_options(dev_options()) };
+        unsafe { antheos_ladybird_set_dev_options(dev_options()) };
         // SAFETY: Paths are valid for the call; the callback context lives until `Owner` drops.
         let status = unsafe {
-            elaris_ladybird_create(
+            antheos_ladybird_create(
                 resource_dir
                     .as_ref()
                     .map_or(std::ptr::null(), |path| path.as_ptr()),
@@ -152,9 +154,9 @@ impl Ladybird {
     ) -> Result<WebView, String> {
         let mut raw = std::ptr::null_mut();
         let create = if private {
-            elaris_ladybird_create_private_view
+            antheos_ladybird_create_private_view
         } else {
-            elaris_ladybird_create_view
+            antheos_ladybird_create_view
         };
         // SAFETY: `self.owner.raw` is a live bridge owned on this thread.
         let status = unsafe { create(self.owner.raw.as_ptr(), id, &mut raw) };
@@ -179,7 +181,7 @@ impl Ladybird {
         let mut raw = std::ptr::null_mut();
         // SAFETY: The bridge is live on this thread and the output pointer is writable.
         status_result(unsafe {
-            elaris_ladybird_adopt_popup(self.owner.raw.as_ptr(), source, request_id, id, &mut raw)
+            antheos_ladybird_adopt_popup(self.owner.raw.as_ptr(), source, request_id, id, &mut raw)
         })?;
         let Some(raw) = NonNull::new(raw) else {
             return Ok(None);
@@ -203,7 +205,7 @@ impl Ladybird {
         let json = CString::new(json).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread and borrows the string for this call.
         status_result(unsafe {
-            elaris_ladybird_set_autoplay(self.owner.raw.as_ptr(), default_policy, json.as_ptr())
+            antheos_ladybird_set_autoplay(self.owner.raw.as_ptr(), default_policy, json.as_ptr())
         })
     }
 
@@ -217,7 +219,7 @@ impl Ladybird {
         let json = CString::new(json).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread.
         status_result(unsafe {
-            elaris_ladybird_set_force_dark(
+            antheos_ladybird_set_force_dark(
                 self.owner.raw.as_ptr(),
                 i32::from(enabled),
                 json.as_ptr(),
@@ -235,7 +237,7 @@ impl Ladybird {
         let json = CString::new(json).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread and borrows the string for this call.
         status_result(unsafe {
-            elaris_ladybird_set_private_force_dark(
+            antheos_ladybird_set_private_force_dark(
                 self.owner.raw.as_ptr(),
                 i32::from(enabled),
                 json.as_ptr(),
@@ -249,7 +251,7 @@ impl Ladybird {
         let json = CString::new(json).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread and borrows the string for this call.
         status_result(unsafe {
-            elaris_ladybird_set_content_blocking(
+            antheos_ladybird_set_content_blocking(
                 self.owner.raw.as_ptr(),
                 i32::from(enabled),
                 json.as_ptr(),
@@ -262,7 +264,7 @@ impl Ladybird {
         let url = CString::new(url).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread and borrows the URL for this call.
         status_result(unsafe {
-            elaris_ladybird_add_content_blocker_subscription(self.owner.raw.as_ptr(), url.as_ptr())
+            antheos_ladybird_add_content_blocker_subscription(self.owner.raw.as_ptr(), url.as_ptr())
         })
     }
 
@@ -277,14 +279,14 @@ impl Ladybird {
         let mut json = std::ptr::null_mut();
         // SAFETY: The bridge is live on its owner thread and writes an owned string on success.
         status_result(unsafe {
-            elaris_ladybird_content_blocker_lists(self.owner.raw.as_ptr(), &mut json)
+            antheos_ladybird_content_blocker_lists(self.owner.raw.as_ptr(), &mut json)
         })?;
         // SAFETY: The bridge returned a NUL-terminated string that stays valid until it is freed.
         let text = unsafe { std::ffi::CStr::from_ptr(json) }
             .to_string_lossy()
             .into_owned();
         // SAFETY: The string came from the bridge, which frees it, and is not used after.
-        unsafe { elaris_ladybird_free_string(json) };
+        unsafe { antheos_ladybird_free_string(json) };
         serde_json::from_str(&text).map_err(|error| error.to_string())
     }
 
@@ -297,7 +299,7 @@ impl Ladybird {
         let identifier = CString::new(identifier).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread and borrows the identifier for this call.
         status_result(unsafe {
-            elaris_ladybird_remove_content_blocker_list(
+            antheos_ladybird_remove_content_blocker_list(
                 self.owner.raw.as_ptr(),
                 identifier.as_ptr(),
             )
@@ -314,7 +316,7 @@ impl Ladybird {
         let contents = CString::new(contents).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread and borrows both strings for this call.
         status_result(unsafe {
-            elaris_ladybird_import_content_blocker_list(
+            antheos_ladybird_import_content_blocker_list(
                 self.owner.raw.as_ptr(),
                 name.as_ptr(),
                 contents.as_ptr(),
@@ -327,7 +329,7 @@ impl Ladybird {
         let filters = CString::new(filters).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on its owner thread and borrows the string for this call.
         status_result(unsafe {
-            elaris_ladybird_set_custom_content_blocker_filters(
+            antheos_ladybird_set_custom_content_blocker_filters(
                 self.owner.raw.as_ptr(),
                 filters.as_ptr(),
             )
@@ -346,7 +348,7 @@ impl Ladybird {
             | i32::from(data.download_history) << 2;
         // SAFETY: The bridge is live on its owner thread.
         status_result(unsafe {
-            elaris_ladybird_clear_browsing_data(
+            antheos_ladybird_clear_browsing_data(
                 self.owner.raw.as_ptr(),
                 since_ms.unwrap_or(-1),
                 flags,
@@ -356,35 +358,35 @@ impl Ladybird {
     }
 
     /// Every Ladybird process, as Ladybird's Task Manager describes them.
-    pub fn processes(&mut self) -> Result<Vec<elaris_core::processes::Process>, String> {
+    pub fn processes(&mut self) -> Result<Vec<antheos_core::processes::Process>, String> {
         let mut json = std::ptr::null_mut();
         // SAFETY: The bridge is live on its owner thread and writes an owned string on success.
-        status_result(unsafe { elaris_ladybird_processes(self.owner.raw.as_ptr(), &mut json) })?;
+        status_result(unsafe { antheos_ladybird_processes(self.owner.raw.as_ptr(), &mut json) })?;
         // SAFETY: The bridge returned a NUL-terminated string that stays valid until it is freed below.
         let text = unsafe { std::ffi::CStr::from_ptr(json) }
             .to_string_lossy()
             .into_owned();
         // SAFETY: The string came from the bridge, which frees it, and is not used after.
-        unsafe { elaris_ladybird_free_string(json) };
-        elaris_core::processes::parse(&text)
+        unsafe { antheos_ladybird_free_string(json) };
+        antheos_core::processes::parse(&text)
     }
 
     /// Ends the process with Ladybird's child ID `id`. One that is already gone counts as ended.
     pub fn end_process(&mut self, id: u64) -> Result<(), String> {
         // SAFETY: The bridge is live on its owner thread.
-        status_result(unsafe { elaris_ladybird_end_process(self.owner.raw.as_ptr(), id) })
+        status_result(unsafe { antheos_ladybird_end_process(self.owner.raw.as_ptr(), id) })
     }
 
     /// Forgets what the sleeping tab with this view ID had, as it closed without waking.
     pub fn forget_discarded(&mut self, view_id: u64) {
         // SAFETY: Runs on the bridge's owner thread, which keeps the discarded tabs.
-        unsafe { elaris_ladybird_forget_discarded(view_id) }
+        unsafe { antheos_ladybird_forget_discarded(view_id) }
     }
 
     /// Discards the private session once no private view remains, so the next one starts empty.
     pub fn reset_private_session(&mut self) -> Result<(), String> {
         // SAFETY: The bridge is live on its owner thread.
-        status_result(unsafe { elaris_ladybird_reset_private_session(self.owner.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_reset_private_session(self.owner.raw.as_ptr()) })
     }
 
     pub fn pump(&mut self) -> Result<(), String> {
@@ -396,7 +398,7 @@ impl Ladybird {
     pub fn wait(&mut self, timeout: Option<Duration>) -> Result<(), String> {
         let micros = timeout.map_or(-1, |t| i32::try_from(t.as_micros()).unwrap_or(i32::MAX));
         // SAFETY: `self.owner.raw` is a live bridge owned on this thread.
-        status_result(unsafe { elaris_ladybird_wait(self.owner.raw.as_ptr(), micros) })?;
+        status_result(unsafe { antheos_ladybird_wait(self.owner.raw.as_ptr(), micros) })?;
         self.owner.check_callback()
     }
 
@@ -404,7 +406,7 @@ impl Ladybird {
     pub fn set_color_scheme(&mut self, dark: bool) -> Result<(), String> {
         // SAFETY: `self.owner.raw` is a live bridge owned on this thread.
         status_result(unsafe {
-            elaris_ladybird_set_color_scheme(self.owner.raw.as_ptr(), dark.into())
+            antheos_ladybird_set_color_scheme(self.owner.raw.as_ptr(), dark.into())
         })
     }
 
@@ -412,7 +414,7 @@ impl Ladybird {
     pub fn set_selection_colors(&mut self, light: u32, dark: u32) -> Result<(), String> {
         // SAFETY: `self.owner.raw` is a live bridge owned on this thread.
         status_result(unsafe {
-            elaris_ladybird_set_selection_colors(self.owner.raw.as_ptr(), light, dark)
+            antheos_ladybird_set_selection_colors(self.owner.raw.as_ptr(), light, dark)
         })
     }
 
@@ -423,7 +425,7 @@ impl Ladybird {
         let directory = path_cstring(directory)?;
         // SAFETY: The bridge is live on its owner thread and the path is borrowed only for this call.
         status_result(unsafe {
-            elaris_ladybird_set_download_directory(self.owner.raw.as_ptr(), directory.as_ptr())
+            antheos_ladybird_set_download_directory(self.owner.raw.as_ptr(), directory.as_ptr())
         })
     }
 
@@ -433,7 +435,7 @@ impl Ladybird {
         let json = CString::new(json).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on the owner thread and borrows the string for this call.
         status_result(unsafe {
-            elaris_ladybird_set_permissions(self.owner.raw.as_ptr(), json.as_ptr())
+            antheos_ladybird_set_permissions(self.owner.raw.as_ptr(), json.as_ptr())
         })
     }
 
@@ -442,7 +444,7 @@ impl Ladybird {
         let key = CString::new(key).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on the owner thread and borrows the key for this call.
         status_result(unsafe {
-            elaris_ladybird_set_permission_default(
+            antheos_ladybird_set_permission_default(
                 self.owner.raw.as_ptr(),
                 key.as_ptr(),
                 i32::from(blocked),
@@ -461,7 +463,7 @@ impl Ladybird {
         let key = CString::new(key).map_err(|error| error.to_string())?;
         // SAFETY: The bridge is live on the owner thread and borrows both strings for this call.
         status_result(unsafe {
-            elaris_ladybird_set_permission(
+            antheos_ladybird_set_permission(
                 self.owner.raw.as_ptr(),
                 origin.as_ptr(),
                 key.as_ptr(),
@@ -474,7 +476,7 @@ impl Ladybird {
     pub fn clear_download_directory(&mut self) -> Result<(), String> {
         // SAFETY: The bridge is live on its owner thread; null resets the process override.
         status_result(unsafe {
-            elaris_ladybird_set_download_directory(self.owner.raw.as_ptr(), std::ptr::null())
+            antheos_ladybird_set_download_directory(self.owner.raw.as_ptr(), std::ptr::null())
         })
     }
 
@@ -493,7 +495,7 @@ impl Ladybird {
         let mut id = 0;
         // SAFETY: All strings and the output stay live through this owner-thread call.
         status_result(unsafe {
-            elaris_ladybird_start_download(
+            antheos_ladybird_start_download(
                 self.owner.raw.as_ptr(),
                 url.as_ptr(),
                 filename.as_ref().unwrap_or(&empty).as_ptr(),
@@ -511,7 +513,7 @@ impl Ladybird {
         let mut id = 0;
         // SAFETY: Both strings and the output stay live through this owner-thread call.
         status_result(unsafe {
-            elaris_ladybird_start_download_to(
+            antheos_ladybird_start_download_to(
                 self.owner.raw.as_ptr(),
                 url.as_ptr(),
                 destination.as_ptr(),
@@ -524,20 +526,20 @@ impl Ladybird {
     /// Cancels a Ladybird transfer by its bridge-side identifier.
     pub fn cancel_download(&mut self, id: u64) -> Result<(), String> {
         // SAFETY: The bridge is live on its owner thread.
-        status_result(unsafe { elaris_ladybird_cancel_download(self.owner.raw.as_ptr(), id) })
+        status_result(unsafe { antheos_ladybird_cancel_download(self.owner.raw.as_ptr(), id) })
     }
 
     /// Cancels every in-flight transfer.
     pub fn cancel_active_downloads(&mut self) -> Result<(), String> {
         // SAFETY: The bridge is live on its owner thread.
-        status_result(unsafe { elaris_ladybird_cancel_active_downloads(self.owner.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_cancel_active_downloads(self.owner.raw.as_ptr()) })
     }
 
     /// Pauses (`true`) or resumes a transfer by its bridge-side identifier.
     pub fn pause_download(&mut self, id: u64, pause: bool) -> Result<(), String> {
         // SAFETY: The bridge is live on its owner thread.
         status_result(unsafe {
-            elaris_ladybird_pause_download(self.owner.raw.as_ptr(), id, i32::from(pause))
+            antheos_ladybird_pause_download(self.owner.raw.as_ptr(), id, i32::from(pause))
         })
     }
 
@@ -545,13 +547,13 @@ impl Ladybird {
     /// cancels the rest.
     pub fn suspend_downloads(&mut self) -> Result<(), String> {
         // SAFETY: The bridge is live on its owner thread.
-        status_result(unsafe { elaris_ladybird_suspend_downloads(self.owner.raw.as_ptr()) })
+        status_result(unsafe { antheos_ladybird_suspend_downloads(self.owner.raw.as_ptr()) })
     }
 
     /// A handle any thread can use to end a [`Self::wait`].
     pub fn waker(&mut self) -> Result<Waker, String> {
         // SAFETY: `self.owner.raw` is a live bridge owned on this thread.
-        let raw = unsafe { elaris_ladybird_create_waker(self.owner.raw.as_ptr()) };
+        let raw = unsafe { antheos_ladybird_create_waker(self.owner.raw.as_ptr()) };
         NonNull::new(raw)
             .map(|raw| Waker { raw })
             .ok_or_else(last_error)
@@ -572,14 +574,14 @@ unsafe impl Sync for Waker {}
 impl Waker {
     pub fn wake(&self) {
         // SAFETY: The waker is live until this wrapper drops.
-        unsafe { elaris_ladybird_wake(self.raw.as_ptr()) };
+        unsafe { antheos_ladybird_wake(self.raw.as_ptr()) };
     }
 }
 
 impl Drop for Waker {
     fn drop(&mut self) {
         // SAFETY: The waker is uniquely owned by this wrapper.
-        unsafe { elaris_ladybird_destroy_waker(self.raw.as_ptr()) };
+        unsafe { antheos_ladybird_destroy_waker(self.raw.as_ptr()) };
     }
 }
 

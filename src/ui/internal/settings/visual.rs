@@ -3,9 +3,9 @@
 //! Visual options: a row of small drawings, one of which is chosen. Also the miniature browser
 //! windows those drawings are made of.
 
-use elaris_core::settings::{AddressBarPosition, LayoutPreset, PageStyle, TabLayout};
-use elaris_ui::tok::{radius, space, type_};
-use elaris_ui::{El, canvas, col, el, row, text};
+use antheos_core::settings::{AddressBarPosition, LayoutPreset, PageStyle, TabLayout};
+use antheos_ui::tok::{radius, space, type_};
+use antheos_ui::{El, canvas, col, el, row, text};
 
 use crate::ui::icons;
 use crate::ui::theme::{self, Theme};
@@ -33,7 +33,7 @@ pub(super) fn option(
     sketch: El,
 ) -> El {
     let tick = canvas(
-        elaris_ui::Shape::new()
+        antheos_ui::Shape::new()
             .stroke(icons::TICK.to_vec(), theme::TICK_STROKE, theme.accent)
             .view_box(theme::ICON, theme::ICON),
     )
@@ -52,7 +52,7 @@ pub(super) fn option(
             if selected {
                 theme.accent
             } else {
-                elaris_ui::Color::TRANSPARENT
+                antheos_ui::Color::TRANSPARENT
             },
         )
         .child(sketch);
@@ -100,7 +100,7 @@ pub(super) fn group(key: &str, label: &str, options: impl IntoIterator<Item = El
         .children(options)
 }
 
-/// A miniature Elaris window arranged as `preset` says, its page a card or edge to edge. Parts
+/// A miniature Antheos window arranged as `preset` says, its page a card or edge to edge. Parts
 /// are flat blocks: where things sit is the whole message.
 pub(super) fn layout_sketch(theme: &Theme, preset: &LayoutPreset, page: PageStyle) -> El {
     let bar = || el().h(BAR).w_full().radius(BAR / 2.0).fill(theme.hover);

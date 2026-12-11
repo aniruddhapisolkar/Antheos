@@ -6,9 +6,9 @@
 use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
 
-use elaris_core::internal::{InternalPage, InternalRoute};
-use elaris_core::processes::Overview;
-use elaris_ui::{TextEdit, Tx};
+use antheos_core::internal::{InternalPage, InternalRoute};
+use antheos_core::processes::Overview;
+use antheos_ui::{TextEdit, Tx};
 
 use super::AppState;
 use crate::browser::Polled;
@@ -143,7 +143,7 @@ impl AppState {
             .overview
             .as_ref()
             .and_then(|overview| overview.process(id))
-            .is_some_and(elaris_core::processes::Process::can_end)
+            .is_some_and(antheos_core::processes::Process::can_end)
         {
             return;
         }

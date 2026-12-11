@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris::ladybird::{Key, MouseKind};
-use elaris_ui::{GesturePhase, KeyEvent, MagnifyEvent, Mods, PointerButton, WheelEvent};
+use antheos::ladybird::{Key, MouseKind};
+use antheos_ui::{GesturePhase, KeyEvent, MagnifyEvent, Mods, PointerButton, WheelEvent};
 
 use super::swipe::{Direction, Step, SwipeView, Swipes};
 use super::{Browser, TabId, ViewCommand};
@@ -13,7 +13,7 @@ const PINCH_WHEEL: f32 = 200.0;
 #[derive(Default)]
 pub(super) struct Held {
     drag: Option<(TabId, i32)>,
-    keys: Vec<(TabId, Option<elaris_ui::PhysicalKeyCode>, Key)>,
+    keys: Vec<(TabId, Option<antheos_ui::PhysicalKeyCode>, Key)>,
     swipes: Swipes,
     /// The tab a trackpad pinch has zoomed since its fingers touched down.
     pinch: Option<TabId>,
@@ -227,12 +227,12 @@ impl Browser {
         event: &KeyEvent,
         pressed: bool,
         repeat: bool,
-        physical: Option<elaris_ui::PhysicalKeyCode>,
+        physical: Option<antheos_ui::PhysicalKeyCode>,
     ) -> bool {
         let Some(id) = self.input_page().filter(|_| self.engine.is_some()) else {
             return false;
         };
-        let pressed = if let elaris_ui::Key::Modifier { pressed, .. } = event.key {
+        let pressed = if let antheos_ui::Key::Modifier { pressed, .. } = event.key {
             pressed
         } else {
             pressed

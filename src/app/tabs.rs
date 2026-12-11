@@ -2,14 +2,14 @@
 
 use std::time::{Duration, Instant};
 
-use elaris_ui::{PointerPress, Tx};
+use antheos_ui::{PointerPress, Tx};
 
 use super::{RECENTLY_CLOSED_LIMIT, RecentlyClosedTab};
 use crate::omnibox;
 use crate::shortcuts::Shortcut;
 use crate::tab::{Tab, TabId, TabSection};
 use crate::ui::viewport::focus_key;
-use elaris_core::settings::PinnedClose;
+use antheos_core::settings::PinnedClose;
 
 /// How long a page may take to answer an unload check before it is closed anyway, so a hung or
 /// crash-looping page can never keep its tab or window open.
@@ -64,7 +64,7 @@ impl ClosingTabs {
 
 impl super::AppState {
     #[cfg(target_os = "macos")]
-    #[cfg_attr(elaris_ui = "linux", allow(dead_code))]
+    #[cfg_attr(antheos_ui = "linux", allow(dead_code))]
     pub(crate) fn can_reopen_closed_tab(&self) -> bool {
         !self.recently_closed.is_empty()
     }
@@ -79,7 +79,7 @@ impl super::AppState {
         self.refresh_active_page();
     }
 
-    /// Activates an Elaris page and requests motion when a native menu updates state off-frame.
+    /// Activates an Antheos page and requests motion when a native menu updates state off-frame.
     pub(crate) fn activate_internal_tab(&mut self, tab: TabId, tx: &mut Tx) {
         self.activate(tab);
         tx.animated();
@@ -317,8 +317,8 @@ impl super::AppState {
         self.activate(next);
     }
 
-    /// Elaris's own Linux close button: closes the window once every page has agreed to unload.
-    #[cfg(elaris_ui = "linux")]
+    /// Antheos's own Linux close button: closes the window once every page has agreed to unload.
+    #[cfg(antheos_ui = "linux")]
     pub(crate) fn request_window_close(&mut self, tx: &mut Tx) {
         self.request_window_unload(false, tx);
     }
@@ -537,7 +537,7 @@ impl super::AppState {
         self.navigation_menu = None;
         self.reload_menu = None;
         self.zoom_menu = None;
-        elaris_core::perf::record(elaris_core::perf::Stage::TabClose, close.started.elapsed());
+        antheos_core::perf::record(antheos_core::perf::Stage::TabClose, close.started.elapsed());
         for tab in close.targets.into_iter().rev() {
             if let Some(tab_state) = self.browser.tab(tab) {
                 self.remember_closed(RecentlyClosedTab::from_tab(tab_state));
@@ -805,7 +805,7 @@ impl super::AppState {
         let partners = self.split_partners(tab, section);
         if let Err(error) = self.browser.move_tab_to(tab, section, target_index) {
             self.tab_drag.cancel();
-            eprintln!("Elaris: {error}");
+            eprintln!("Antheos: {error}");
             return;
         }
         for (offset, partner) in partners.into_iter().enumerate() {
@@ -819,7 +819,7 @@ impl super::AppState {
                 .count()
                 .min(target_index + 1 + offset);
             if let Err(error) = self.browser.move_tab_to(partner, section, after) {
-                eprintln!("Elaris: {error}");
+                eprintln!("Antheos: {error}");
             }
         }
         self.persist_session_if_changed();

@@ -12,7 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from cli import parser
-from elaris_cli import macos_sign
+from antheos_cli import macos_sign
 
 
 class LocalSigningTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class LocalSigningTests(unittest.TestCase):
         self.certificate = self.root / "Developer ID.p12"
         self.certificate.write_bytes(b"mock p12")
         self.output = self.root / "output"
-        self.app = self.root / "build" / "Elaris.app"
+        self.app = self.root / "build" / "Antheos.app"
         self.cpp = self.root / "build" / "cpp-ladybird"
         self.entitlements = self.cpp / "Services" / "WebContent" / "ladybird-render.release.entitlements"
         self.calls = []
@@ -86,8 +86,8 @@ class LocalSigningTests(unittest.TestCase):
             self.run_cli()
         self.assertEqual(passwords.call_count, 2)
         processes = [argv for argv, _ in self.calls]
-        self.assertEqual(processes[1], [str(self.root / "elaris"), "bundle"])
-        self.assertEqual(self.calls[1][1]["ELARIS_BASELINE_CPU"], "1")
+        self.assertEqual(processes[1], [str(self.root / "antheos"), "bundle"])
+        self.assertEqual(self.calls[1][1]["ANTHEOS_BASELINE_CPU"], "1")
         for argv, env in self.calls[:-1]:
             self.assertFalse(any(name.startswith("APPLE_") for name in env), argv)
         argv, env = self.calls[-1]
@@ -99,7 +99,7 @@ class LocalSigningTests(unittest.TestCase):
         self.assertNotIn("export", argv)
         self.assertEqual((self.app / "untouched").read_text(), "original")
         self.assertFalse(Path(argv[argv.index("--app") + 1]).exists())
-        self.assertEqual(len(list(self.output.glob("*/Elaris-macos-arm64.dmg.sha256"))), 1)
+        self.assertEqual(len(list(self.output.glob("*/Antheos-macos-arm64.dmg.sha256"))), 1)
 
     def test_skip_build_keeps_dmg_after_signer_failure(self):
         self.mock_mac()
@@ -109,7 +109,7 @@ class LocalSigningTests(unittest.TestCase):
             self.run_cli("--skip-build")
         self.assertEqual(error.exception.code, 1)
         self.assertFalse(any(argv[-1] == "bundle" for argv, _ in self.calls))
-        self.assertEqual(len(list(self.output.glob("*/Elaris-macos-arm64.dmg"))), 1)
+        self.assertEqual(len(list(self.output.glob("*/Antheos-macos-arm64.dmg"))), 1)
         self.assertFalse(list(self.output.glob("*/*.sha256")))
 
     def test_missing_inputs_fail_before_prompting(self):

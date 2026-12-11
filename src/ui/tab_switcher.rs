@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::{radius, space, type_};
-use elaris_ui::{
+use antheos_ui::tok::{radius, space, type_};
+use antheos_ui::{
     Cx, El, Key, KeyEvent, PhysicalInput, ScrollSpec, Spring, Transition, Tx, col, el, icon, row,
     text,
 };
@@ -13,7 +13,7 @@ use crate::ui::{
     VIEWPORT, icons,
     theme::{self, Theme},
 };
-use elaris_core::internal::{InternalPage, InternalRoute};
+use antheos_core::internal::{InternalPage, InternalRoute};
 
 const PANEL: &str = "quick-tab-switcher";
 const LIST: &str = "quick-tab-list";
@@ -49,7 +49,7 @@ pub(crate) fn cycle_key(state: &mut AppState, event: &KeyEvent, tx: &mut Tx) -> 
         || !event.mods.ctrl
         || event.mods.alt
         || event.mods.logo
-        || (cfg!(elaris_ui = "macos") && event.mods.cmd)
+        || (cfg!(antheos_ui = "macos") && event.mods.cmd)
     {
         return false;
     }
@@ -289,7 +289,7 @@ pub(in crate::ui) fn tab_labels(tab: &Tab) -> (&str, &str) {
     let address = if tab.is_internal() {
         &tab.url
     } else {
-        elaris_core::address::host_for_address(&tab.url)
+        antheos_core::address::host_for_address(&tab.url)
     };
     let title = if !tab.title.trim().is_empty() {
         &tab.title
@@ -358,7 +358,7 @@ pub(super) fn tab_entry(key: String, tab: &Tab, selected: bool, theme: &Theme) -
 
 #[cfg(test)]
 mod tests {
-    use elaris_ui::{Env, Mods, Runtime};
+    use antheos_ui::{Env, Mods, Runtime};
 
     use super::*;
     use crate::tab::TabSection;
@@ -369,7 +369,7 @@ mod tests {
             state.browser.active_tab().unwrap().id(),
             state
                 .browser
-                .restore_tab_in_section("elaris://history", "", true, TabSection::Favourite)
+                .restore_tab_in_section("antheos://history", "", true, TabSection::Favourite)
                 .unwrap(),
             state
                 .browser
@@ -616,7 +616,7 @@ mod tests {
         });
         runtime.frame(0.0);
         let after = runtime.elements();
-        let find = |nodes: &[elaris_ui::ElementInfo], key: &str| {
+        let find = |nodes: &[antheos_ui::ElementInfo], key: &str| {
             let node = nodes
                 .iter()
                 .find(|node| node.key.as_deref() == Some(key))
@@ -659,7 +659,7 @@ mod tests {
             .unwrap()
             .rect;
         assert!(glass.system_materials().iter().any(|material| {
-            material.material == elaris_ui::SystemMaterial::Glass && material.rect == panel
+            material.material == antheos_ui::SystemMaterial::Glass && material.rect == panel
         }));
 
         let (mut opaque, _) = runtime();
@@ -673,7 +673,7 @@ mod tests {
             .unwrap()
             .rect;
         assert!(!opaque.system_materials().iter().any(|material| {
-            material.material == elaris_ui::SystemMaterial::Glass && material.rect == panel
+            material.material == antheos_ui::SystemMaterial::Glass && material.rect == panel
         }));
     }
 }

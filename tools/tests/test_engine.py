@@ -5,14 +5,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from elaris_cli import engine
+from antheos_cli import engine
 
 
 class DependenciesAreCurrentTests(unittest.TestCase):
     def setUp(self) -> None:
         self.directory = tempfile.TemporaryDirectory()
         root = Path(self.directory.name)
-        self.stamp = root / "elaris-dependencies.stamp"
+        self.stamp = root / "antheos-dependencies.stamp"
         self.vcpkg = root / "vcpkg_installed"
         patches = [
             mock.patch.object(engine, "DEPENDENCIES_STAMP", self.stamp),

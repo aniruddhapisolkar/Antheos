@@ -26,9 +26,9 @@ mod surface;
 
 use std::rc::Rc;
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Align, El, PointerPress, Side, Stagger, Vec2, col, el, row, text};
-use elaris_ui_kit::popover as kit_popover;
+use antheos_ui::tok::type_;
+use antheos_ui::{Align, El, PointerPress, Side, Stagger, Vec2, col, el, row, text};
+use antheos_ui_kit::popover as kit_popover;
 
 use crate::app::AppState;
 use crate::ui::theme::{self, Theme};
@@ -40,7 +40,7 @@ pub(crate) use layout::layout_presets;
 pub(crate) use native::{enabled as native_menus, present as present_native};
 pub(crate) use popover::Popover;
 use surface::Anchored;
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 pub(crate) use surface::origin;
 pub(crate) use surface::{dismissal, reveal, surface};
 
@@ -313,9 +313,9 @@ pub(crate) fn panel(
         .filter(|entry| matches!(entry, Entry::Item(_)))
         .count();
     let stagger = Stagger::new(theme::MENU_ROW_STAGGER).from(if side == Side::Top {
-        elaris_ui::StaggerFrom::Last
+        antheos_ui::StaggerFrom::Last
     } else {
-        elaris_ui::StaggerFrom::First
+        antheos_ui::StaggerFrom::First
     });
     let mut rows = Vec::with_capacity(entries.len());
     let mut item_index = 0;

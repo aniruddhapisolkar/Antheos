@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 import sparkle
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "Elaris Sparkle Fixture.app"
+NAME = "Antheos Sparkle Fixture.app"
 
 
 def run(*command, **kwargs):
@@ -30,7 +30,7 @@ def prepare(destination: Path, sdk: Path, port: int, probe: bool) -> None:
     feed = destination / "feed"
     feed.mkdir()
     prefix = f"http://localhost:{port}/"
-    with tempfile.TemporaryDirectory(prefix="elaris-sparkle-key-") as keys:
+    with tempfile.TemporaryDirectory(prefix="antheos-sparkle-key-") as keys:
         key = Path(keys) / "test-ed25519"
         with os.fdopen(os.open(key, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as file:
             file.write(base64.b64encode(secrets.token_bytes(32)))
@@ -45,21 +45,21 @@ def prepare(destination: Path, sdk: Path, port: int, probe: bool) -> None:
         installed = destination / "installed" / NAME
         updated = destination / "replacement" / NAME
         for app, version in [(installed, "0.1.0-alpha.5"), (updated, "0.1.0-alpha.6")]:
-            env = dict(os.environ, ELARIS_CHANNEL="alpha", ELARIS_SPARKLE_SDK=str(sdk),
-                       ELARIS_SPARKLE_FIXTURE_VERSION=version,
+            env = dict(os.environ, ANTHEOS_CHANNEL="alpha", ANTHEOS_SPARKLE_SDK=str(sdk),
+                       ANTHEOS_SPARKLE_FIXTURE_VERSION=version,
                        CARGO_TARGET_DIR=str(ROOT / "target"))
             run("cargo", "build", "--locked", "--features", "sparkle-test-feed", env=env)
             contents = app / "Contents"
-            binary = contents / "MacOS/elaris"
+            binary = contents / "MacOS/antheos"
             binary.parent.mkdir(parents=True)
-            shutil.copy2(ROOT / "target/debug/elaris", binary)
+            shutil.copy2(ROOT / "target/debug/antheos", binary)
             info = plistlib.loads((ROOT / "packaging/macos/Info.plist").read_bytes())
-            info.update(CFBundleExecutable="elaris", CFBundleName="Elaris Sparkle Fixture")
+            info.update(CFBundleExecutable="antheos", CFBundleName="Antheos Sparkle Fixture")
             (contents / "Info.plist").write_bytes(plistlib.dumps(info))
             sparkle.configure(app, sdk, version, prefix + "appcast.xml", public, True)
             run("codesign", "--force", "--sign", "-", app)
             run("codesign", "--verify", "--deep", "--strict", app)
-        archive = feed / "Elaris-0.1.0-alpha.6.zip"
+        archive = feed / "Antheos-0.1.0-alpha.6.zip"
         run("ditto", "-c", "-k", "--keepParent", updated, archive)
         run(sdk / "bin/generate_appcast", "--ed-key-file", key,
             "--maximum-deltas", "0", "--download-url-prefix", prefix, "-o", feed / "appcast.xml", feed)
@@ -87,7 +87,7 @@ def prepare(destination: Path, sdk: Path, port: int, probe: bool) -> None:
             mismatched_plist.write_bytes(plistlib.dumps(metadata))
             run("codesign", "--force", "--sign", "-", mismatched)
             mismatch = subprocess.run(
-                [mismatched / "Contents/MacOS/elaris", "--sparkle-fixture-probe"],
+                [mismatched / "Contents/MacOS/antheos", "--sparkle-fixture-probe"],
                 capture_output=True, text=True, timeout=10,
             )
             if mismatch.returncode != 1 or "stopped in Unsupported" not in mismatch.stderr:
@@ -97,7 +97,7 @@ def prepare(destination: Path, sdk: Path, port: int, probe: bool) -> None:
                 worker = Thread(target=server.serve_forever, daemon=True)
                 worker.start()
                 try:
-                    executable = installed / "Contents/MacOS/elaris"
+                    executable = installed / "Contents/MacOS/antheos"
                     backup = Path(keys) / "original.zip"
                     shutil.copy2(archive, backup)
                     with archive.open("r+b") as file:

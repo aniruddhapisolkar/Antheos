@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <title>Permission test</title>
 <h1>Website permission test</h1>
-<p>Use Elaris site controls to reset the decision between cases.</p>
+<p>Use Antheos site controls to reset the decision between cases.</p>
 <button id="location">Request location</button>
 <button id="microphone">Request microphone</button>
 <button id="stop" disabled>Stop microphone</button>
@@ -52,7 +52,7 @@
   document.querySelector("#notifications").onclick = async () => {
     const permission = await Notification.requestPermission();
     report("Notifications " + permission);
-    if (permission === "granted") new Notification("Elaris permission test");
+    if (permission === "granted") new Notification("Antheos permission test");
   };
 
   if (location.search === "?location") locationRequest();

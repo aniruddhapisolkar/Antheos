@@ -3,8 +3,8 @@
 //! Cascading submenus for the in-window context menu. The submenu lives beside the parent
 //! panel in the overlay layer so the parent's scrolling viewport cannot clip it.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Align, El, HasPopup, Key, KeyEvent, Side, Tx, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Align, El, HasPopup, Key, KeyEvent, Side, Tx, el, icon, row, text};
 
 use super::{Entry, MenuItem, surface};
 use crate::app::AppState;
@@ -90,7 +90,7 @@ pub(super) fn trigger_row(
         .fill(if expanded {
             theme.hover
         } else {
-            elaris_ui::Color::TRANSPARENT
+            antheos_ui::Color::TRANSPARENT
         })
         .hover(theme.hover)
         .focus_highlight(theme.hover)

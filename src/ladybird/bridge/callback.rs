@@ -7,7 +7,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 
 use crate::ladybird::{Event, Favicon};
-use elaris_core::downloads::{Status as DownloadStatus, Update as DownloadUpdate};
+use antheos_core::downloads::{Status as DownloadStatus, Update as DownloadUpdate};
 
 #[repr(C)]
 pub(super) struct RawEvent {
@@ -153,7 +153,7 @@ pub(super) unsafe extern "C" fn dispatch(context: *mut c_void, raw: *const RawEv
                         .to_string_lossy()
                         .into_owned()
                 };
-                // Elaris names Ladybird's geolocation permission "location".
+                // Antheos names Ladybird's geolocation permission "location".
                 let key = if key == "geolocation" {
                     "location".into()
                 } else {
@@ -317,7 +317,7 @@ pub(super) unsafe extern "C" fn dispatch(context: *mut c_void, raw: *const RawEv
 }
 
 fn copy_favicon(raw: &RawEvent) -> Option<Favicon> {
-    copy_bitmap(raw, Some(elaris_core::bookmarks::Favicon::MAX))
+    copy_bitmap(raw, Some(antheos_core::bookmarks::Favicon::MAX))
 }
 
 fn copy_snapshot(raw: &RawEvent) -> Option<Favicon> {

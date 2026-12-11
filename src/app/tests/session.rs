@@ -3,7 +3,7 @@
 use super::*;
 use crate::omnibox;
 use crate::storage::{Paths, SessionTab, Storage};
-use elaris_ui::Mods;
+use antheos_ui::Mods;
 use std::collections::{BTreeMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
@@ -22,7 +22,7 @@ fn restored_sessions_keep_internal_pages_in_their_tab_positions() {
                 favicon: None,
             },
             SessionTab {
-                url: "elaris://settings".into(),
+                url: "antheos://settings".into(),
                 title: "Settings".into(),
                 pinned_page: None,
                 favicon: None,
@@ -38,7 +38,10 @@ fn restored_sessions_keep_internal_pages_in_their_tab_positions() {
     );
     state.restore_session(&session);
     assert_eq!(state.browser.tabs().len(), 3);
-    assert_eq!(state.browser.active_tab().unwrap().url, "elaris://settings");
+    assert_eq!(
+        state.browser.active_tab().unwrap().url,
+        "antheos://settings"
+    );
     assert!(state.browser.active_tab().unwrap().is_internal());
     assert!(state.browser.tabs()[0].engine.deferred_load);
     assert!(state.browser.tabs()[2].engine.deferred_load);
@@ -51,7 +54,7 @@ fn concurrent_window_churn_keeps_the_final_session_snapshot_complete() {
 
     let id = NEXT_STORAGE_STRESS.fetch_add(1, Ordering::Relaxed);
     let root = std::env::temp_dir().join(format!(
-        "elaris-window-session-stress-{}-{id}",
+        "antheos-window-session-stress-{}-{id}",
         std::process::id()
     ));
     let paths = Paths {
@@ -153,7 +156,7 @@ fn quitting_with_a_window_open_restores_its_tabs() {
     fn storage_paths(label: &str) -> (std::path::PathBuf, Paths) {
         let id = NEXT_STORAGE_STRESS.fetch_add(1, Ordering::Relaxed);
         let root = std::env::temp_dir().join(format!(
-            "elaris-session-lifecycle-{label}-{}-{id}",
+            "antheos-session-lifecycle-{label}-{}-{id}",
             std::process::id()
         ));
         let paths = Paths {
@@ -203,7 +206,7 @@ fn quitting_with_a_window_open_restores_its_tabs() {
 fn closed_window_storage(label: &str) -> (std::path::PathBuf, Paths, Arc<Storage>) {
     let id = NEXT_STORAGE_STRESS.fetch_add(1, Ordering::Relaxed);
     let root = std::env::temp_dir().join(format!(
-        "elaris-closed-poll-{label}-{}-{id}",
+        "antheos-closed-poll-{label}-{}-{id}",
         std::process::id()
     ));
     let paths = Paths {
@@ -275,9 +278,9 @@ fn assert_no_zero_tab_window(file: &serde_json::Value, raw: &str) {
 
 /// Registers `id` as an open window, the way `queue_browser_window` does for a real one.
 fn register_test_window(id: u64) {
-    let app = elaris_ui::App::new(crate::app_spec(AppState::new_window, false))
+    let app = antheos_ui::App::new(crate::app_spec(AppState::new_window, false))
         .init(AppState::new_window);
-    let window = elaris_ui::open_window(elaris_ui::WindowSpec::from_app(
+    let window = antheos_ui::open_window(antheos_ui::WindowSpec::from_app(
         format!("session-test-{id}"),
         app,
     ));
@@ -487,7 +490,7 @@ fn an_automatic_blank_tab_does_not_evict_the_last_closed_window() {
     let blank = b.session_snapshot();
     assert_eq!(
         blank.tabs[0].url,
-        elaris_core::internal::InternalPage::NewTab.address()
+        antheos_core::internal::InternalPage::NewTab.address()
     );
     assert!(!blank.has_restorable_tabs());
     let mut pinned_blank = blank.clone();
@@ -757,7 +760,7 @@ fn a_split_arranged_by_hand_keeps_its_rows_across_a_restart() {
 
 #[test]
 fn split_picker_can_cancel_and_select_an_existing_tab_by_keyboard() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -808,7 +811,7 @@ fn split_picker_can_cancel_and_select_an_existing_tab_by_keyboard() {
 }
 #[test]
 fn dragging_the_current_tab_splits_it_with_the_last_used_tab_and_escape_cancels_a_preview() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let tab = state.browser.active_tab().unwrap().id();
@@ -877,7 +880,7 @@ fn dragging_the_current_tab_splits_it_with_the_last_used_tab_and_escape_cancels_
 }
 #[test]
 fn sidebar_drag_retargets_the_preview_and_commits_without_reordering() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -1163,7 +1166,7 @@ fn an_open_add_pane_picker_keeps_the_split_in_the_session() {
 
 #[test]
 fn resizing_a_split_grid_marks_the_session_changed() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let one = state.browser.active_tab().unwrap().id();
@@ -1195,7 +1198,7 @@ fn resizing_a_split_grid_marks_the_session_changed() {
 #[test]
 fn dragging_a_pane_by_its_grip_rearranges_the_split_and_escape_cancels() {
     use crate::browser::split::Split;
-    use elaris_ui::{Env, Key, KeyEvent, Runtime};
+    use antheos_ui::{Env, Key, KeyEvent, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let one = state.browser.active_tab().unwrap().id();
@@ -1295,7 +1298,7 @@ fn dragging_a_pane_by_its_grip_rearranges_the_split_and_escape_cancels() {
 #[test]
 fn a_dragged_pane_never_shows_the_tab_that_slides_into_its_place() {
     use crate::browser::split::Split;
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let one = state.browser.active_tab().unwrap().id();
@@ -1354,7 +1357,7 @@ fn a_dragged_pane_never_shows_the_tab_that_slides_into_its_place() {
 #[test]
 fn stacked_split_rows_fill_the_split_height() {
     use crate::browser::split::Split;
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let one = state.browser.active_tab().unwrap().id();
@@ -1401,7 +1404,7 @@ fn stacked_split_rows_fill_the_split_height() {
 #[test]
 fn keyboard_focus_follows_the_page_a_swap_moves() {
     use crate::browser::split::Split;
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let one = state.browser.active_tab().unwrap().id();
@@ -1466,7 +1469,7 @@ fn keyboard_focus_follows_the_page_a_swap_moves() {
 #[test]
 fn a_pane_drop_lands_only_on_the_split_and_layout_it_was_aimed_at() {
     use crate::browser::split::Split;
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let start = |runtime: &mut Runtime<AppState>, from: TabId, onto: TabId, fraction: f32| {
         let rect = |runtime: &Runtime<AppState>, id: TabId| {
@@ -1583,7 +1586,7 @@ fn a_pane_drop_lands_only_on_the_split_and_layout_it_was_aimed_at() {
 #[test]
 fn a_pane_drop_is_dropped_when_the_split_shrinks_before_release() {
     use crate::browser::split::Split;
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let one = state.browser.active_tab().unwrap().id();

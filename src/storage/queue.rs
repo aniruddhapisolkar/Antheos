@@ -47,7 +47,7 @@ impl QueueMetrics {
             .fetch_max(latency, Ordering::Relaxed);
         if self.report {
             eprintln!(
-                "Elaris storage: session_write_attempts={writes} queued={} peak_queued={} worst_save_ms={:.2}",
+                "Antheos storage: session_write_attempts={writes} queued={} peak_queued={} worst_save_ms={:.2}",
                 self.queued.load(Ordering::Relaxed),
                 self.peak_queued.load(Ordering::Relaxed),
                 self.worst_session_latency_ns.load(Ordering::Relaxed) as f64 / 1_000_000.0,

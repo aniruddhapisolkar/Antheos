@@ -2,10 +2,10 @@
 
 //! Translates Rune input into Ladybird page input. Rune reports points; pages take device pixels.
 
-use elaris::ladybird::{
+use antheos::ladybird::{
     Key, KeyEvent, MouseEvent, MouseKind, PinchEvent, WheelPhase, button, modifier,
 };
-use elaris_ui::{GesturePhase, Key as RuneKey, KeyEvent as RuneKeyEvent, Mods};
+use antheos_ui::{GesturePhase, Key as RuneKey, KeyEvent as RuneKeyEvent, Mods};
 
 /// The key `Mods::cmd` stands for: Command on macOS, Control elsewhere.
 const PRIMARY: i32 = if cfg!(target_os = "macos") {
@@ -31,13 +31,13 @@ pub(crate) fn device(points: f32, scale: f32) -> i32 {
     (points * scale).round() as i32
 }
 
-pub(crate) fn button_bit(button: elaris_ui::PointerButton) -> i32 {
+pub(crate) fn button_bit(button: antheos_ui::PointerButton) -> i32 {
     match button {
-        elaris_ui::PointerButton::Primary => button::PRIMARY,
-        elaris_ui::PointerButton::Secondary => button::SECONDARY,
-        elaris_ui::PointerButton::Middle => button::MIDDLE,
-        elaris_ui::PointerButton::Back => button::BACKWARD,
-        elaris_ui::PointerButton::Forward => button::FORWARD,
+        antheos_ui::PointerButton::Primary => button::PRIMARY,
+        antheos_ui::PointerButton::Secondary => button::SECONDARY,
+        antheos_ui::PointerButton::Middle => button::MIDDLE,
+        antheos_ui::PointerButton::Back => button::BACKWARD,
+        antheos_ui::PointerButton::Forward => button::FORWARD,
         _ => 0,
     }
 }
@@ -149,14 +149,14 @@ pub(crate) fn key(event: &RuneKeyEvent, pressed: bool, repeat: bool) -> Option<K
         RuneKey::ScrollLock => Key::ScrollLock,
         RuneKey::Pause => Key::Pause,
         RuneKey::Modifier { modifier, .. } => match modifier {
-            elaris_ui::Modifier::ShiftLeft => Key::ShiftLeft,
-            elaris_ui::Modifier::ShiftRight => Key::ShiftRight,
-            elaris_ui::Modifier::ControlLeft => Key::ControlLeft,
-            elaris_ui::Modifier::ControlRight => Key::ControlRight,
-            elaris_ui::Modifier::AltLeft => Key::AltLeft,
-            elaris_ui::Modifier::AltRight => Key::AltRight,
-            elaris_ui::Modifier::SuperLeft => Key::SuperLeft,
-            elaris_ui::Modifier::SuperRight => Key::SuperRight,
+            antheos_ui::Modifier::ShiftLeft => Key::ShiftLeft,
+            antheos_ui::Modifier::ShiftRight => Key::ShiftRight,
+            antheos_ui::Modifier::ControlLeft => Key::ControlLeft,
+            antheos_ui::Modifier::ControlRight => Key::ControlRight,
+            antheos_ui::Modifier::AltLeft => Key::AltLeft,
+            antheos_ui::Modifier::AltRight => Key::AltRight,
+            antheos_ui::Modifier::SuperLeft => Key::SuperLeft,
+            antheos_ui::Modifier::SuperRight => Key::SuperRight,
             _ => return None,
         },
         _ => return None,

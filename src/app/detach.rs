@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::time::{Duration, Instant};
 
-use elaris_ui::{AppHandle, Tx, WindowHandle};
+use antheos_ui::{AppHandle, Tx, WindowHandle};
 
 use super::{AppState, unregister_window};
 use crate::tab::TabId;
@@ -28,7 +28,7 @@ struct Detach {
 }
 
 pub(crate) fn release(source: &AppState, tab: TabId, grouped: bool) -> bool {
-    if elaris_ui::is_headless()
+    if antheos_ui::is_headless()
         || source.browser.tab(tab).is_none()
         || super::transfer::in_progress()
         || PENDING.with_borrow(Option::is_some)
@@ -85,7 +85,7 @@ pub(super) fn poll(state: &mut AppState, tx: &mut Tx) {
                 .then(|| "the new window did not become ready".to_owned())
         });
         if let Some(error) = error {
-            eprintln!("Elaris: could not detach tab: {error}");
+            eprintln!("Antheos: could not detach tab: {error}");
             if let Some(detach) = pending.take() {
                 discard(detach);
             }
@@ -179,7 +179,7 @@ fn placement(source: u64) -> Option<Placement> {
     // SAFETY: the drag handler is on AppKit's main thread.
     let pointer = unsafe { NSEvent::mouseLocation() };
     let hit = crate::platform::macos::drag_overlay::window_below_preview(pointer, main);
-    // Finder and the wallpaper can have window numbers. Only an Elaris hit consumes this drop.
+    // Finder and the wallpaper can have window numbers. Only an Antheos hit consumes this drop.
     let browser_hit = u32::try_from(hit).ok().is_some_and(|hit| {
         windows
             .values()
@@ -266,10 +266,10 @@ mod tests {
 
     fn pending(source: &AppState, card: &[TabId], destination: AppState, deadline: Instant) -> u64 {
         let id = destination.window_id;
-        let app = elaris_ui::App::new(crate::app_spec(AppState::new_window, false))
+        let app = antheos_ui::App::new(crate::app_spec(AppState::new_window, false))
             .init(move || destination);
         let handle = app.handle();
-        let window = elaris_ui::open_window(elaris_ui::WindowSpec::from_app(
+        let window = antheos_ui::open_window(antheos_ui::WindowSpec::from_app(
             format!("detach-test-{id}"),
             app,
         ));

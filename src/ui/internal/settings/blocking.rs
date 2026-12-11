@@ -2,15 +2,15 @@
 
 //! Content blocking: the ad and tracker blocker, its lists, and the user's own filters.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, Key, col, row, text, text_input};
-use elaris_ui_kit::{Button, ButtonVariant, Dialog};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, Key, col, row, text, text_input};
+use antheos_ui_kit::{Button, ButtonVariant, Dialog};
 
 use crate::app::AppState;
 use crate::ui::components::widgets::{setting_with, switch_kit, switch_setting};
 use crate::ui::internal::PageContext;
 use crate::ui::theme;
-use elaris_core::settings::ContentBlockList;
+use antheos_core::settings::ContentBlockList;
 
 use super::entry::Entry;
 use super::row::{setting as entry_row, toggle};
@@ -56,7 +56,7 @@ pub(super) const CUSTOM_RULES: Entry = Entry::new(
 pub(super) fn content_blocking(cx: &mut PageContext) -> El {
     let switch_kit = switch_kit(&cx.kit);
     let blocking = &cx.state.settings.content_blocking;
-    let master = elaris_ui_kit::Switch::new(blocking.enabled)
+    let master = antheos_ui_kit::Switch::new(blocking.enabled)
         .standard()
         .label("Block ads and trackers")
         .hide_label()
@@ -65,7 +65,7 @@ pub(super) fn content_blocking(cx: &mut PageContext) -> El {
         })
         .build(&switch_kit);
     let lists = ContentBlockList::ALL.into_iter().map(|list| {
-        let control = elaris_ui_kit::Switch::new(blocking.lists.contains(&list))
+        let control = antheos_ui_kit::Switch::new(blocking.lists.contains(&list))
             .standard()
             .label(list.label())
             .hide_label()
@@ -270,7 +270,7 @@ fn custom_rules_dialog(cx: &mut PageContext) {
                 .pb(theme::PAGE_SECTION_GAP)
                 .gap(theme::PAGE_ROW_GAP)
                 .child(
-                    text("Use supported Adblock-compatible rules, one per line. Elaris reports unsupported or invalid rules without replacing the current filters.")
+                    text("Use supported Adblock-compatible rules, one per line. Antheos reports unsupported or invalid rules without replacing the current filters.")
                         .font(type_::BODY)
                         .color(theme.text_muted)
                         .wrap(),

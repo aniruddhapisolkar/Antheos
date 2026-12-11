@@ -11,12 +11,12 @@ use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-pub(super) static WINDOW_REGISTRY: OnceLock<Mutex<HashMap<u64, elaris_ui::WindowHandle>>> =
+pub(super) static WINDOW_REGISTRY: OnceLock<Mutex<HashMap<u64, antheos_ui::WindowHandle>>> =
     OnceLock::new();
 static ACTIVE_WINDOW: AtomicU64 = AtomicU64::new(0);
 
 thread_local! {
-    static PERFORMANCE_HANDLES: RefCell<HashMap<u64, elaris_ui::AppHandle<AppState>>> = RefCell::new(HashMap::new());
+    static PERFORMANCE_HANDLES: RefCell<HashMap<u64, antheos_ui::AppHandle<AppState>>> = RefCell::new(HashMap::new());
 }
 
 pub(crate) struct PerformanceSource {
@@ -24,11 +24,11 @@ pub(crate) struct PerformanceSource {
     pub(crate) enabled: bool,
     pub(crate) paused: bool,
     pub(crate) recording: bool,
-    pub(crate) snapshot: Option<elaris_ui::performance::PerformanceSnapshot>,
+    pub(crate) snapshot: Option<antheos_ui::performance::PerformanceSnapshot>,
 }
 
-pub(crate) fn register_performance_handle(id: u64, handle: elaris_ui::AppHandle<AppState>) {
-    let revision = option_env!("ELARIS_COMMIT").filter(|revision| !revision.is_empty());
+pub(crate) fn register_performance_handle(id: u64, handle: antheos_ui::AppHandle<AppState>) {
+    let revision = option_env!("ANTHEOS_COMMIT").filter(|revision| !revision.is_empty());
     if let Some(revision) = revision {
         handle.performance().set_build_revision(revision);
     }
@@ -39,7 +39,7 @@ pub(crate) fn register_performance_handle(id: u64, handle: elaris_ui::AppHandle<
 
 pub(crate) fn with_performance_recorder<R>(
     id: u64,
-    f: impl FnOnce(&elaris_ui::performance::PerformanceRecorder) -> R,
+    f: impl FnOnce(&antheos_ui::performance::PerformanceRecorder) -> R,
 ) -> Option<R> {
     PERFORMANCE_HANDLES.with(|handles| {
         handles
@@ -78,11 +78,11 @@ pub(crate) fn performance_sources(
     })
 }
 
-pub(crate) fn native_window(id: u64) -> Option<elaris_ui::WindowHandle> {
+pub(crate) fn native_window(id: u64) -> Option<antheos_ui::WindowHandle> {
     WINDOW_REGISTRY.get()?.lock().ok()?.get(&id).cloned()
 }
 
-pub(crate) fn register_window(id: u64, handle: elaris_ui::WindowHandle) {
+pub(crate) fn register_window(id: u64, handle: antheos_ui::WindowHandle) {
     WINDOW_REGISTRY
         .get_or_init(|| Mutex::new(HashMap::new()))
         .lock()

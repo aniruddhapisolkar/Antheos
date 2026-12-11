@@ -4,8 +4,8 @@
 
 use std::rc::Rc;
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Icon, PopupItem, Side, Tx, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Icon, PopupItem, Side, Tx, el, icon, row, text};
 
 use super::highlight;
 use super::surface::item_transition;
@@ -24,7 +24,7 @@ pub(crate) struct MenuItem {
     /// The keys that do the same, shown at the trailing edge, such as "⌘D".
     shortcut: Option<String>,
     /// The same binding as an AppKit key equivalent on native context menus.
-    key_equivalent: Option<elaris_ui::Shortcut>,
+    key_equivalent: Option<antheos_ui::Shortcut>,
     select: Option<Select>,
 }
 

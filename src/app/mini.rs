@@ -6,7 +6,7 @@
 use std::collections::HashSet;
 use std::sync::{Mutex, OnceLock};
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use super::AppState;
 use crate::tab::TabId;
@@ -105,7 +105,7 @@ pub(super) fn poll(state: &mut AppState, tx: &mut Tx) -> bool {
     }
 }
 
-/// Rune's hook for a link another app opened with Elaris.
+/// Rune's hook for a link another app opened with Antheos.
 pub(crate) fn open_external_url(_: &mut AppState, url: &str, _: &mut Tx) {
     if let Some(url) = web_address(url) {
         crate::open_mini_window(MiniStart::Url(url));
@@ -182,7 +182,7 @@ mod tests {
         assert!(web_address("HTTP://example.com").is_some());
         for rejected in [
             "file:///etc/passwd",
-            "elaris://settings",
+            "antheos://settings",
             "javascript:alert(1)",
             "https://",
             "https:///path",

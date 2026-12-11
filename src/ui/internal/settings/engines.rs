@@ -2,9 +2,9 @@
 
 //! Search: the address bar's engine and the user's own engines.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, col, row, text};
-use elaris_ui_kit::Button;
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, col, row, text};
+use antheos_ui_kit::Button;
 
 use crate::app::AppState;
 use crate::ui::components::controls;
@@ -13,7 +13,7 @@ use crate::ui::components::widgets::{row_title, setting_with, text_field};
 use crate::ui::icons;
 use crate::ui::internal::PageContext;
 use crate::ui::theme;
-use elaris_core::address::{QUERY_PLACEHOLDER, SearchEngine};
+use antheos_core::address::{QUERY_PLACEHOLDER, SearchEngine};
 
 use super::entry::Entry;
 use super::row::{marked, setting};

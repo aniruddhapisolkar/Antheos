@@ -9,14 +9,14 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
-use elaris_ui::{TextEdit, Tx};
+use antheos_ui::{TextEdit, Tx};
 
 use super::AppState;
 use super::tabs::CloseAction;
 use crate::browser::Polled;
 use crate::tab::{Tab, TabId, TabSection};
-use elaris_core::permissions::{PermissionKind, PermissionState, PermissionStore};
-use elaris_memory_saver::{AwakeReason, Candidate, MemorySaver, Pressure};
+use antheos_core::permissions::{PermissionKind, PermissionState, PermissionStore};
+use antheos_memory_saver::{AwakeReason, Candidate, MemorySaver, Pressure};
 
 #[derive(Default)]
 pub(crate) struct MemorySaverState {
@@ -29,12 +29,12 @@ pub(crate) struct MemorySaverState {
     pub(crate) site_error: Option<&'static str>,
 }
 
-/// Memory sleeping tabs freed since Elaris started, across every window: the bytes known, and how
+/// Memory sleeping tabs freed since Antheos started, across every window: the bytes known, and how
 /// many tabs fell asleep.
 static FREED_BYTES: AtomicU64 = AtomicU64::new(0);
 static SLEPT_TABS: AtomicU64 = AtomicU64::new(0);
 
-/// What Memory Saver has freed since Elaris started, as (bytes at least, tabs put to sleep).
+/// What Memory Saver has freed since Antheos started, as (bytes at least, tabs put to sleep).
 pub(crate) fn freed() -> (u64, u64) {
     (
         FREED_BYTES.load(Ordering::Relaxed),
@@ -53,7 +53,7 @@ impl AppState {
     /// refreshes count too. Call it before the Task Manager takes them.
     pub(super) fn note_tab_memory(&mut self, polled: &Polled) {
         if let Some((_, Ok(processes))) = &polled.processes {
-            self.memory_saver.tab_memory = elaris_core::processes::tab_memory(processes);
+            self.memory_saver.tab_memory = antheos_core::processes::tab_memory(processes);
         }
         // A tab's last figure is what its sleep freed; a tab never measured adds nothing.
         for id in &polled.slept {
@@ -135,8 +135,8 @@ impl AppState {
     }
 
     fn keeps_site_awake(&self, tab: &Tab) -> bool {
-        let host = elaris_core::address::host_for_address(&tab.url);
-        !host.is_empty() && elaris_memory_saver::keeps_awake(&self.settings.keep_awake_sites, host)
+        let host = antheos_core::address::host_for_address(&tab.url);
+        !host.is_empty() && antheos_memory_saver::keeps_awake(&self.settings.keep_awake_sites, host)
     }
 
     fn may_notify(&self, tab: &Tab) -> bool {
@@ -149,7 +149,7 @@ impl AppState {
 
     /// Adds what the keep-awake field names to the list.
     pub(crate) fn add_keep_awake_site(&mut self) {
-        let Some(site) = elaris_memory_saver::site_of(&self.memory_saver.site_input.text) else {
+        let Some(site) = antheos_memory_saver::site_of(&self.memory_saver.site_input.text) else {
             self.memory_saver.site_error = Some("Enter a site, such as mail.example.com.");
             return;
         };

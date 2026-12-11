@@ -4,7 +4,7 @@
 
 use std::{cell::Cell, time::Duration};
 
-use elaris_ui::{Spring, Tx};
+use antheos_ui::{Spring, Tx};
 
 use crate::app::AppState;
 use crate::browser::peek::{self, Destination};

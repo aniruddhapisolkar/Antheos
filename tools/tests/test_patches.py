@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from elaris_cli import patches
+from antheos_cli import patches
 
 PATCH = """\
 --- a/Libraries/Lib/File.cpp

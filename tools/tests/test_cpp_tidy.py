@@ -6,8 +6,8 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
-from elaris_cli import cpp
-from elaris_cli.common import ROOT
+from antheos_cli import cpp
+from antheos_cli.common import ROOT
 
 
 def finished(source, code):

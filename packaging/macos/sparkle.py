@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch the pinned Sparkle SDK and configure an unsigned Elaris bundle."""
+"""Fetch the pinned Sparkle SDK and configure an unsigned Antheos bundle."""
 
 import argparse
 import base64
@@ -15,8 +15,8 @@ from urllib.parse import urlsplit
 VERSION = "2.10.1"
 SHA256 = "1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27"
 FRAMEWORK = "Sparkle.framework"
-PRODUCTION_ID = "org.elarisbrowser.Elaris"
-FIXTURE_ID = "org.elarisbrowser.Elaris.SparkleFixture"
+PRODUCTION_ID = "io.github.aniruddhapisolkar.Antheos"
+FIXTURE_ID = "io.github.aniruddhapisolkar.Antheos.SparkleFixture"
 
 
 def fetch(destination: Path) -> None:
@@ -35,7 +35,7 @@ def fetch(destination: Path) -> None:
 def build_version(version: str) -> str:
     match = re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-(alpha|beta)\.([1-9]\d*))?", version)
     if not match:
-        raise ValueError("Expected a stable, alpha.N or beta.N Elaris version")
+        raise ValueError("Expected a stable, alpha.N or beta.N Antheos version")
     major, minor, patch = map(int, match.groups()[:3])
     channel, number = match.groups()[3:]
     family = major * 100 + minor + 1
@@ -63,12 +63,12 @@ def configure(app: Path, sdk: Path, version: str, feed: str, key: str, fixture: 
     binary = app / "Contents/MacOS" / settings["CFBundleExecutable"]
     linkage = subprocess.check_output(["otool", "-L", binary], text=True)
     if "@rpath/Sparkle.framework/Versions/B/Sparkle" not in linkage:
-        raise ValueError("Elaris executable was built without the pinned Sparkle linkage")
+        raise ValueError("Antheos executable was built without the pinned Sparkle linkage")
     settings.update(
         CFBundleIdentifier=FIXTURE_ID if fixture else PRODUCTION_ID,
         CFBundleVersion=build_version(version),
         CFBundleShortVersionString=version,
-        ElarisVersion=version,
+        AntheosVersion=version,
         SUFeedURL=feed,
         SUPublicEDKey=key,
         SUVerifyUpdateBeforeExtraction=True,

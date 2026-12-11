@@ -3,12 +3,12 @@
 //! Live sketches of the window that the Sidebar and Split View settings sections preview. They
 //! are plain shapes drawn from the current settings, not from the open tabs.
 
-use elaris_ui::tok::{radius, space, type_};
-use elaris_ui::{Color, El, col, el, oklch, row, text};
+use antheos_ui::tok::{radius, space, type_};
+use antheos_ui::{Color, El, col, el, oklch, row, text};
 
 use crate::app::AppState;
 use crate::ui::theme::{self, Theme};
-use elaris_core::settings::{AddressBarPosition, SidebarSide};
+use antheos_core::settings::{AddressBarPosition, SidebarSide};
 
 const HEIGHT: f32 = 124.0;
 const INSET: f32 = 8.0;

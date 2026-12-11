@@ -2,7 +2,7 @@
 
 //! Refresh-rate-aware presentation calculations for the performance inspector.
 
-use elaris_ui::performance::{FrameId, FrameRecord, Metric, MetricStatistics};
+use antheos_ui::performance::{FrameId, FrameRecord, Metric, MetricStatistics};
 
 use super::{GraphMetric, State};
 
@@ -195,7 +195,7 @@ pub(super) fn duration_ms(duration: Option<std::time::Duration>) -> Option<f64> 
 }
 
 pub(super) fn timestamp_offset_ms(
-    timestamp: Option<elaris_ui::performance::FrameTimestamp>,
+    timestamp: Option<antheos_ui::performance::FrameTimestamp>,
     started: u64,
 ) -> Option<f64> {
     let timestamp = timestamp?.as_nanos();

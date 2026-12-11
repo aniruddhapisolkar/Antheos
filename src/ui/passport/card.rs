@@ -6,10 +6,10 @@
 use std::f32::consts::PI;
 use std::sync::{Arc, OnceLock};
 
-use elaris_core::passport::card::Card;
-use elaris_core::passport::stamps::{CATALOGUE, StampDefinition};
-use elaris_core::passport::{Artwork, Palette};
-use elaris_ui::{
+use antheos_core::passport::card::Card;
+use antheos_core::passport::stamps::{CATALOGUE, StampDefinition};
+use antheos_core::passport::{Artwork, Palette};
+use antheos_ui::{
     Beat, Color, Easing, El, Image, ImageCache, Sequence, SurfaceFit, TextStyle, col, el, row, text,
 };
 
@@ -133,7 +133,7 @@ fn description(card: &Card) -> String {
         count => format!("{count} stamps"),
     };
     format!(
-        "Elaris Passport of {}, {}, member since {}, {stamps}",
+        "Antheos Passport of {}, {}, member since {}, {stamps}",
         card.name, card.designation, card.joined.year
     )
 }
@@ -267,7 +267,7 @@ fn footer(card: &Card, ink: Color, k: f32) -> El {
         .child(
             col()
                 .items_end()
-                .child(label("ELARIS".into(), 650.0, 1.8))
+                .child(label("ANTHEOS".into(), 650.0, 1.8))
                 .child(label("BROWSER".into(), 650.0, 1.8)),
         )
 }

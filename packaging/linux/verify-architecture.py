@@ -29,6 +29,6 @@ if __name__ == "__main__":
     for file in args.prefix.rglob("*"):
         if file.is_file() and not file.is_symlink():
             verify(file, machine)
-    verify(args.prefix / "bin/elaris", machine, required=True)
+    verify(args.prefix / "bin/antheos", machine, required=True)
     if args.image:
         verify(args.image, machine, image=True)

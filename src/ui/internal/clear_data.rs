@@ -2,10 +2,10 @@
 
 //! The Clear Browsing Data dialog, shared by Settings and the history page.
 
-use elaris_core::settings::BrowsingDataKind;
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, col, row, text};
-use elaris_ui_kit::{Button, ButtonVariant, Dialog, SegmentedControl};
+use antheos_core::settings::BrowsingDataKind;
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, col, row, text};
+use antheos_ui_kit::{Button, ButtonVariant, Dialog, SegmentedControl};
 
 use crate::app::{AppState, ClearDataDialog, ClearRange};
 use crate::ui::components::widgets::switch_kit;
@@ -33,7 +33,7 @@ pub(super) fn dialog(dialog: ClearDataDialog, theme: &Theme, overlays: &mut Vec<
             .center_y()
             .child(text(label).font(type_::BODY).color(theme.text).grow(1.0))
             .child(
-                elaris_ui_kit::Switch::new(dialog.selected(kind))
+                antheos_ui_kit::Switch::new(dialog.selected(kind))
                     .standard()
                     .label(label)
                     .on_toggle(move |state: &mut AppState| {

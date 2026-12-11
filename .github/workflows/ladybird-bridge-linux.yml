@@ -11,7 +11,7 @@ on:
       - "vendor/ladybird"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "tools/elaris_cli/**"
+      - "tools/antheos_cli/**"
       - "tools/linux-test.sh"
       - ".github/workflows/ladybird-bridge-*.yml"
   push:
@@ -23,7 +23,7 @@ on:
       - "vendor/ladybird"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "tools/elaris_cli/**"
+      - "tools/antheos_cli/**"
       - "tools/linux-test.sh"
       - ".github/workflows/ladybird-bridge-*.yml"
 
@@ -48,7 +48,7 @@ jobs:
       options: --init
     timeout-minutes: 240
     steps:
-      - name: Check out Elaris and pinned Ladybird
+      - name: Check out Antheos and pinned Ladybird
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -138,11 +138,11 @@ jobs:
 
       - name: Enable ccache for Ladybird builds
         run: |
-          mkdir -p /tmp/elaris-ccache
+          mkdir -p /tmp/antheos-ccache
           # Ladybird CMake adds the compiler launcher; keep the real compiler path for cache validation.
-          ln -s /usr/bin/clang-format-22 /tmp/elaris-ccache/clang-format
-          ln -s "$(command -v clang-tidy-22)" /tmp/elaris-ccache/clang-tidy
-          echo "/tmp/elaris-ccache" >> "$GITHUB_PATH"
+          ln -s /usr/bin/clang-format-22 /tmp/antheos-ccache/clang-format
+          ln -s "$(command -v clang-tidy-22)" /tmp/antheos-ccache/clang-tidy
+          echo "/tmp/antheos-ccache" >> "$GITHUB_PATH"
           echo "CC=/usr/bin/clang-22" >> "$GITHUB_ENV"
           echo "CXX=/usr/bin/clang++-22" >> "$GITHUB_ENV"
           echo "CCACHE_DIR=${GITHUB_WORKSPACE}/.ccache" >> "$GITHUB_ENV"
@@ -153,36 +153,36 @@ jobs:
 
       - name: Prepare an unprivileged Ladybird build user
         run: |
-          if ! id elaris-builder >/dev/null 2>&1; then
-            useradd --create-home --shell /bin/bash elaris-builder
+          if ! id antheos-builder >/dev/null 2>&1; then
+            useradd --create-home --shell /bin/bash antheos-builder
           fi
           mkdir -p vendor/ladybird/Build/release .git/modules/Build/caches .ccache build target .cargo
-          chown -R elaris-builder:elaris-builder /opt/rustup vendor/ladybird/Build .git/modules/Build .ccache build target .cargo vendor/ladybird/Meta/CMake/vcpkg
+          chown -R antheos-builder:antheos-builder /opt/rustup vendor/ladybird/Build .git/modules/Build .ccache build target .cargo vendor/ladybird/Meta/CMake/vcpkg
           echo "CARGO_HOME=${GITHUB_WORKSPACE}/.cargo" >> "$GITHUB_ENV"
-          runuser -u elaris-builder -- git config --global --add safe.directory "${GITHUB_WORKSPACE}"
-          runuser -u elaris-builder -- git config --global --add safe.directory "${GITHUB_WORKSPACE}/vendor/ladybird"
+          runuser -u antheos-builder -- git config --global --add safe.directory "${GITHUB_WORKSPACE}"
+          runuser -u antheos-builder -- git config --global --add safe.directory "${GITHUB_WORKSPACE}/vendor/ladybird"
 
       - name: Build Ladybird dependencies
         timeout-minutes: 120
         working-directory: vendor/ladybird
-        run: runuser -u elaris-builder -- ./Meta/ladybird.py deps --preset Release --jobs 4 --cc /usr/bin/clang-22 --cxx /usr/bin/clang++-22
+        run: runuser -u antheos-builder -- ./Meta/ladybird.py deps --preset Release --jobs 4 --cc /usr/bin/clang-22 --cxx /usr/bin/clang++-22
 
-      - name: Build Elaris, bridge, and Ladybird helpers
+      - name: Build Antheos, bridge, and Ladybird helpers
         timeout-minutes: 120
-        run: runuser -u elaris-builder -- ./elaris build --jobs 4
+        run: runuser -u antheos-builder -- ./antheos build --jobs 4
 
-      - name: Run clang-tidy on Elaris C++ sources
+      - name: Run clang-tidy on Antheos C++ sources
         timeout-minutes: 45
-        run: ./elaris cpp-tidy
+        run: ./antheos cpp-tidy
 
       - name: Run C++ bridge integration smoke tests
         timeout-minutes: 10
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          runuser -u elaris-builder -- cmake --build build/cpp-ladybird --parallel 4 --target \
-            elaris_ladybird_smoke elaris_ladybird_download_smoke
-          xvfb-run --auto-servernum --error-file=/tmp/elaris-xvfb.log ctest --test-dir build/cpp-ladybird --output-on-failure --timeout 120 --no-tests=error -R '^elaris_ladybird_(smoke|download_smoke)$'
+          runuser -u antheos-builder -- cmake --build build/cpp-ladybird --parallel 4 --target \
+            antheos_ladybird_smoke antheos_ladybird_download_smoke
+          xvfb-run --auto-servernum --error-file=/tmp/antheos-xvfb.log ctest --test-dir build/cpp-ladybird --output-on-failure --timeout 120 --no-tests=error -R '^antheos_ladybird_(smoke|download_smoke)$'
 
       - name: Check C++ smoke test left no Ladybird helpers
         timeout-minutes: 2
@@ -196,7 +196,7 @@ jobs:
       - name: Run Rust Clippy
         timeout-minutes: 10
         env:
-          ELARIS_LADYBIRD_LIB_DIR: ${{ github.workspace }}/build/cpp-ladybird/lib
+          ANTHEOS_LADYBIRD_LIB_DIR: ${{ github.workspace }}/build/cpp-ladybird/lib
           LD_LIBRARY_PATH: ${{ github.workspace }}/build/cpp-ladybird/lib:${{ github.workspace }}/vendor/ladybird/Build/release/vcpkg_installed/x64-linux-dynamic/lib
         # The features a Linux build ships with. `--all-features` also turns on the update preview, which replaces the
         # real updater, leaving it unused.
@@ -205,21 +205,21 @@ jobs:
       - name: Run Rust FFI boundary tests
         timeout-minutes: 10
         env:
-          ELARIS_LADYBIRD_LIB_DIR: ${{ github.workspace }}/build/cpp-ladybird/lib
+          ANTHEOS_LADYBIRD_LIB_DIR: ${{ github.workspace }}/build/cpp-ladybird/lib
           LD_LIBRARY_PATH: ${{ github.workspace }}/build/cpp-ladybird/lib:${{ github.workspace }}/vendor/ladybird/Build/release/vcpkg_installed/x64-linux-dynamic/lib
         run: cargo test --locked --features ladybird-bridge,linux-updates
 
       - name: Link and run Rust FFI smoke example
         timeout-minutes: 10
         env:
-          ELARIS_LADYBIRD_LIB_DIR: ${{ github.workspace }}/build/cpp-ladybird/lib
+          ANTHEOS_LADYBIRD_LIB_DIR: ${{ github.workspace }}/build/cpp-ladybird/lib
           LD_LIBRARY_PATH: ${{ github.workspace }}/build/cpp-ladybird/lib:${{ github.workspace }}/vendor/ladybird/Build/release/vcpkg_installed/x64-linux-dynamic/lib
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: >-
           xvfb-run --auto-servernum cargo run --locked --features ladybird-bridge
           --example ladybird_smoke --
           "$PWD/vendor/ladybird/Base/res"
-          "$PWD/build/cpp-ladybird/elaris-rust-profile"
+          "$PWD/build/cpp-ladybird/antheos-rust-profile"
           "$PWD/bridge/tests/smoke.html"
 
       - name: Check Rust smoke test left no Ladybird helpers
@@ -243,7 +243,7 @@ jobs:
             vendor/ladybird/Build/release/vcpkg-deps/
             build/cpp-ladybird/CMakeFiles/CMakeConfigureLog.yaml
             build/cpp-ladybird/Testing/Temporary/LastTest.log
-            /tmp/elaris-xvfb.log
+            /tmp/antheos-xvfb.log
 
       - name: Save Ladybird dependency and compiler caches
         if: always()

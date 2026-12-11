@@ -6,7 +6,7 @@ use crate::omnibox;
 use crate::shortcuts::{Shortcut, dispatch};
 use crate::storage::SessionTab;
 use crate::tab::{TabId, TabSection};
-use elaris_core::settings::PinnedClose;
+use antheos_core::settings::PinnedClose;
 
 const HOME: &str = "https://home.example/";
 const DEEP: &str = "https://home.example/deep/page";
@@ -188,7 +188,7 @@ fn sleep_and_switch_sleeps_a_page_memory_saver_found_busy() {
     approve_close(&mut state, &fake, pinned);
     fake.commands.try_iter().count();
 
-    // Ladybird keeps the page for Memory Saver, so Elaris asks again as the user did.
+    // Ladybird keeps the page for Memory Saver, so Antheos asks again as the user did.
     answer_sleep(&mut state, &fake, pinned, false);
     assert!(!state.browser.tab(pinned).unwrap().asleep);
     assert!(fake.commands.try_iter().any(|command| command
@@ -552,7 +552,7 @@ fn another_site_typed_into_a_pinned_tab_opens_beside_it() {
         .browser
         .navigate_internal(
             pinned,
-            elaris_core::internal::InternalRoute::parse("elaris://settings").unwrap(),
+            antheos_core::internal::InternalRoute::parse("antheos://settings").unwrap(),
         )
         .unwrap();
     let tabs = state.browser.tabs().len();
@@ -560,7 +560,7 @@ fn another_site_typed_into_a_pinned_tab_opens_beside_it() {
     state
         .omnibox
         .input
-        .replace_text("elaris://settings".to_owned());
+        .replace_text("antheos://settings".to_owned());
     state.submit_omnibox();
     assert_eq!(state.browser.active_tab().map(Tab::id), Some(pinned));
     assert_eq!(state.browser.tabs().len(), tabs);
@@ -680,7 +680,7 @@ fn a_blank_pinned_tab_survives_a_horizontal_startup() {
     state.browser.tab_mut(pinned).unwrap().url = "about:blank".to_owned();
     let session = state.session_snapshot();
     let mut restored = AppState::new(None);
-    restored.set_tab_layout(elaris_core::settings::TabLayout::Horizontal);
+    restored.set_tab_layout(antheos_core::settings::TabLayout::Horizontal);
     restored.settings.open_tab_on_startup = false;
     restored.restore_session(&session);
     assert_eq!(restored.browser.tabs()[0].section(), TabSection::Pinned);
@@ -781,7 +781,7 @@ fn memory_savers_sleep_waits_while_the_user_asks_the_page_to_sleep() {
 
 #[test]
 fn dragging_a_parked_pinned_split_shows_both_tabs_in_the_card() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let (mut state, _, pinned, regular) = window(false);
     let third = state.browser.open_tab("https://third.example/").unwrap();
@@ -959,9 +959,9 @@ fn show_leave_prompt(state: &mut AppState, fake: &FakeEngine, tab: TabId) {
     fake.updates
         .send(Update::Tab(
             tab,
-            TabUpdate::PageDialog(Some(elaris::ladybird::PageDialog {
+            TabUpdate::PageDialog(Some(antheos::ladybird::PageDialog {
                 request_id: 1,
-                kind: elaris::ladybird::PageDialogKind::BeforeUnload,
+                kind: antheos::ladybird::PageDialogKind::BeforeUnload,
                 message: String::new(),
                 default_text: String::new(),
             })),
@@ -998,7 +998,7 @@ fn a_window_close_held_up_by_a_prompt_closes_peek_to_show_it() {
 
 #[test]
 fn a_leave_prompt_dims_only_its_page_and_comes_back_with_its_tab() {
-    use elaris_ui::{ElementInfo, Env, Runtime};
+    use antheos_ui::{ElementInfo, Env, Runtime};
 
     fn find(runtime: &Runtime<AppState>, key: &str) -> Option<ElementInfo> {
         runtime
@@ -1043,7 +1043,7 @@ fn a_leave_prompt_dims_only_its_page_and_comes_back_with_its_tab() {
 
 #[test]
 fn a_long_page_message_keeps_its_buttons_inside_a_short_page() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let (mut state, fake, _, tab) = window(true);
     let fake = fake.unwrap();
@@ -1051,9 +1051,9 @@ fn a_long_page_message_keeps_its_buttons_inside_a_short_page() {
     fake.updates
         .send(Update::Tab(
             tab,
-            TabUpdate::PageDialog(Some(elaris::ladybird::PageDialog {
+            TabUpdate::PageDialog(Some(antheos::ladybird::PageDialog {
                 request_id: 1,
-                kind: elaris::ladybird::PageDialogKind::Alert,
+                kind: antheos::ladybird::PageDialogKind::Alert,
                 message: "A long message from the page. ".repeat(60),
                 default_text: String::new(),
             })),

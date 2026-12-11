@@ -18,9 +18,9 @@
 #import <Foundation/Foundation.h>
 #import <UserNotifications/UserNotifications.h>
 
-static NSString* const ElarisNotificationCategory = @"org.elarisbrowser.Elaris.web-notification";
+static NSString* const AntheosNotificationCategory = @"io.github.aniruddhapisolkar.Antheos.web-notification";
 
-namespace Elaris {
+namespace Antheos {
 
 class NotificationBackendMacOS;
 
@@ -43,11 +43,11 @@ struct OwnerLoop {
 
 }
 
-@interface ElarisNotificationCenterDelegate : NSObject <UNUserNotificationCenterDelegate>
-- (instancetype)initWithOwner:(Elaris::OwnerLoop)owner;
+@interface AntheosNotificationCenterDelegate : NSObject <UNUserNotificationCenterDelegate>
+- (instancetype)initWithOwner:(Antheos::OwnerLoop)owner;
 @end
 
-namespace Elaris {
+namespace Antheos {
 
 static NSString* ns_string(String const& string) {
     return [NSString stringWithUTF8String:string.to_byte_string().characters()];
@@ -64,15 +64,15 @@ class NotificationBackendMacOS final : public WebView::NotificationBackend {
         : m_self(std::make_shared<NotificationBackendMacOS*>(this)),
           m_owner{Core::EventLoop::current_weak(), m_self} {
         if (![[NSBundle mainBundle] bundleIdentifier]) {
-            dbgln("Notifications: Elaris is not running from an application bundle");
+            dbgln("Notifications: Antheos is not running from an application bundle");
             return;
         }
         m_center = [UNUserNotificationCenter currentNotificationCenter];
-        m_delegate = [[ElarisNotificationCenterDelegate alloc] initWithOwner:m_owner];
+        m_delegate = [[AntheosNotificationCenterDelegate alloc] initWithOwner:m_owner];
         m_center.delegate = m_delegate;
         m_launch_token = from_ns_string([[NSUUID UUID] UUIDString]);
         // The center reports a user's dismissal only for a category that asks for it.
-        auto* category = [UNNotificationCategory categoryWithIdentifier:ElarisNotificationCategory
+        auto* category = [UNNotificationCategory categoryWithIdentifier:AntheosNotificationCategory
                                                                 actions:@[]
                                                       intentIdentifiers:@[]
                                                                 options:UNNotificationCategoryOptionCustomDismissAction];
@@ -168,7 +168,7 @@ class NotificationBackendMacOS final : public WebView::NotificationBackend {
         content.subtitle = ns_string(notification.attribution);
         content.body = ns_string(WebView::platform_text(notification.data.body));
         content.threadIdentifier = ns_string(notification.attribution);
-        content.categoryIdentifier = ElarisNotificationCategory;
+        content.categoryIdentifier = AntheosNotificationCategory;
         if (notification.data.silent != true)
             content.sound = [UNNotificationSound defaultSound];
         bool replaces = notification.replaces.has_value();
@@ -213,7 +213,7 @@ class NotificationBackendMacOS final : public WebView::NotificationBackend {
         auto png = Gfx::PNGWriter::encode(*notification.icon);
         if (png.is_error())
             return nil;
-        auto path = ByteString::formatted("{}elaris-notification-icon-{}.png", [NSTemporaryDirectory() UTF8String],
+        auto path = ByteString::formatted("{}antheos-notification-icon-{}.png", [NSTemporaryDirectory() UTF8String],
                                           notification.id);
         NSURL* file = [NSURL fileURLWithPath:[NSString stringWithUTF8String:path.characters()]];
         NSData* data = [NSData dataWithBytes:png.value().data() length:png.value().size()];
@@ -227,7 +227,7 @@ class NotificationBackendMacOS final : public WebView::NotificationBackend {
     std::shared_ptr<NotificationBackendMacOS*> m_self;
     OwnerLoop m_owner;
     UNUserNotificationCenter* m_center{nil};
-    ElarisNotificationCenterDelegate* m_delegate{nil};
+    AntheosNotificationCenterDelegate* m_delegate{nil};
     String m_launch_token;
     Authorization m_authorization{Authorization::Unknown};
     Vector<Function<void(NotificationBackendMacOS&, bool)>> m_waiting;
@@ -243,17 +243,17 @@ NonnullOwnPtr<WebView::NotificationBackend> make_notification_backend_macos() {
 
 }
 
-@implementation ElarisNotificationCenterDelegate {
-    std::optional<Elaris::OwnerLoop> _owner;
+@implementation AntheosNotificationCenterDelegate {
+    std::optional<Antheos::OwnerLoop> _owner;
 }
 
-- (instancetype)initWithOwner:(Elaris::OwnerLoop)owner {
+- (instancetype)initWithOwner:(Antheos::OwnerLoop)owner {
     if ((self = [super init]))
         _owner = owner;
     return self;
 }
 
-// Notifications show as banners even while Elaris is frontmost.
+// Notifications show as banners even while Antheos is frontmost.
 - (void)userNotificationCenter:(UNUserNotificationCenter*)center
        willPresentNotification:(UNNotification*)notification
          withCompletionHandler:(void (^)(UNNotificationPresentationOptions))completionHandler {
@@ -263,7 +263,7 @@ NonnullOwnPtr<WebView::NotificationBackend> make_notification_backend_macos() {
 - (void)userNotificationCenter:(UNUserNotificationCenter*)center
     didReceiveNotificationResponse:(UNNotificationResponse*)response
              withCompletionHandler:(void (^)(void))completionHandler {
-    auto identifier = Elaris::from_ns_string(response.notification.request.identifier);
+    auto identifier = Antheos::from_ns_string(response.notification.request.identifier);
     bool dismissed = [response.actionIdentifier isEqualToString:UNNotificationDismissActionIdentifier];
     _owner->post([identifier, dismissed](auto& self) { self.did_respond(identifier, dismissed); });
     completionHandler();

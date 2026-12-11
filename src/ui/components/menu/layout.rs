@@ -2,8 +2,8 @@
 
 //! The registered browser layout presets shared by the sidebar and horizontal bar menus.
 
-use elaris_core::settings::LAYOUT_PRESETS;
-use elaris_ui::Tx;
+use antheos_core::settings::LAYOUT_PRESETS;
+use antheos_ui::Tx;
 
 use crate::app::AppState;
 

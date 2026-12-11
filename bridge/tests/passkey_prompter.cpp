@@ -4,7 +4,7 @@
 
 #include "../src/passkey/passkey_prompter.h"
 
-#include <elaris_ladybird.h>
+#include <antheos_ladybird.h>
 
 #include <AK/JsonValue.h>
 
@@ -47,7 +47,7 @@ bool contains(std::string const& text, char const* part) {
     return text.find(part) != std::string::npos;
 }
 
-void ignore_event(void*, ElarisLadybirdEvent const*) {}
+void ignore_event(void*, AntheosLadybirdEvent const*) {}
 
 // Runs the checks with an engine application up, which a view needs to exist.
 void run_checks();
@@ -56,17 +56,17 @@ void run_checks();
 
 int main(int argc, char** argv) {
     if (argc != 3) {
-        std::cerr << "usage: elaris_ladybird_passkey_prompter RESOURCE_DIR PROFILE_DIR\n";
+        std::cerr << "usage: antheos_ladybird_passkey_prompter RESOURCE_DIR PROFILE_DIR\n";
         return 2;
     }
     auto profile_dir = std::filesystem::absolute(argv[2]).string();
-    ElarisLadybird* bridge = nullptr;
-    if (elaris_ladybird_create(argv[1], profile_dir.c_str(), ignore_event, nullptr, &bridge) != 0) {
+    AntheosLadybird* bridge = nullptr;
+    if (antheos_ladybird_create(argv[1], profile_dir.c_str(), ignore_event, nullptr, &bridge) != 0) {
         std::cerr << "could not initialize the engine\n";
         return 1;
     }
     run_checks();
-    elaris_ladybird_destroy(bridge);
+    antheos_ladybird_destroy(bridge);
     if (failures)
         return 1;
     std::cout << "passkey prompter checks passed\n";
@@ -78,7 +78,7 @@ namespace {
 void run_checks() {
     BareView view;
     std::vector<Published> published;
-    Elaris::PasskeyPrompter prompter(view,
+    Antheos::PasskeyPrompter prompter(view,
                                      [&](uint64_t id, std::string const& json) { published.push_back({id, json}); });
 
     // A choice publishes its options, and an answer reaches the engine once.

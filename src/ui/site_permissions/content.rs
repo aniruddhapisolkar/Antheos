@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Shape, Transition, Tx, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Shape, Transition, Tx, el, icon, row, text};
 
 use crate::app::AppState;
 use crate::site_controls::{
@@ -12,8 +12,8 @@ use crate::ui::components::rule::hairline;
 use crate::ui::icons;
 use crate::ui::site_control_style as design;
 use crate::ui::theme::{self, Theme};
-use elaris_core::permissions::{AutoplayPolicy, PermissionKind, PermissionState};
-use elaris_core::settings::SiteForceDark;
+use antheos_core::permissions::{AutoplayPolicy, PermissionKind, PermissionState};
+use antheos_core::settings::SiteForceDark;
 
 /// Where the controls send their edits, so the same panel drives the app's state or a native
 /// popover's copy of it.
@@ -30,9 +30,9 @@ pub(crate) struct Panel<'a> {
 }
 
 /// `child` on the panel the Rune popover draws; a native popover draws its own.
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 pub(super) fn shell(theme: &Theme, reduced_motion: bool, child: El) -> El {
-    crate::ui::components::widgets::block_pointer(elaris_ui::col())
+    crate::ui::components::widgets::block_pointer(antheos_ui::col())
         .key("site-controls-popover")
         .w(design::WIDTH)
         .padding(design::PADDING)
@@ -48,7 +48,7 @@ pub(super) fn shell(theme: &Theme, reduced_motion: bool, child: El) -> El {
         )
         .transition(theme::overlay_reveal(reduced_motion))
         .token_motion(if reduced_motion {
-            elaris_ui::Spring::NONE
+            antheos_ui::Spring::NONE
         } else {
             theme::OMNIBOX_MOTION
         })
@@ -90,12 +90,12 @@ fn page_key(page: SiteControlsPage) -> &'static str {
 
 fn main_page<S: 'static>(panel: &Panel, apply: Apply<S>) -> El {
     let Panel { site, theme, .. } = *panel;
-    let mut main = elaris_ui::col().w_full().gap(0.0);
+    let mut main = antheos_ui::col().w_full().gap(0.0);
     main = main.child(action_tiles(panel, apply));
 
     if site.origin.is_none() {
         let message = if site.url.is_some() {
-            "Elaris pages do not use website permissions."
+            "Antheos pages do not use website permissions."
         } else {
             "Open a website to manage its permissions."
         };
@@ -175,7 +175,7 @@ fn site_footer<S: 'static>(
         .focus_ring(theme::FOCUS_WIDTH, 1.0, theme.focus)
         .label(format!("{}, {status}", hostname(presentation)))
         .help("Show connection security details")
-        .help_side(elaris_ui::Side::Top)
+        .help_side(antheos_ui::Side::Top)
         .role("button")
         .focusable(true)
         .child(icon(glyph, design::ROW_GLYPH).color(theme.icon))
@@ -211,7 +211,7 @@ fn site_footer<S: 'static>(
 fn header_button(
     key: &str,
     label: &str,
-    glyph: &'static elaris_ui::Icon,
+    glyph: &'static antheos_ui::Icon,
     size: f32,
     theme: &Theme,
 ) -> El {
@@ -260,7 +260,7 @@ fn subpage<S: 'static>(
     apply: Apply<S>,
     body: El,
 ) -> El {
-    elaris_ui::col()
+    antheos_ui::col()
         .w_full()
         .gap(0.0)
         .child(page_header(theme, title, hostname(presentation), apply))
@@ -288,7 +288,7 @@ fn security_page<S: 'static>(
         .items_start()
         .child(icon(glyph, design::ROW_GLYPH).color(theme.icon))
         .child(
-            elaris_ui::col()
+            antheos_ui::col()
                 .grow(1.0)
                 .min_w(0.0)
                 .gap(design::ROW_GAP * 2.0)
@@ -407,7 +407,7 @@ fn force_dark_row<S: 'static>(
         presentation.force_dark == SiteForceDark::ForceOn,
     )
     .help("Choose how this site follows Force Dark Mode")
-    .help_side(elaris_ui::Side::Right);
+    .help_side(antheos_ui::Side::Right);
     press(
         row,
         apply,
@@ -448,7 +448,7 @@ fn listed_permissions(
 
 /// The height of `page`'s content, inside the popover's padding: what its elements add up to,
 /// for a native popover that is given its size.
-#[cfg(any(elaris_ui = "macos", test))]
+#[cfg(any(antheos_ui = "macos", test))]
 pub(crate) fn height(site: &SiteControlPresentation, page: SiteControlsPage) -> f32 {
     use crate::ui::components::rule::HAIRLINE;
 
@@ -518,7 +518,7 @@ fn choices_list<S: 'static>(
     choices: impl IntoIterator<Item = (String, bool, SiteControlEvent)>,
     apply: Apply<S>,
 ) -> El {
-    elaris_ui::col()
+    antheos_ui::col()
         .w_full()
         .gap(design::ROW_GAP)
         .children(
@@ -560,7 +560,7 @@ fn choice_row(theme: &Theme, key: String, label: &str, selected: bool) -> El {
         );
     if selected {
         choice = choice.child(
-            elaris_ui::canvas(
+            antheos_ui::canvas(
                 Shape::new()
                     .stroke(icons::TICK.to_vec(), theme::TICK_STROKE, theme.accent)
                     .view_box(theme::ICON, theme::ICON),
@@ -573,7 +573,7 @@ fn choice_row(theme: &Theme, key: String, label: &str, selected: bool) -> El {
 
 /// A bold line above a muted one, truncated to the space beside them.
 fn title_stack(title: &str, subtitle: &str, theme: &Theme) -> El {
-    elaris_ui::col()
+    antheos_ui::col()
         .grow(1.0)
         .min_w(0.0)
         .gap(design::ROW_GAP)
@@ -612,7 +612,7 @@ fn hostname(presentation: &SiteControlPresentation) -> &str {
         .unwrap_or("This site")
 }
 
-fn connection(presentation: &SiteControlPresentation) -> (&'static str, &'static elaris_ui::Icon) {
+fn connection(presentation: &SiteControlPresentation) -> (&'static str, &'static antheos_ui::Icon) {
     if presentation.https_scheme {
         ("Connection is secure", &icons::LOCK)
     } else {
@@ -667,7 +667,7 @@ fn action_tiles<S: 'static>(panel: &Panel, apply: Apply<S>) -> El {
             } else {
                 action.label()
             })
-            .help_side(elaris_ui::Side::Right)
+            .help_side(antheos_ui::Side::Right)
             .help_open(confirmed)
             .role("button")
             .focusable(true)
@@ -709,7 +709,7 @@ fn permission_row<S: 'static>(
         permission == PermissionState::Allow,
     )
     .help("Choose Ask, Allow or Block")
-    .help_side(elaris_ui::Side::Right);
+    .help_side(antheos_ui::Side::Right);
     press(
         row,
         apply,
@@ -746,7 +746,7 @@ fn autoplay_row<S: 'static>(
         policy == AutoplayPolicy::Allow,
     )
     .help("Choose whether this site may start media on its own")
-    .help_side(elaris_ui::Side::Right);
+    .help_side(antheos_ui::Side::Right);
     press(
         row,
         apply,
@@ -758,7 +758,7 @@ fn autoplay_row<S: 'static>(
 fn setting_row(
     theme: &Theme,
     key: String,
-    glyph: &'static elaris_ui::Icon,
+    glyph: &'static antheos_ui::Icon,
     title: &str,
     label: &str,
     active: bool,
@@ -777,7 +777,7 @@ fn setting_row(
         .focus_ring(theme::FOCUS_WIDTH, 1.0, theme.focus)
         .child(icon(glyph, design::ROW_GLYPH).color(glyph_color))
         .child(
-            elaris_ui::col()
+            antheos_ui::col()
                 .grow(1.0)
                 .min_w(0.0)
                 .gap(design::ROW_GAP)

@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::engine::{Command, Update};
-use elaris_core::processes::Process;
+use antheos_core::processes::Process;
 
 fn process(id: u64, kind: &str, site: &str) -> Process {
     Process {
@@ -23,15 +23,15 @@ fn process(id: u64, kind: &str, site: &str) -> Process {
 
 #[test]
 fn task_manager_lists_engine_processes_and_ends_the_selected_one() {
-    let mut state = AppState::new(Some("elaris://processes"));
+    let mut state = AppState::new(Some("antheos://processes"));
     let tab = state.browser.active_tab().unwrap().id();
     let (engine, fake) = crate::engine::Engine::fake();
     state.browser.connect(engine);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::default(),
+        antheos_ui::Env::default(),
     );
     runtime.poll = Some(crate::app::poll);
     runtime.frame(0.0);
@@ -90,11 +90,11 @@ fn task_manager_lists_engine_processes_and_ends_the_selected_one() {
 
 #[test]
 fn task_manager_reports_a_missing_engine() {
-    let mut runtime = elaris_ui::Runtime::new(
-        AppState::new(Some("elaris://processes")),
+    let mut runtime = antheos_ui::Runtime::new(
+        AppState::new(Some("antheos://processes")),
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::default(),
+        antheos_ui::Env::default(),
     );
     runtime.poll = Some(crate::app::poll);
     runtime.frame(0.0);
@@ -103,21 +103,21 @@ fn task_manager_reports_a_missing_engine() {
 
 #[test]
 fn task_manager_lists_tabs_with_their_usage_and_sleeps_one() {
-    let mut state = AppState::new(Some("elaris://processes"));
+    let mut state = AppState::new(Some("antheos://processes"));
     let manager = state.browser.active_tab().unwrap().id();
     let (engine, fake) = crate::engine::Engine::fake();
     state.browser.connect(engine);
     let page = state.browser.open_tab("https://example.com/").unwrap();
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::default(),
+        antheos_ui::Env::default(),
     );
     runtime.poll = Some(crate::app::poll);
     runtime.frame(0.0);
     let mut content = process(2, "WebContent", "example.com");
-    content.tabs.push(elaris_core::processes::ProcessTab {
+    content.tabs.push(antheos_core::processes::ProcessTab {
         view: page.raw(),
         title: "Example".into(),
     });

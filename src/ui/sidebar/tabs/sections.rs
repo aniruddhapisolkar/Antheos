@@ -2,8 +2,8 @@
 
 //! Section rendering for the sidebar: the favourites grid, the pinned and regular tab lists, and their dividers and new-tab button.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, GrowthSpec, MotionSource, Spring, col, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, GrowthSpec, MotionSource, Spring, col, el, icon, row, text};
 
 use super::placeholder::{drop_placeholder, pin_spot, source_placeholder};
 use super::row::{favourite_split_tile, favourite_tile, tab_row};

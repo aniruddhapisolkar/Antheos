@@ -3,7 +3,7 @@
 //! Fade the native macOS traffic lights in only while the pointer is over them. At rest they are
 //! transparent, over the plain circles the sidebar draws in their place.
 
-#![cfg_attr(elaris_ui = "linux", allow(dead_code))]
+#![cfg_attr(antheos_ui = "linux", allow(dead_code))]
 
 use objc2_05::runtime::{AnyClass, AnyObject, ClassBuilder, Sel};
 use objc2_05::{ClassType, msg_send, sel};
@@ -14,8 +14,8 @@ use objc2_app_kit_02::{
 use objc2_foundation_02::{NSPoint, NSProcessInfo, NSRect, NSSize};
 
 use crate::ui::theme::TrafficLights;
-use elaris_ui::WindowHandle as RuneWindowHandle;
-use elaris_ui::raw_window_handle::RawWindowHandle;
+use antheos_ui::WindowHandle as RuneWindowHandle;
+use antheos_ui::raw_window_handle::RawWindowHandle;
 
 /// macOS 26 draws the window controls at this release's size and pitch; earlier releases draw
 /// them smaller and closer together.
@@ -34,8 +34,8 @@ pub(crate) fn traffic_lights() -> TrafficLights {
     let version = NSProcessInfo::processInfo().operatingSystemVersion();
     if version.majorVersion >= LARGE_CONTROLS_SINCE {
         TrafficLights {
-            size: elaris_ui::Chrome::TRAFFIC_LIGHT,
-            pitch: elaris_ui::Chrome::TRAFFIC_PITCH,
+            size: antheos_ui::Chrome::TRAFFIC_LIGHT,
+            pitch: antheos_ui::Chrome::TRAFFIC_PITCH,
         }
     } else {
         LEGACY_TRAFFIC_LIGHTS
@@ -133,7 +133,7 @@ pub(crate) fn install(window: &RuneWindowHandle) {
 /// Reads the hardware display and refresh rate for Rune's native window.
 pub(crate) fn display_metadata(
     window: &RuneWindowHandle,
-) -> Option<elaris::ladybird::DisplayMetadata> {
+) -> Option<antheos::ladybird::DisplayMetadata> {
     window
         .with_raw_handle(|handle| {
             let RawWindowHandle::AppKit(handle) = handle.as_raw() else {
@@ -160,15 +160,15 @@ pub(crate) fn display_metadata(
         .flatten()
 }
 
-fn metadata_for_refresh_hz(id: u32, hz: isize) -> Option<elaris::ladybird::DisplayMetadata> {
-    (hz > 0).then_some(elaris::ladybird::DisplayMetadata {
+fn metadata_for_refresh_hz(id: u32, hz: isize) -> Option<antheos::ladybird::DisplayMetadata> {
+    (hz > 0).then_some(antheos::ladybird::DisplayMetadata {
         id: (id != 0).then_some(id),
         refresh_rate: hz as f64,
     })
 }
 
 fn hover_button_class(base: &'static AnyClass) -> Option<&'static AnyClass> {
-    const PREFIX: &str = "ElarisHoverTrafficLight_";
+    const PREFIX: &str = "AntheosHoverTrafficLight_";
     if base.name().starts_with(PREFIX) {
         return Some(base);
     }

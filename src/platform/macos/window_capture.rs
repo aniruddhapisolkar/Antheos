@@ -38,7 +38,7 @@ pub(crate) fn capture(window_id: u64, path: &Path) -> Result<(), String> {
     })
     .ok_or_else(|| "could not read the browser window frame".to_owned())?;
 
-    // This deprecated Quartz API remains available on macOS 14, which Elaris supports. It
+    // This deprecated Quartz API remains available on macOS 14, which Antheos supports. It
     // captures the visible desktop composite within the frame, including the separate glass panel.
     #[allow(deprecated)]
     let image = CGWindowListCreateImage(

@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::tab::TabSection;
-use elaris_core::bookmarks::BookmarkId;
-use elaris_core::internal::{InternalPage, InternalRoute};
-use elaris_ui::Tx;
+use antheos_core::bookmarks::BookmarkId;
+use antheos_core::internal::{InternalPage, InternalRoute};
+use antheos_ui::Tx;
 
 fn bookmark_on(state: &AppState) -> Option<BookmarkId> {
     let url = state.browser.active_tab()?.url.clone();
@@ -126,7 +126,7 @@ fn a_change_in_one_window_is_seen_by_the_others() {
 fn every_web_page_is_saved_to_a_new_folder_named_on_the_bookmarks_page() {
     let mut state = AppState::new(Some("https://example.com/"));
     state.browser.open_tab("https://example.org/").unwrap();
-    state.browser.open_tab("elaris://history").unwrap();
+    state.browser.open_tab("antheos://history").unwrap();
     state.bookmark_all_tabs(&mut Tx::default());
     let editor = state.bookmarks.editor.as_ref().expect("naming the folder");
     assert_eq!(editor.origin, BookmarkEditorOrigin::Page);
@@ -152,7 +152,7 @@ fn fetched_pages_and_open_tabs_fill_in_what_bookmarks_lack() {
     let mut state = AppState::new(Some("https://example.com/"));
     let (engine, fake) = crate::engine::Engine::fake();
     state.browser.connect(engine);
-    state.set_tab_layout(elaris_core::settings::TabLayout::Horizontal);
+    state.set_tab_layout(antheos_core::settings::TabLayout::Horizontal);
     let id = {
         let mut bookmarks = state.bookmarks();
         bookmarks
@@ -229,7 +229,7 @@ fn the_tab_menu_removes_a_bookmark_it_made() {
 #[test]
 fn reload_bookmarks_replaces_the_shared_list_and_invalidates_open_editors() {
     use crate::storage::{Paths, Storage};
-    use elaris_core::paths::Platform;
+    use antheos_core::paths::Platform;
     use std::sync::Arc;
 
     let data = tempfile::tempdir().unwrap();
@@ -244,7 +244,7 @@ fn reload_bookmarks_replaces_the_shared_list_and_invalidates_open_editors() {
     )
     .unwrap();
     let mut state = AppState::new(Some("https://example.com/"));
-    let mut other = AppState::new(Some("elaris://bookmarks"));
+    let mut other = AppState::new(Some("antheos://bookmarks"));
     state.storage = Some(Arc::new(Storage::open(paths.clone()).unwrap()));
     other.bookmarks =
         crate::app::bookmarks::BookmarksState::with_list(state.bookmarks.shared_list());

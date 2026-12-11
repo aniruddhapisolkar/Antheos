@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, icon, row, text};
 
 use super::{Menu, MenuItem};
 use crate::app::AppState;
@@ -16,7 +16,7 @@ pub(crate) struct Dropdown<T> {
     current: Option<T>,
     options: Vec<(T, String)>,
     open: bool,
-    toggle: Option<fn(&mut AppState, &mut elaris_ui::Tx)>,
+    toggle: Option<fn(&mut AppState, &mut antheos_ui::Tx)>,
     close: Option<fn(&mut AppState)>,
     choose: Option<fn(&mut AppState, T)>,
     search: Option<El>,
@@ -59,7 +59,7 @@ impl<T: Clone + PartialEq + 'static> Dropdown<T> {
         self
     }
 
-    pub(crate) fn on_toggle(mut self, toggle: fn(&mut AppState, &mut elaris_ui::Tx)) -> Self {
+    pub(crate) fn on_toggle(mut self, toggle: fn(&mut AppState, &mut antheos_ui::Tx)) -> Self {
         self.toggle = Some(toggle);
         self
     }

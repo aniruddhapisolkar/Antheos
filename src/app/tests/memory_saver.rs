@@ -3,7 +3,7 @@
 use super::*;
 use crate::engine::{Command, TabUpdate, Update, ViewCommand};
 use crate::tab::{Tab, TabSection};
-use elaris_memory_saver::AwakeReason;
+use antheos_memory_saver::AwakeReason;
 
 /// A window with an engine, showing its first tab, with a second in the background.
 fn window() -> (AppState, crate::engine::FakeEngine, crate::tab::TabId) {
@@ -51,7 +51,7 @@ fn kept_sites_are_added_from_what_names_them_and_keep_their_tabs_awake() {
 }
 
 #[test]
-fn a_tab_says_why_it_stays_awake_from_elaris_and_ladybird() {
+fn a_tab_says_why_it_stays_awake_from_antheos_and_ladybird() {
     let (mut state, _fake, background) = window();
     {
         let tab = state.browser.tab_mut(background).unwrap();
@@ -346,7 +346,7 @@ fn private_mini_and_internal_tabs_do_not_sleep_now() {
     state.mini = false;
 
     // Internal pages never sleep.
-    let settings = state.browser.open_tab("elaris://settings").unwrap();
+    let settings = state.browser.open_tab("antheos://settings").unwrap();
     state.sleep_now(settings);
     assert!(!state.browser.tab(settings).unwrap().engine.sleep_requested);
     assert!(fake.commands.try_iter().next().is_none());
@@ -361,7 +361,7 @@ fn private_mini_and_internal_tabs_do_not_sleep_now() {
 #[test]
 fn the_memory_a_sleeping_tab_held_counts_as_freed() {
     let (mut state, _fake, background) = window();
-    let mut process = elaris_core::processes::Process {
+    let mut process = antheos_core::processes::Process {
         id: 2,
         pid: 102,
         kind: "WebContent".into(),
@@ -375,7 +375,7 @@ fn the_memory_a_sleeping_tab_held_counts_as_freed() {
         tabs: Vec::new(),
         frames: Vec::new(),
     };
-    process.tabs.push(elaris_core::processes::ProcessTab {
+    process.tabs.push(antheos_core::processes::ProcessTab {
         view: background.raw(),
         title: String::new(),
     });

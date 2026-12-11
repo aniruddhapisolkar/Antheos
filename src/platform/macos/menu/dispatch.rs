@@ -2,8 +2,8 @@
 
 //! Runs a native menu action against the shared browser state.
 
-use elaris_ui::FileDialogOptions;
-use elaris_ui::Tx;
+use antheos_ui::FileDialogOptions;
+use antheos_ui::Tx;
 use objc2_05::sel;
 use objc2_app_kit_02::NSApplication;
 use objc2_foundation_02::MainThreadMarker;
@@ -54,7 +54,7 @@ pub(super) fn perform_action(state: &mut AppState, action: Action, key_repeat: b
         Action::CaptureWindowWithPanels => {
             let options = FileDialogOptions {
                 title: "Capture Window with Panels".into(),
-                file_name: Some("Elaris Window.png".into()),
+                file_name: Some("Antheos Window.png".into()),
                 ..Default::default()
             }
             .filter("PNG image", &["png"]);
@@ -63,12 +63,12 @@ pub(super) fn perform_action(state: &mut AppState, action: Action, key_repeat: b
                     if let Err(error) =
                         crate::platform::macos::window_capture::capture(state.window_id, &path)
                     {
-                        eprintln!("Elaris could not capture the window: {error}");
+                        eprintln!("Antheos could not capture the window: {error}");
                     }
                 }
                 Ok(None) => {}
                 Err(error) => {
-                    eprintln!("Elaris could not open the screenshot save dialog: {error}")
+                    eprintln!("Antheos could not open the screenshot save dialog: {error}")
                 }
             });
         }

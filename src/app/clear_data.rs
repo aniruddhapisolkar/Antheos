@@ -6,9 +6,9 @@ use std::collections::BTreeSet;
 use std::sync::Once;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use elaris::ladybird::BrowsingData;
-use elaris_core::settings::{BrowsingDataKind, SettingsChange};
-use elaris_ui::Tx;
+use antheos::ladybird::BrowsingData;
+use antheos_core::settings::{BrowsingDataKind, SettingsChange};
+use antheos_ui::Tx;
 
 use crate::engine::Engine;
 use crate::storage::HistoryMutation;
@@ -141,7 +141,7 @@ impl super::AppState {
             if let Some(storage) = storage
                 && let Err(error) = storage.mark_quit_cleanup_pending()
             {
-                eprintln!("Elaris: could not mark quit cleanup pending: {error}");
+                eprintln!("Antheos: could not mark quit cleanup pending: {error}");
             }
 
             let history = selected.contains(&BrowsingDataKind::History);
@@ -171,11 +171,11 @@ impl super::AppState {
                 if let Some(storage) = storage
                     && let Err(error) = storage.mark_quit_cleanup_complete()
                 {
-                    eprintln!("Elaris: could not mark quit cleanup complete: {error}");
+                    eprintln!("Antheos: could not mark quit cleanup complete: {error}");
                 }
             } else {
                 eprintln!(
-                    "Elaris: browsing data cleanup on quit was incomplete: {}",
+                    "Antheos: browsing data cleanup on quit was incomplete: {}",
                     failures.join("; ")
                 );
             }

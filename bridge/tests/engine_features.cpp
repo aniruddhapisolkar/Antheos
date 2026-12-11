@@ -1,9 +1,9 @@
-// Checks engine behaviours that Elaris relies on: the bundled site compatibility rules load and override the user agent
+// Checks engine behaviours that Antheos relies on: the bundled site compatibility rules load and override the user agent
 // for the sites they name, a PDF opens in Ladybird's pdf.js viewer instead of downloading, and enabling content
 // blocking starts a filter-list download even when background updates are disabled, and custom
 // filters and imported lists reach Ladybird's content blocker.
 
-#include <elaris_ladybird.h>
+#include <antheos_ladybird.h>
 
 #include <AK/JsonValue.h>
 
@@ -30,11 +30,11 @@ struct Events {
     bool downloaded = false;
 };
 
-void on_event(void* context, ElarisLadybirdEvent const* event) {
+void on_event(void* context, AntheosLadybirdEvent const* event) {
     auto& events = *static_cast<Events*>(context);
-    if (event->kind == ELARIS_LADYBIRD_DOWNLOAD)
+    if (event->kind == ANTHEOS_LADYBIRD_DOWNLOAD)
         events.downloaded = true;
-    if (event->kind != ELARIS_LADYBIRD_TITLE)
+    if (event->kind != ANTHEOS_LADYBIRD_TITLE)
         return;
     events.title = event->text ? event->text : "";
     events.saw_viewer_title = events.saw_viewer_title || events.title == "PDF.js viewer";
@@ -43,7 +43,7 @@ void on_event(void* context, ElarisLadybirdEvent const* event) {
 bool check(int32_t result, char const* operation) {
     if (result == 0)
         return true;
-    std::cerr << operation << " failed: " << elaris_ladybird_last_error() << '\n';
+    std::cerr << operation << " failed: " << antheos_ladybird_last_error() << '\n';
     return false;
 }
 
@@ -85,20 +85,20 @@ bool site_compatibility_loads() {
     return true;
 }
 
-bool pdf_opens_in_viewer(ElarisLadybird* bridge, Events& events, std::string const& url) {
-    ElarisLadybirdView* view = nullptr;
-    if (!check(elaris_ladybird_create_view(bridge, 1, &view), "create view") ||
-        !check(elaris_ladybird_resize(view, 800, 600, 1), "resize view") ||
-        !check(elaris_ladybird_load(view, url.c_str()), "load PDF"))
+bool pdf_opens_in_viewer(AntheosLadybird* bridge, Events& events, std::string const& url) {
+    AntheosLadybirdView* view = nullptr;
+    if (!check(antheos_ladybird_create_view(bridge, 1, &view), "create view") ||
+        !check(antheos_ladybird_resize(view, 800, 600, 1), "resize view") ||
+        !check(antheos_ladybird_load(view, url.c_str()), "load PDF"))
         return false;
 
     auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
     while (!(events.saw_viewer_title && events.title == "sample.pdf") && std::chrono::steady_clock::now() < deadline) {
-        if (!check(elaris_ladybird_pump(bridge), "pump"))
+        if (!check(antheos_ladybird_pump(bridge), "pump"))
             break;
         std::this_thread::sleep_for(std::chrono::milliseconds(5));
     }
-    elaris_ladybird_destroy_view(view);
+    antheos_ladybird_destroy_view(view);
 
     if (events.downloaded) {
         std::cerr << "the PDF downloaded instead of opening in the viewer\n";
@@ -113,7 +113,7 @@ bool pdf_opens_in_viewer(ElarisLadybird* bridge, Events& events, std::string con
 
 // Turns the content blocker on with two built-in lists, checks that missing lists start downloading, then turns it off
 // and reads the engine's settings back each time.
-bool content_blocker_settings_apply(ElarisLadybird* bridge) {
+bool content_blocker_settings_apply(AntheosLadybird* bridge) {
     auto& settings = WebView::Application::settings();
     auto lists_need_download =
         !WebView::Application::the().content_blocker_list_last_updated_at("easyList"sv).has_value() ||
@@ -122,7 +122,7 @@ bool content_blocker_settings_apply(ElarisLadybird* bridge) {
         auto list = settings.content_blocker_list(identifier);
         return list.has_value() && list.value().enabled;
     };
-    if (!check(elaris_ladybird_set_content_blocking(bridge, 1, R"(["easyList","easyPrivacy"])"),
+    if (!check(antheos_ladybird_set_content_blocking(bridge, 1, R"(["easyList","easyPrivacy"])"),
                "enable content blocking"))
         return false;
     if (!settings.content_blocker_enabled() || !enabled_list("easyList"sv) || !enabled_list("easyPrivacy"sv) ||
@@ -134,11 +134,11 @@ bool content_blocker_settings_apply(ElarisLadybird* bridge) {
         std::cerr << "enabling content blocking did not start downloading missing filter lists\n";
         return false;
     }
-    if (elaris_ladybird_set_content_blocking(bridge, 1, "{") == 0) {
+    if (antheos_ladybird_set_content_blocking(bridge, 1, "{") == 0) {
         std::cerr << "malformed content blocker lists unexpectedly succeeded\n";
         return false;
     }
-    if (!check(elaris_ladybird_set_content_blocking(bridge, 0, "[]"), "disable content blocking"))
+    if (!check(antheos_ladybird_set_content_blocking(bridge, 0, "[]"), "disable content blocking"))
         return false;
     if (settings.content_blocker_enabled() || enabled_list("easyList"sv)) {
         std::cerr << "disabling content blocking did not reach the engine\n";
@@ -147,36 +147,36 @@ bool content_blocker_settings_apply(ElarisLadybird* bridge) {
     return true;
 }
 
-bool custom_content_blocker_filters_apply(ElarisLadybird* bridge) {
+bool custom_content_blocker_filters_apply(AntheosLadybird* bridge) {
     auto& settings = WebView::Application::settings();
-    if (!check(elaris_ladybird_set_custom_content_blocker_filters(bridge, "||ads.example^"),
+    if (!check(antheos_ladybird_set_custom_content_blocker_filters(bridge, "||ads.example^"),
                "set custom content blocker filters"))
         return false;
     if (settings.custom_content_blocker_filters() != "||ads.example^"sv) {
         std::cerr << "the engine did not apply the custom filters\n";
         return false;
     }
-    if (!check(elaris_ladybird_import_content_blocker_list(bridge, "Elaris test list", "||local-ads.example^"),
+    if (!check(antheos_ladybird_import_content_blocker_list(bridge, "Antheos test list", "||local-ads.example^"),
                "import local content blocker list"))
         return false;
     String imported_identifier;
     for (auto const& list : settings.content_blocker_lists())
-        if (!list.built_in && list.name == "Elaris test list"sv)
+        if (!list.built_in && list.name == "Antheos test list"sv)
             imported_identifier = list.identifier;
     if (imported_identifier.is_empty()) {
         std::cerr << "the local filter list was not added to Ladybird's settings\n";
         return false;
     }
     char* list_json = nullptr;
-    if (!check(elaris_ladybird_content_blocker_lists(bridge, &list_json), "read custom content blocker lists"))
+    if (!check(antheos_ladybird_content_blocker_lists(bridge, &list_json), "read custom content blocker lists"))
         return false;
-    bool listed = list_json && std::string(list_json).find("Elaris test list") != std::string::npos;
-    elaris_ladybird_free_string(list_json);
+    bool listed = list_json && std::string(list_json).find("Antheos test list") != std::string::npos;
+    antheos_ladybird_free_string(list_json);
     if (!listed) {
-        std::cerr << "the imported list was not visible to Elaris\n";
+        std::cerr << "the imported list was not visible to Antheos\n";
         return false;
     }
-    if (!check(elaris_ladybird_set_content_blocking(bridge, 1, R"(["easyList","easyPrivacy"])"),
+    if (!check(antheos_ladybird_set_content_blocking(bridge, 1, R"(["easyList","easyPrivacy"])"),
                "enable content blocking with the imported list"))
         return false;
     auto imported = settings.content_blocker_list(imported_identifier);
@@ -184,14 +184,14 @@ bool custom_content_blocker_filters_apply(ElarisLadybird* bridge) {
         std::cerr << "enabling built-in filters disabled the imported list\n";
         return false;
     }
-    if (!check(elaris_ladybird_set_content_blocking(bridge, 0, "[]"), "disable content blocking with imported list"))
+    if (!check(antheos_ladybird_set_content_blocking(bridge, 0, "[]"), "disable content blocking with imported list"))
         return false;
     imported = settings.content_blocker_list(imported_identifier);
     if (!imported.has_value() || !imported->enabled) {
         std::cerr << "disabling content blocking disabled the imported list\n";
         return false;
     }
-    if (!check(elaris_ladybird_remove_content_blocker_list(bridge, imported_identifier.to_byte_string().characters()),
+    if (!check(antheos_ladybird_remove_content_blocker_list(bridge, imported_identifier.to_byte_string().characters()),
                "remove local content blocker list"))
         return false;
     if (settings.content_blocker_list(imported_identifier).has_value()) {
@@ -206,20 +206,20 @@ bool custom_content_blocker_filters_apply(ElarisLadybird* bridge) {
 int main(int argc, char** argv) {
     apply_dev_options_from_environment();
     if (argc != 4) {
-        std::cerr << "usage: elaris_ladybird_engine_features RESOURCE_DIR PROFILE_DIR PDF_FILE\n";
+        std::cerr << "usage: antheos_ladybird_engine_features RESOURCE_DIR PROFILE_DIR PDF_FILE\n";
         return 2;
     }
 
     Events events;
-    ElarisLadybird* bridge = nullptr;
+    AntheosLadybird* bridge = nullptr;
     auto profile_dir = std::filesystem::absolute(argv[2]).string();
-    if (!check(elaris_ladybird_create(argv[1], profile_dir.c_str(), on_event, &events, &bridge), "initialize"))
+    if (!check(antheos_ladybird_create(argv[1], profile_dir.c_str(), on_event, &events, &bridge), "initialize"))
         return 1;
 
     auto pdf_url = "file://" + std::filesystem::absolute(argv[3]).string();
     bool passed = site_compatibility_loads() && pdf_opens_in_viewer(bridge, events, pdf_url) &&
                   content_blocker_settings_apply(bridge) && custom_content_blocker_filters_apply(bridge);
-    elaris_ladybird_destroy(bridge);
+    antheos_ladybird_destroy(bridge);
     std::filesystem::remove_all(profile_dir);
     return passed ? 0 : 1;
 }

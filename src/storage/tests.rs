@@ -3,8 +3,8 @@
 use super::history_cache::HISTORY_SEARCH_CACHE_LIMIT;
 use super::session::{load_session, load_sessions, write_session_atomic, write_sessions_atomic};
 use super::*;
-use elaris_core::history::History;
-use elaris_core::paths::Platform;
+use antheos_core::history::History;
+use antheos_core::paths::Platform;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -18,7 +18,8 @@ pub(super) struct TempDir(pub(super) PathBuf);
 impl TempDir {
     pub(super) fn new() -> Self {
         let id = NEXT_TEMP.fetch_add(1, Ordering::Relaxed);
-        let path = std::env::temp_dir().join(format!("elaris-storage-{}-{id}", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("antheos-storage-{}-{id}", std::process::id()));
         fs::create_dir_all(&path).expect("create temporary storage directory");
         Self(path)
     }
@@ -59,7 +60,7 @@ fn quit_cleanup_clears_selected_records_after_writes_without_removing_files() {
     storage.clear_on_quit(false, true).unwrap();
     assert_eq!(database.search("Example", 10).unwrap().len(), 1);
     assert!(
-        elaris_core::download_history::load(&paths.download_history_file)
+        antheos_core::download_history::load(&paths.download_history_file)
             .unwrap()
             .is_empty()
     );
@@ -348,7 +349,7 @@ fn session_round_trips_order_and_active_tab() {
 fn session_metadata_keeps_internal_page_addresses() {
     let session = Session::new(
         vec![SessionTab {
-            url: "elaris://settings".into(),
+            url: "antheos://settings".into(),
             title: "Settings".into(),
             pinned_page: None,
             favicon: None,
@@ -357,7 +358,7 @@ fn session_metadata_keeps_internal_page_addresses() {
     );
     let bytes = serde_json::to_vec(&session).expect("serialize session");
     let restored: Session = serde_json::from_slice(&bytes).expect("restore session");
-    assert_eq!(restored.tabs[0].url, "elaris://settings");
+    assert_eq!(restored.tabs[0].url, "antheos://settings");
     assert_eq!(restored.tabs[0].title, "Settings");
 }
 
@@ -411,11 +412,11 @@ fn configuration_reload_runs_on_storage_worker_and_returns_typed_values() {
     assert!(loaded.issues.is_empty());
     assert_eq!(
         loaded.settings.search_engine,
-        elaris_core::address::SearchEngine::Brave
+        antheos_core::address::SearchEngine::Brave
     );
     assert_eq!(
         loaded.settings.startup,
-        elaris_core::settings::StartupMode::BlankWindow
+        antheos_core::settings::StartupMode::BlankWindow
     );
 }
 

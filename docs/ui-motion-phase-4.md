@@ -1,4 +1,4 @@
-# Elaris UI motion, Phase 4
+# Antheos UI motion, Phase 4
 
 ## Technical assessment
 
@@ -25,7 +25,7 @@ Previously a vector retarget could extend both tween deadlines. The same API now
 unchanged destination lane on its original deadline.
 
 ```rust
-use elaris_ui_motion::{Animated, Curve, Vec2};
+use antheos_ui_motion::{Animated, Curve, Vec2};
 
 let mut position = Animated::new(Vec2::new(0.0, 0.0));
 position.animate_to(Vec2::new(10.0, 20.0), Curve::linear(0.25), 0.0);
@@ -36,7 +36,7 @@ assert_eq!(position.sample(0.25).y, 20.0);
 For a settling gesture, sample a physically displayed value, including any edge resistance.
 
 ```rust
-use elaris_ui_motion::{Animated, Spring, VelocityTracker};
+use antheos_ui_motion::{Animated, Spring, VelocityTracker};
 
 let mut width = Animated::new(240.0_f32);
 let mut samples = VelocityTracker::new();

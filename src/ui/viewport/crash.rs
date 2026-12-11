@@ -3,8 +3,8 @@
 //! What a tab shows once its page's process has crashed or been ended for its memory use, in
 //! place of the blank page the engine stands in with, until a reload brings the page back.
 
-use elaris_ui::{El, el};
-use elaris_ui_kit::Button;
+use antheos_ui::{El, el};
+use antheos_ui_kit::Button;
 
 use crate::app::AppState;
 use crate::tab::Tab;
@@ -15,7 +15,7 @@ use crate::ui::theme::{self, Theme};
 pub(super) fn crash_page(tab: &Tab, theme: &Theme) -> Option<El> {
     let crash = tab.crash.as_ref()?;
     let id = tab.id();
-    let site = elaris_core::permissions::PermissionStore::origin(&crash.url).map_or_else(
+    let site = antheos_core::permissions::PermissionStore::origin(&crash.url).map_or_else(
         || crash.url.clone(),
         |origin| origin.split("://").nth(1).unwrap_or(&origin).to_owned(),
     );
@@ -24,7 +24,7 @@ pub(super) fn crash_page(tab: &Tab, theme: &Theme) -> Option<El> {
             &icons::ACTIVITY,
             "This page ran out of memory",
             format!(
-                "{site} used so much memory that Elaris ended it to keep everything else running. Reloading may hit the same limit."
+                "{site} used so much memory that Antheos ended it to keep everything else running. Reloading may hit the same limit."
             ),
         )
     } else {

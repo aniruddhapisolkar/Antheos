@@ -1,4 +1,4 @@
-# Elaris UI architecture, Phase 3
+# Antheos UI architecture, Phase 3
 
 | Priority | Finding and decision | Benefit and risk |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ without extending app-state lifetime. The wake fan-out snapshots callbacks befor
 so it can release the peer-list borrow. The Android host can still replace its callback.
 
 The browser owns tab and session data, navigation policy, and Ladybird views. The engine adapter
-owns the framework surface handle. Elaris UI hosts external surface content and handles rendering
+owns the framework surface handle. Antheos UI hosts external surface content and handles rendering
 and resource diagnostics. The inspector consumes recorded data on its own update cadence.
 
 Use `on_press_tx_any(Tx::minimize)` for window commands that need only the transaction. The
@@ -35,7 +35,7 @@ tab activation still take typed state through `on_press_tx`.
   before attempting consolidation.
 - **Native surface and overlay lifetime testing.** Exercise repeated create, detach and close on
   macOS and Wayland with existing resource counters. Keep the quit-confirmation SIGBUS investigation
-  in [issue #350](https://github.com/elarisbrowser/elaris/issues/350).
+  in the upstream shutdown investigation.
 - **Phase 2 measurements.** Keep comparative baselines, full overhead measurement, physical
   high-refresh and monitor reassociation, and the remaining manual interactions in the existing
   [performance checklist](performance/inspector.md#remaining-native-release-checklist).

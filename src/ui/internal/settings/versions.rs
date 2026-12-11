@@ -1,19 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! The Elaris version and the engine revision it was built from, which
+//! The Antheos version and the engine revision it was built from, which
 //! `build.rs` records.
 
-const ELARIS_VERSION: &str = env!("ELARIS_BUILD_VERSION");
-const ELARIS_COMMIT: &str = env!("ELARIS_COMMIT");
-const LADYBIRD_COMMIT: &str = env!("ELARIS_LADYBIRD_COMMIT");
-const LADYBIRD_DATE: &str = env!("ELARIS_LADYBIRD_DATE");
+const ANTHEOS_VERSION: &str = env!("ANTHEOS_BUILD_VERSION");
+const ANTHEOS_COMMIT: &str = env!("ANTHEOS_COMMIT");
+const LADYBIRD_COMMIT: &str = env!("ANTHEOS_LADYBIRD_COMMIT");
+const LADYBIRD_DATE: &str = env!("ANTHEOS_LADYBIRD_DATE");
 
 /// One line naming each version, such as
-/// `Elaris 0.1.0 (7c51eb7860) · Ladybird fb59d9637b (2026-11-23) `.
+/// `Antheos 0.1.0 (7c51eb7860) · Ladybird fb59d9637b (2026-11-23) `.
 pub(super) fn summary() -> String {
     let mut parts = vec![with_detail(
-        format!("Elaris {ELARIS_VERSION}"),
-        short(ELARIS_COMMIT),
+        format!("Antheos {ANTHEOS_VERSION}"),
+        short(ANTHEOS_COMMIT),
     )];
     if let Some(commit) = short(LADYBIRD_COMMIT) {
         let date = Some(LADYBIRD_DATE).filter(|date| !date.is_empty());

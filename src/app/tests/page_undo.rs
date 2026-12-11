@@ -4,8 +4,8 @@
 
 use super::*;
 use crate::engine::{Command, Engine, FakeEngine, ViewCommand};
-use elaris::ladybird::{Key as PageKey, KeyEvent as PageKeyEvent, modifier};
-use elaris_ui::{Env, Key, KeyEvent, Mods, PhysicalInput, PhysicalKeyCode, Runtime};
+use antheos::ladybird::{Key as PageKey, KeyEvent as PageKeyEvent, modifier};
+use antheos_ui::{Env, Key, KeyEvent, Mods, PhysicalInput, PhysicalKeyCode, Runtime};
 
 const PRIMARY: i32 = if cfg!(target_os = "macos") {
     modifier::SUPER

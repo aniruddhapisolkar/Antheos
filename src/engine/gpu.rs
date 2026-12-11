@@ -19,42 +19,42 @@ use std::sync::atomic::{AtomicU64, Ordering};
 #[cfg(target_os = "linux")]
 use std::sync::{Mutex, OnceLock};
 
-use elaris::ladybird::GpuFrame;
-use elaris_ui::NativeSurface;
+use antheos::ladybird::GpuFrame;
+use antheos_ui::NativeSurface;
 
 #[cfg(target_os = "macos")]
-use elaris_ui::native_surface::macos::PixelBuffer;
+use antheos_ui::native_surface::macos::PixelBuffer;
 #[cfg(target_os = "macos")]
-use elaris_ui::native_surface::{ColorInfo, FrameTiming};
+use antheos_ui::native_surface::{ColorInfo, FrameTiming};
 
 #[cfg(target_os = "macos")]
-const CPU_FRAMES_VARIABLE: &str = "ELARIS_CPU_FRAMES";
+const CPU_FRAMES_VARIABLE: &str = "ANTHEOS_CPU_FRAMES";
 #[cfg(target_os = "linux")]
-const GPU_FRAMES_VARIABLE: &str = "ELARIS_GPU_FRAMES";
+const GPU_FRAMES_VARIABLE: &str = "ANTHEOS_GPU_FRAMES";
 
 /// Whether new tabs show their frames through the GPU. On macOS that is the default and
-/// `ELARIS_CPU_FRAMES=1` copies through the CPU instead. On Linux it is the default under Wayland,
-/// where the frames show in subsurfaces, and opt-in with `ELARIS_GPU_FRAMES=1` elsewhere (X11),
-/// where Rune draws them; `ELARIS_GPU_FRAMES=0` turns it off. Either needs a Ladybird built with
+/// `ANTHEOS_CPU_FRAMES=1` copies through the CPU instead. On Linux it is the default under Wayland,
+/// where the frames show in subsurfaces, and opt-in with `ANTHEOS_GPU_FRAMES=1` elsewhere (X11),
+/// where Rune draws them; `ANTHEOS_GPU_FRAMES=0` turns it off. Either needs a Ladybird built with
 /// Vulkan dmabuf images.
 pub(super) fn enabled() -> bool {
     #[cfg(target_os = "macos")]
     {
         static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *ENABLED.get_or_init(|| {
-            elaris_core::dev::var(CPU_FRAMES_VARIABLE).is_none_or(|value| value == "0")
+            antheos_core::dev::var(CPU_FRAMES_VARIABLE).is_none_or(|value| value == "0")
         })
     }
     #[cfg(target_os = "linux")]
     {
         static ENABLED: OnceLock<bool> = OnceLock::new();
         *ENABLED.get_or_init(|| {
-            let wanted = match elaris_core::dev::var(GPU_FRAMES_VARIABLE) {
+            let wanted = match antheos_core::dev::var(GPU_FRAMES_VARIABLE) {
                 Some(value) => value != "0",
                 None => super::wayland::session() && !proprietary_nvidia(),
             };
             #[cfg(feature = "ladybird-bridge")]
-            if wanted && !elaris::ladybird::gpu_frames_supported() {
+            if wanted && !antheos::ladybird::gpu_frames_supported() {
                 // Vulkan did not start, so every page is painted on the CPU.
                 CPU_FALLBACK.store(true, Ordering::Release);
                 return false;
@@ -80,27 +80,27 @@ pub(crate) fn cpu_fallback() -> bool {
 
 /// Whether the proprietary NVIDIA driver is loaded. Its Vulkan dmabuf export and modifier support
 /// differ from Mesa's, and a refused dmabuf leaves pages blank, so frames go through the CPU there
-/// unless `ELARIS_GPU_FRAMES=1` asks for the GPU path.
+/// unless `ANTHEOS_GPU_FRAMES=1` asks for the GPU path.
 #[cfg(target_os = "linux")]
 fn proprietary_nvidia() -> bool {
     std::path::Path::new("/proc/driver/nvidia/version").exists()
 }
 
 /// Whether the Compositor may show frames in a layer of its own (`Surface::hosts_layer`):
-/// on whenever `CALayerHost` exists, unless a development build sets `ELARIS_REMOTE_LAYERS=0`.
+/// on whenever `CALayerHost` exists, unless a development build sets `ANTHEOS_REMOTE_LAYERS=0`.
 /// Never in unit tests, whose fake engine has no Compositor.
 #[cfg(target_os = "macos")]
 pub(super) fn remote_layers() -> bool {
     static ENABLED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *ENABLED.get_or_init(|| {
         !cfg!(test)
-            && elaris_core::dev::var(REMOTE_LAYERS_VARIABLE).is_none_or(|value| value != "0")
+            && antheos_core::dev::var(REMOTE_LAYERS_VARIABLE).is_none_or(|value| value != "0")
             && remote_layer::supported()
     })
 }
 
 #[cfg(target_os = "macos")]
-const REMOTE_LAYERS_VARIABLE: &str = "ELARIS_REMOTE_LAYERS";
+const REMOTE_LAYERS_VARIABLE: &str = "ANTHEOS_REMOTE_LAYERS";
 
 #[cfg(target_os = "linux")]
 type Wake = Arc<dyn Fn() + Send + Sync>;
@@ -263,7 +263,7 @@ impl Drop for RuneFrame {
 type BufferKey = (i32, u64, u64, [u32; 2]);
 
 #[cfg(target_os = "linux")]
-use elaris_ui::native_surface::linux::{Dmabuf, DmabufBuffer, DmabufPlane};
+use antheos_ui::native_surface::linux::{Dmabuf, DmabufBuffer, DmabufPlane};
 
 /// A backing store is rarely more than a handful; this only bounds a resize's leftovers.
 #[cfg(target_os = "linux")]
@@ -545,7 +545,7 @@ impl GpuSurface {
                     // A driver that cannot import the buffer leaves the CPU to show the page.
                     let Ok(buffer) = DmabufBuffer::new(plane, [width, height], dmabuf.format)
                         .inspect_err(|error| {
-                            eprintln!("Elaris: Rune cannot import a GPU frame: {error}")
+                            eprintln!("Antheos: Rune cannot import a GPU frame: {error}")
                         })
                     else {
                         return Ok(Shown::NeedsBitmap);
@@ -564,7 +564,7 @@ impl GpuSurface {
         let read = Dmabuf::new(buffer).on_read(move |result| {
             if let Err(error) = result {
                 // The frame never shows, but the store must still go back to Ladybird.
-                eprintln!("Elaris: a GPU frame could not be shown: {error}");
+                eprintln!("Antheos: a GPU frame could not be shown: {error}");
             }
             drop(frame);
         });

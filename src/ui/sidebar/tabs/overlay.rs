@@ -2,8 +2,8 @@
 
 //! Floating drag visuals for tabs: the overlay layer that follows the pointer and settles into place.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Spring, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Spring, el, icon, row, text};
 
 use super::icon::tab_icon;
 use crate::app::AppState;
@@ -20,9 +20,9 @@ pub(in crate::ui) fn drag_overlay(
 ) {
     let active = state.browser.active_tab().map(Tab::id);
     let show_inline = {
-        #[cfg(elaris_ui = "macos")]
+        #[cfg(antheos_ui = "macos")]
         let show = !crate::platform::macos::drag_overlay::shown();
-        #[cfg(not(elaris_ui = "macos"))]
+        #[cfg(not(antheos_ui = "macos"))]
         let show = true;
         show
     };

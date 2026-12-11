@@ -2,12 +2,12 @@
 
 //! Persistent favourites and the scrollable pinned and regular tab lists.
 
-use elaris_ui::{El, GrowthSpec, MotionSource, ScrollSpec, Spring, col};
+use antheos_ui::{El, GrowthSpec, MotionSource, ScrollSpec, Spring, col};
 
 use crate::app::AppState;
 use crate::tab::{Tab, TabSection};
 use crate::ui::theme::{self, Theme};
-use elaris_core::settings::NewTabPosition;
+use antheos_core::settings::NewTabPosition;
 
 mod context_menu;
 mod drag_handler;

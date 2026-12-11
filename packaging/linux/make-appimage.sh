@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build an AppImage from the tested Elaris prefix tree.
+# Build an AppImage from the tested Antheos prefix tree.
 # Usage: make-appimage.sh <prefix> <output.AppImage> <appimagetool>
 set -euo pipefail
 
@@ -15,17 +15,17 @@ work="$(mktemp -d)"
 verify="$(dirname "$0")/verify-architecture.py"
 python3 "$verify" "$arch" "$prefix"
 trap 'rm -rf "$work"' EXIT
-appdir="$work/Elaris.AppDir"
+appdir="$work/Antheos.AppDir"
 mkdir -p "$appdir/usr"
 cp -a "$prefix/bin" "$prefix/lib" "$prefix/libexec" "$prefix/share" "$appdir/usr/"
-cp "$prefix/share/applications/org.elarisbrowser.Elaris.desktop" "$appdir/"
-cp "$prefix/share/icons/hicolor/512x512/apps/org.elarisbrowser.Elaris.png" "$appdir/"
+cp "$prefix/share/applications/io.github.aniruddhapisolkar.Antheos.desktop" "$appdir/"
+cp "$prefix/share/icons/hicolor/512x512/apps/io.github.aniruddhapisolkar.Antheos.png" "$appdir/"
 cat > "$appdir/AppRun" <<'RUN'
 #!/usr/bin/env sh
 set -eu
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-export ELARIS_LADYBIRD_RESOURCE_DIR="$HERE/usr/share/Lagom"
-exec "$HERE/usr/bin/elaris" "$@"
+export ANTHEOS_LADYBIRD_RESOURCE_DIR="$HERE/usr/share/Lagom"
+exec "$HERE/usr/bin/antheos" "$@"
 RUN
 chmod +x "$appdir/AppRun" "$appimagetool"
 ARCH="$arch" APPIMAGE_EXTRACT_AND_RUN=1 "$appimagetool" --no-appstream "$appdir" "$out"

@@ -5,7 +5,7 @@
 
 use std::f32::consts::PI;
 
-use elaris_ui::{Color, El, Live, PointerEvent, el};
+use antheos_ui::{Color, El, Live, PointerEvent, el};
 
 use super::{card, style};
 use crate::app::AppState;
@@ -58,7 +58,7 @@ pub(crate) fn lit(light: &Light, card: El, width: f32) -> El {
     let follow = light.clone();
     let rest = light.clone();
     card.child(foil(light, width))
-        .cursor(elaris_ui::Cursor::Pointer)
+        .cursor(antheos_ui::Cursor::Pointer)
         .on_pointer_move_local(move |_: &mut AppState, pointer, tx| {
             follow.follow(pointer);
             tx.live_only();
@@ -76,7 +76,7 @@ fn foil(light: &Light, width: f32) -> El {
     let motion = style::PASSPORT_LIGHT_MOTION;
     let height = width * card::ASPECT;
     let color = |hex: &str, alpha: f32| {
-        elaris_ui::color::hex(hex)
+        antheos_ui::color::hex(hex)
             .expect("Passport sheen colours are valid hex")
             .alpha(alpha)
     };

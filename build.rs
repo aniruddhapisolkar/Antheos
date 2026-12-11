@@ -1,8 +1,8 @@
 fn main() {
-    println!("cargo::rustc-check-cfg=cfg(elaris_ui, values(\"linux\", \"macos\", \"other\"))");
+    println!("cargo::rustc-check-cfg=cfg(antheos_ui, values(\"linux\", \"macos\", \"other\"))");
     println!("cargo:rerun-if-env-changed=CARGO_CFG_TARGET_OS");
     println!("cargo:rerun-if-env-changed=CARGO_FEATURE_LINUX_UI");
-    // The window's interface picks its layout from `elaris_ui`. The `linux-ui` feature forces the Linux layout so
+    // The window's interface picks its layout from `antheos_ui`. The `linux-ui` feature forces the Linux layout so
     // macOS can preview it.
     let ui = if std::env::var_os("CARGO_FEATURE_LINUX_UI").is_some() {
         "linux"
@@ -13,12 +13,12 @@ fn main() {
             _ => "other",
         }
     };
-    println!("cargo::rustc-cfg=elaris_ui=\"{ui}\"");
+    println!("cargo::rustc-cfg=antheos_ui=\"{ui}\"");
     build_channel();
     linux_update_trust();
     versions();
-    println!("cargo:rerun-if-env-changed=ELARIS_SPARKLE_FIXTURE_VERSION");
-    println!("cargo:rerun-if-env-changed=ELARIS_LINUX_FIXTURE_VERSION");
+    println!("cargo:rerun-if-env-changed=ANTHEOS_SPARKLE_FIXTURE_VERSION");
+    println!("cargo:rerun-if-env-changed=ANTHEOS_LINUX_FIXTURE_VERSION");
     let fixture = std::env::var_os("CARGO_FEATURE_SPARKLE_TEST_FEED").is_some()
         && std::env::var("PROFILE").as_deref() == Ok("debug");
     let linux_fixture = std::env::var_os("CARGO_FEATURE_LINUX_UPDATES_TEST_FEED").is_some();
@@ -27,15 +27,15 @@ fn main() {
         "local Linux feeds require a debug build"
     );
     let version = if linux_fixture {
-        std::env::var("ELARIS_LINUX_FIXTURE_VERSION")
+        std::env::var("ANTHEOS_LINUX_FIXTURE_VERSION")
             .unwrap_or_else(|_| std::env::var("CARGO_PKG_VERSION").expect("package version"))
     } else if fixture {
-        std::env::var("ELARIS_SPARKLE_FIXTURE_VERSION")
+        std::env::var("ANTHEOS_SPARKLE_FIXTURE_VERSION")
             .unwrap_or_else(|_| std::env::var("CARGO_PKG_VERSION").expect("package version"))
     } else {
         std::env::var("CARGO_PKG_VERSION").expect("package version")
     };
-    println!("cargo:rustc-env=ELARIS_BUILD_VERSION={version}");
+    println!("cargo:rustc-env=ANTHEOS_BUILD_VERSION={version}");
     if env_is_sparkle() {
         println!("cargo:rustc-link-arg=-Wl,-rpath,@executable_path/../Frameworks");
     }
@@ -44,18 +44,18 @@ fn main() {
         return;
     }
 
-    let library_dir = std::env::var("ELARIS_LADYBIRD_LIB_DIR")
-        .expect("ELARIS_LADYBIRD_LIB_DIR is required with ladybird-bridge");
+    let library_dir = std::env::var("ANTHEOS_LADYBIRD_LIB_DIR")
+        .expect("ANTHEOS_LADYBIRD_LIB_DIR is required with ladybird-bridge");
     println!("cargo:rustc-link-search=native={library_dir}");
-    println!("cargo:rustc-link-lib=dylib=elaris_ladybird");
+    println!("cargo:rustc-link-lib=dylib=antheos_ladybird");
     // Development builds load the bridge from where CMake built it.
     println!("cargo:rustc-link-arg=-Wl,-rpath,{library_dir}");
-    println!("cargo:rerun-if-env-changed=ELARIS_LADYBIRD_LIB_DIR");
+    println!("cargo:rerun-if-env-changed=ANTHEOS_LADYBIRD_LIB_DIR");
 }
 
 /// Records which release channel the executable belongs to, for channel-specific branding.
 fn build_channel() {
-    let channel = std::env::var("ELARIS_CHANNEL")
+    let channel = std::env::var("ANTHEOS_CHANNEL")
         .ok()
         .filter(|channel| {
             matches!(
@@ -76,17 +76,17 @@ fn build_channel() {
                 "stable".to_owned()
             }
         });
-    println!("cargo::rustc-env=ELARIS_CHANNEL={channel}");
-    println!("cargo:rerun-if-env-changed=ELARIS_CHANNEL");
+    println!("cargo::rustc-env=ANTHEOS_CHANNEL={channel}");
+    println!("cargo:rerun-if-env-changed=ANTHEOS_CHANNEL");
 }
 
-/// Records the committed Elaris and Ladybird revisions shown at the foot of Settings.
+/// Records the committed Antheos and Ladybird revisions shown at the foot of Settings.
 ///
-/// Ladybird's master has no version number of its own, so Elaris identifies it by the pinned
+/// Ladybird's master has no version number of its own, so Antheos identifies it by the pinned
 /// commit and that commit's date. Each value is empty when Git can't tell, such as in a source
 /// tarball.
 fn versions() {
-    let elaris = git(&["rev-parse", "HEAD"]);
+    let antheos = git(&["rev-parse", "HEAD"]);
     let ladybird = git(&["rev-parse", "HEAD:vendor/ladybird"]);
     let ladybird_date = if ladybird.is_empty() {
         String::new()
@@ -100,9 +100,9 @@ fn versions() {
             &ladybird,
         ])
     };
-    println!("cargo:rustc-env=ELARIS_COMMIT={elaris}");
-    println!("cargo:rustc-env=ELARIS_LADYBIRD_COMMIT={ladybird}");
-    println!("cargo:rustc-env=ELARIS_LADYBIRD_DATE={ladybird_date}");
+    println!("cargo:rustc-env=ANTHEOS_COMMIT={antheos}");
+    println!("cargo:rustc-env=ANTHEOS_LADYBIRD_COMMIT={ladybird}");
+    println!("cargo:rustc-env=ANTHEOS_LADYBIRD_DATE={ladybird_date}");
 
     // Re-run when a commit moves HEAD, which is also when the Ladybird pin changes.
     println!("cargo:rerun-if-changed=Cargo.toml");
@@ -138,12 +138,12 @@ fn env_is_sparkle() -> bool {
 }
 
 fn linux_update_trust() {
-    println!("cargo:rustc-check-cfg=cfg(elaris_linux_update_trust)");
-    println!("cargo:rerun-if-env-changed=ELARIS_LINUX_TUF_ROOT");
-    println!("cargo:rerun-if-env-changed=ELARIS_LINUX_TUF_REPOSITORY");
+    println!("cargo:rustc-check-cfg=cfg(antheos_linux_update_trust)");
+    println!("cargo:rerun-if-env-changed=ANTHEOS_LINUX_TUF_ROOT");
+    println!("cargo:rerun-if-env-changed=ANTHEOS_LINUX_TUF_REPOSITORY");
     let (Some(root), Ok(repository)) = (
-        std::env::var_os("ELARIS_LINUX_TUF_ROOT"),
-        std::env::var("ELARIS_LINUX_TUF_REPOSITORY"),
+        std::env::var_os("ANTHEOS_LINUX_TUF_ROOT"),
+        std::env::var("ANTHEOS_LINUX_TUF_REPOSITORY"),
     ) else {
         return;
     };
@@ -164,7 +164,7 @@ fn linux_update_trust() {
         "expected an HTTPS repository directory"
     );
     println!("cargo:rerun-if-changed={}", root.display());
-    println!("cargo:rustc-env=ELARIS_LINUX_ROOT_PATH={}", root.display());
-    println!("cargo:rustc-env=ELARIS_LINUX_REPOSITORY={repository}");
-    println!("cargo:rustc-cfg=elaris_linux_update_trust");
+    println!("cargo:rustc-env=ANTHEOS_LINUX_ROOT_PATH={}", root.display());
+    println!("cargo:rustc-env=ANTHEOS_LINUX_REPOSITORY={repository}");
+    println!("cargo:rustc-cfg=antheos_linux_update_trust");
 }

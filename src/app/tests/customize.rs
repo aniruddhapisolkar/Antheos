@@ -4,9 +4,9 @@
 
 use super::*;
 use crate::shortcuts::Shortcut;
-use elaris_core::address::SearchEngine;
-use elaris_core::keybindings::Chord;
-use elaris_ui::Mods;
+use antheos_core::address::SearchEngine;
+use antheos_core::keybindings::Chord;
+use antheos_ui::Mods;
 
 fn chord(key: char, shift: bool) -> KeyEvent {
     KeyEvent {
@@ -130,7 +130,7 @@ fn the_form_adds_engines_and_removing_the_chosen_one_falls_back() {
 }
 
 /// Where the element with `key` is, if it is showing.
-fn find(runtime: &elaris_ui::Runtime<AppState>, key: &str) -> Option<[f32; 4]> {
+fn find(runtime: &antheos_ui::Runtime<AppState>, key: &str) -> Option<[f32; 4]> {
     runtime
         .elements()
         .into_iter()
@@ -140,14 +140,14 @@ fn find(runtime: &elaris_ui::Runtime<AppState>, key: &str) -> Option<[f32; 4]> {
 
 #[test]
 fn the_keyboard_page_records_a_chord_before_it_runs_as_a_shortcut() {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     state.page_category = Some("settings-keyboard");
     let tabs = state.browser.tabs().len();
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     let [x, y, width, height] = find(&runtime, "shortcut-keys-new_tab").expect("New tab's keys");
@@ -179,17 +179,17 @@ fn the_keyboard_page_records_a_chord_before_it_runs_as_a_shortcut() {
 
 #[test]
 fn the_search_page_lists_custom_engines_with_the_add_form() {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     state.page_category = Some("settings-search");
     state
         .settings
         .add_custom_search_engine("Kagi", "https://kagi.com/?q=%s")
         .unwrap();
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     for key in [
@@ -203,8 +203,8 @@ fn the_search_page_lists_custom_engines_with_the_add_form() {
 
 #[test]
 fn conflicting_config_keys_are_reported_on_their_rows() {
-    let mut state = AppState::new(Some("elaris://settings"));
-    let config = elaris_core::config::parse(
+    let mut state = AppState::new(Some("antheos://settings"));
+    let config = antheos_core::config::parse(
         "[keybindings]\nfind = \"mod+c\"\nnew_tab = \"mod+k\"\nreload = \"mod+k\"\n",
     )
     .unwrap();
@@ -221,11 +221,11 @@ fn conflicting_config_keys_are_reported_on_their_rows() {
 
     // The page still draws every row, conflicting ones included.
     state.page_category = Some("settings-keyboard");
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     assert!(find(&runtime, "shortcut-keys-find").is_some());

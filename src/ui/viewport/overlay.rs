@@ -4,7 +4,7 @@
 
 use crate::app::AppState;
 use crate::ui::theme::{self, Theme};
-use elaris_ui::{El, el};
+use antheos_ui::{El, el};
 
 pub(super) fn indicator(theme: &Theme, radius: f32) -> El {
     el().w_full()
@@ -19,11 +19,11 @@ pub(super) fn indicator(theme: &Theme, radius: f32) -> El {
 /// sidebar hidden or on the right on macOS, unless the hidden sidebar took the row along, or on
 /// Linux while the row is revealed.
 pub(super) fn header_above_page(state: &AppState) -> bool {
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         crate::ui::sidebar::header::header_revealed(state)
     }
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     {
         !state.toolbar_hidden()
             && (state.sidebar.collapsed || state.sidebar_on_right() || state.toolbar_address_bar())

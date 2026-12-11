@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <memory>
 
-namespace Elaris {
+namespace Antheos {
 
 // Copies a page frame on the GPU into one of a few IOSurfaces of its own. The host's GPU keeps hold of whatever it
 // last drew from, and the Compositor repaints none of its backing stores while another process still holds their
@@ -40,4 +40,4 @@ class FrameBlitter {
     std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace Elaris
+} // namespace Antheos

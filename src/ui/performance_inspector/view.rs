@@ -2,11 +2,11 @@
 
 //! Compact native views over the recorder's bounded snapshots.
 
-use elaris_core::settings::Settings;
-use elaris_ui::performance::{FrameRecord, Metric, PresentationClassification, RedrawReason};
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{Align, Cx, El, ScrollSpec, col, el, row, text};
-use elaris_ui_kit::{Button, ButtonVariant, Kit, Select, SelectAppearance};
+use antheos_core::settings::Settings;
+use antheos_ui::performance::{FrameRecord, Metric, PresentationClassification, RedrawReason};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{Align, Cx, El, ScrollSpec, col, el, row, text};
+use antheos_ui_kit::{Button, ButtonVariant, Kit, Select, SelectAppearance};
 
 use crate::ui::theme::{self, Theme};
 
@@ -334,11 +334,11 @@ fn stat_label(state: &State, metric: Metric) -> Option<String> {
 fn animations(state: &State, theme: &Theme) -> El {
     let frames = state.frames();
     let latest = frames.last();
-    let sum = |get: fn(&elaris_ui::performance::FrameRecord) -> u32| {
+    let sum = |get: fn(&antheos_ui::performance::FrameRecord) -> u32| {
         frames.iter().map(get).map(u64::from).sum::<u64>()
     };
     let active = latest.map(|frame| frame.animations.active_tracks);
-    let sources = elaris_ui::MotionSource::ALL.into_iter().filter_map(|source| {
+    let sources = antheos_ui::MotionSource::ALL.into_iter().filter_map(|source| {
         let mut started = 0u64;
         let mut retargeted = 0u64;
         let mut completed = 0u64;
@@ -497,7 +497,7 @@ fn invalidation(state: &State, theme: &Theme) -> El {
     col().w_full().gap(space::S3).child(rows)
         .child(section_title("Request causes · retained frames", theme))
         .children(causes)
-        .child(note(theme, "Cause counts describe Elaris UI redraw requests. External surface updates are tracked separately from browser-chrome paint."))
+        .child(note(theme, "Cause counts describe Antheos UI redraw requests. External surface updates are tracked separately from browser-chrome paint."))
 }
 
 fn resources(state: &State, theme: &Theme, kit: &Kit) -> El {
@@ -534,15 +534,15 @@ fn resources(state: &State, theme: &Theme, kit: &Kit) -> El {
     };
     let latest_layer = state.frames().last().and_then(|frame| frame.layer_targets);
     let resource_value =
-        |counts: Option<elaris_ui::performance::GpuResourceCounts>,
-         get: fn(elaris_ui::performance::GpuResourceCounts) -> u64| {
+        |counts: Option<antheos_ui::performance::GpuResourceCounts>,
+         get: fn(antheos_ui::performance::GpuResourceCounts) -> u64| {
             if let Some(message) = &unavailable {
                 Some(message.clone())
             } else {
                 counts.map(|counts| get(counts).to_string())
             }
         };
-    let layer_value = |get: fn(elaris_ui::performance::LayerTargetStatistics) -> u64| {
+    let layer_value = |get: fn(antheos_ui::performance::LayerTargetStatistics) -> u64| {
         if let Some(message) = &unavailable {
             Some(message.clone())
         } else {
@@ -571,7 +571,7 @@ fn resources(state: &State, theme: &Theme, kit: &Kit) -> El {
             }
         }
     };
-    let estimated_bytes = |counts: Option<elaris_ui::performance::GpuResourceCounts>| {
+    let estimated_bytes = |counts: Option<antheos_ui::performance::GpuResourceCounts>| {
         if let Some(message) = &unavailable {
             Some(message.clone())
         } else {
@@ -679,7 +679,7 @@ fn resources(state: &State, theme: &Theme, kit: &Kit) -> El {
     .build(kit);
     col().w_full().gap(space::S3).child(control).child(rows).child(note(
         theme,
-        "Shared-device counters include Elaris UI resources and wgpu import wrappers but do not identify physical residency or ownership by subsystem. External Ladybird surface allocations are not counted as Elaris-owned memory; atlases and image caches are not split out.",
+        "Shared-device counters include Antheos UI resources and wgpu import wrappers but do not identify physical residency or ownership by subsystem. External Ladybird surface allocations are not counted as Antheos-owned memory; atlases and image caches are not split out.",
     ))
 }
 
@@ -897,7 +897,7 @@ fn frame_list(state: &State, theme: &Theme) -> El {
     let rows = col()
         .key("performance-frame-rows")
         .w_full()
-        .growth(elaris_ui::GrowthSpec::default())
+        .growth(antheos_ui::GrowthSpec::default())
         .virtual_rows(
             frames.len(),
             FRAME_ROW_HEIGHT,
@@ -956,10 +956,10 @@ fn frame_list(state: &State, theme: &Theme) -> El {
 
 #[derive(Clone, Copy)]
 struct FrameRowTheme {
-    text: elaris_ui::Color,
-    muted: elaris_ui::Color,
-    selection: elaris_ui::Color,
-    window: elaris_ui::Color,
+    text: antheos_ui::Color,
+    muted: antheos_ui::Color,
+    selection: antheos_ui::Color,
+    window: antheos_ui::Color,
 }
 
 fn frame_row(frame: &FrameRecord, selected: bool, theme: FrameRowTheme) -> El {

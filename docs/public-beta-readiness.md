@@ -5,6 +5,8 @@ evidence that a gate has passed. Record a dated result and the tested commit or 
 each gate before changing its status. `Open` means evidence is missing; it does not mean the
 feature is absent. This checklist is maintained here while the Linear workspace is at capacity.
 
+The audit and test results below are upstream baseline evidence. Record fresh Antheos results in [next-steps.md](../next-steps.md) before changing release status.
+
 ## Security and privacy audit — 2026-12-04
 
 Audit baseline: commit `211a51836df259157c81c970ef5f668c1a8b59ff` plus the focused test and documentation changes in

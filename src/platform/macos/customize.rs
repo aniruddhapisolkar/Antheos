@@ -10,7 +10,7 @@
 
 use std::cell::{Cell, RefCell};
 
-use elaris_ui::{
+use antheos_ui::{
     App, ColorScheme, Cx, El, NativePopover, OverlayHandle, OverlayInput, OverlayOptions,
     OverlaySpec, PopoverEdge, Side, Tx,
 };
@@ -18,8 +18,8 @@ use elaris_ui::{
 use crate::app::AppState;
 use crate::ui::customize::{self, Change, Page};
 use crate::ui::theme;
-use elaris_core::settings::Settings;
-use elaris_ui::TextEdit;
+use antheos_core::settings::Settings;
+use antheos_ui::TextEdit;
 
 struct Popover {
     settings: Settings,
@@ -55,11 +55,11 @@ thread_local! {
 pub(crate) fn install(app: &mut App<AppState>) {
     let settings = Settings::default();
     let spec = OverlaySpec {
-        name: "Elaris customize",
+        name: "Antheos customize",
         size: customize::size(Page::default()),
-        edge: elaris_ui::ScreenEdge::Top,
+        edge: antheos_ui::ScreenEdge::Top,
         margin: 0.0,
-        align: elaris_ui::Align::Start,
+        align: antheos_ui::Align::Start,
         inset: 0.0,
         interactive: true,
         view,
@@ -89,7 +89,7 @@ fn view(popover: &Popover, cx: &mut Cx<Popover>) -> El {
     let settings = &popover.settings;
     let theme = theme::for_settings(settings, cx.system_dark());
     let reduced = settings.reduce_motion || cx.is_reduced_motion();
-    elaris_ui::el().w_full().h_full().child(customize::panel(
+    antheos_ui::el().w_full().h_full().child(customize::panel(
         settings,
         customize::ColorInput {
             text: &popover.color_input,

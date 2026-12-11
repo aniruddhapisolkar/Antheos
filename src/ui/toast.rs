@@ -4,8 +4,8 @@
 //! peeking out above it. Hovering the stack spreads them into a column; leaving it gathers them
 //! back.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Spring, Transition, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Spring, Transition, el, icon, row, text};
 
 use crate::app::AppState;
 use crate::toast::{Shown, Toasts};
@@ -189,8 +189,8 @@ fn presence(reduced_motion: bool) -> Transition {
 
 #[cfg(test)]
 mod tests {
-    use elaris_core::appearance::AccentColor;
-    use elaris_ui::Tx;
+    use antheos_core::appearance::AccentColor;
+    use antheos_ui::Tx;
 
     use super::*;
 

@@ -10,7 +10,7 @@ use std::time::Instant;
 use super::{input_routing, peek, split};
 use crate::engine::Engine;
 use crate::tab::{Tab, TabId};
-use elaris_core::downloads::Download;
+use antheos_core::downloads::Download;
 
 /// What one poll found.
 #[derive(Default)]
@@ -23,15 +23,15 @@ pub(crate) struct Polled {
     pub(crate) started_downloads: Vec<String>,
     pub(crate) permission_choices: Vec<(
         String,
-        elaris_core::permissions::PermissionKind,
-        elaris_core::permissions::PermissionState,
+        antheos_core::permissions::PermissionKind,
+        antheos_core::permissions::PermissionState,
     )>,
     pub(crate) clipboard: Option<String>,
     /// An image a page menu's Copy Image asked for.
-    pub(crate) clipboard_image: Option<elaris::ladybird::Favicon>,
+    pub(crate) clipboard_image: Option<antheos::ladybird::Favicon>,
     pub(crate) close_decisions: Vec<(TabId, bool)>,
-    pub(crate) form_pickers: Vec<(TabId, Option<(u64, elaris::ladybird::FormPicker)>)>,
-    pub(crate) menu: Option<(TabId, elaris::ladybird::PageMenu)>,
+    pub(crate) form_pickers: Vec<(TabId, Option<(u64, antheos::ladybird::FormPicker)>)>,
+    pub(crate) menu: Option<(TabId, antheos::ladybird::PageMenu)>,
     /// A visible tab showed a frame since the last poll, so it is likely animating.
     pub(crate) animating: bool,
     /// New preview handles. Pixel updates to existing handles wake Rune directly.
@@ -57,11 +57,11 @@ pub(crate) struct Polled {
     /// Screenshots this window's tabs asked for: where each was saved, or why it could not be.
     pub(crate) screenshots: Vec<(TabId, Result<std::path::PathBuf, String>)>,
     /// The engine's processes, for the Task Manager in this tab.
-    pub(crate) processes: Option<(TabId, Result<Vec<elaris_core::processes::Process>, String>)>,
+    pub(crate) processes: Option<(TabId, Result<Vec<antheos_core::processes::Process>, String>)>,
     /// Why a process the Task Manager in this tab asked to end could not be ended.
     pub(crate) processes_error: Option<(TabId, String)>,
     /// Pages whose process crashed or ran out of memory in this poll.
-    pub(crate) crashed: Vec<(TabId, elaris::ladybird::Crash)>,
+    pub(crate) crashed: Vec<(TabId, antheos::ladybird::Crash)>,
     /// The engine failed and was started again, so this window's tabs open again.
     pub(crate) engine_restarted: bool,
     /// The engine failed and stays down, with the reason.
@@ -82,7 +82,7 @@ pub(crate) struct Browser {
     /// An assistive client reads this window, so pages report their accessibility trees.
     pub(super) accessibility: bool,
     /// The page trees last handed to Rune, to forget those of closed tabs.
-    pub(super) accessibility_trees: std::collections::HashSet<elaris_ui::accesskit::TreeId>,
+    pub(super) accessibility_trees: std::collections::HashSet<antheos_ui::accesskit::TreeId>,
     pub(crate) peek: Option<peek::PeekState>,
     pub(super) peek_origin: Option<(TabId, [f32; 2])>,
     pub(super) promoted_visit: Option<(TabId, String, String)>,
@@ -97,7 +97,7 @@ pub(crate) struct Browser {
     /// Saved overrides in a normal window; temporary overrides in a private window.
     pub(super) site_zoom: BTreeMap<String, u16>,
     /// The current Ladybird page/video pacing hint, updated from known per-frame display rates.
-    pub(super) display: elaris::ladybird::DisplayMetadata,
+    pub(super) display: antheos::ladybird::DisplayMetadata,
     /// The tab whose zoom changed since the window last polled.
     pub(super) zoom_changed: Option<TabId>,
     pub(super) recent: Vec<TabId>,

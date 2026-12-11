@@ -3,7 +3,7 @@
 //! The panel every menu, popover and dropdown draws, its entrance, where it sits beside its
 //! trigger, and how it is dismissed.
 
-use elaris_ui::{
+use antheos_ui::{
     Align, Color, El, Key, KeyEvent, Side, Spring, SpringPair, Transition, Tx, Vec2, col, el,
 };
 

@@ -7,7 +7,7 @@
 //! [`present`], which runs where a `Tx` is at hand, shows it. Choosing a row, or dismissing the
 //! menu, runs the same handlers the in-window panel would.
 
-use elaris_ui::{PopupItem, PopupMenu, Tx, popup_menu_supported};
+use antheos_ui::{PopupItem, PopupMenu, Tx, popup_menu_supported};
 use std::cell::{Cell, RefCell};
 
 use super::item::Select;
@@ -19,7 +19,7 @@ use crate::app::AppState;
 pub(crate) fn enabled() -> bool {
     cfg!(all(
         target_os = "macos",
-        not(elaris_ui = "linux"),
+        not(antheos_ui = "linux"),
         not(test)
     )) && popup_menu_supported()
 }
@@ -155,7 +155,7 @@ fn append_entries(entries: &[Entry], menu: &mut PopupMenu, picks: &mut Vec<Optio
 
 #[cfg(test)]
 mod tests {
-    use elaris_ui::PopupEntry;
+    use antheos_ui::PopupEntry;
 
     use super::*;
     use crate::ui::components::menu::MenuItem;
@@ -214,7 +214,7 @@ mod tests {
         let Some(PopupEntry::Item(item)) = menu.entries().first() else {
             panic!("expected a reload item");
         };
-        let expected: elaris_ui::Shortcut = "mod+r".parse().unwrap();
+        let expected: antheos_ui::Shortcut = "mod+r".parse().unwrap();
         assert_eq!(item.key_equivalent_shortcut(), Some(&expected));
     }
 }

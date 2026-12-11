@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-only
-"""Package an already-built Linux Elaris prefix for Ubuntu 24.04."""
+"""Package an already-built Linux Antheos prefix for Ubuntu 24.04."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent
 ROOT = ASSETS.parents[1]
-APPLICATION = "org.elarisbrowser.Elaris"
+APPLICATION = "io.github.aniruddhapisolkar.Antheos"
 ARCHES = {"x86_64": "amd64", "aarch64": "arm64"}
 PART = r"(?:0|[1-9][0-9]*)"
 VERSION = re.compile(rf"({PART}\.{PART}\.{PART})(?:-(alpha|beta)\.([1-9][0-9]*))?")
@@ -38,7 +38,7 @@ def validate_prefix(prefix: Path, arch: str) -> None:
         mode = path.lstat().st_mode
         if not (stat.S_ISREG(mode) or stat.S_ISDIR(mode)) or mode & 0o7000:
             raise ValueError(f"unexpected file or mode in Linux prefix: {path.relative_to(prefix)}")
-    for name in ("bin/elaris", "libexec/ladybird-render"):
+    for name in ("bin/antheos", "libexec/ladybird-render"):
         path = prefix / name
         if not path.is_file() or not path.stat().st_mode & stat.S_IXUSR:
             raise ValueError(f"missing executable in Linux prefix: {name}")
@@ -62,16 +62,16 @@ def validate_prefix(prefix: Path, arch: str) -> None:
 
 
 def stage_prefix(prefix: Path, package: Path) -> Path:
-    private = package / "usr/lib/elaris"
+    private = package / "usr/lib/antheos"
     private.mkdir(parents=True)
     for directory in ("bin", "lib", "libexec", "share/Lagom", "share/licenses"):
         source = prefix / directory
         if source.exists():
             shutil.copytree(source, private / directory)
 
-    launcher = package / "usr/bin/elaris"
+    launcher = package / "usr/bin/antheos"
     launcher.parent.mkdir()
-    launcher.symlink_to("../lib/elaris/bin/elaris")
+    launcher.symlink_to("../lib/antheos/bin/antheos")
     desktop = package / f"usr/share/applications/{APPLICATION}.desktop"
     desktop.parent.mkdir(parents=True)
     shutil.copy2(prefix / f"share/applications/{APPLICATION}.desktop", desktop)
@@ -81,7 +81,7 @@ def stage_prefix(prefix: Path, package: Path) -> Path:
             destination = package / "usr/share/icons/hicolor" / icon.relative_to(icons)
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(icon, destination)
-    docs = package / "usr/share/doc/elaris"
+    docs = package / "usr/share/doc/antheos"
     docs.mkdir(parents=True)
     shutil.copy2(ROOT / "LICENSE", docs / "copyright")
     shutil.copy2(ROOT / "THIRD_PARTY_NOTICES.md", docs / "THIRD_PARTY_NOTICES.md")
@@ -96,7 +96,7 @@ def stage_prefix(prefix: Path, package: Path) -> Path:
 def shared_library_dependencies(work: Path, private: Path) -> str:
     # Let Debian map system SONAMEs and symbol versions to actual runtime packages. Scan the
     # helpers and libraries too (including dlopen-loaded bundled FFmpeg), not just the browser.
-    (work / "debian/control").write_text("Source: elaris\n\nPackage: elaris\nArchitecture: any\n", encoding="utf-8")
+    (work / "debian/control").write_text("Source: antheos\n\nPackage: antheos\nArchitecture: any\n", encoding="utf-8")
     elfs = []
     for path in sorted(private.rglob("*")):
         if path.is_file():
@@ -106,7 +106,7 @@ def shared_library_dependencies(work: Path, private: Path) -> str:
     env = os.environ.copy()
     env.pop("LD_LIBRARY_PATH", None)
     output = subprocess.check_output(
-        ["dpkg-shlibdeps", "-O", "-xelaris", f"-l{private / 'lib'}", *elfs],
+        ["dpkg-shlibdeps", "-O", "-xantheos", f"-l{private / 'lib'}", *elfs],
         cwd=work, env=env, text=True,
     )
     # A static fixture may have no shared dependencies. Real bundles must never ignore an
@@ -127,11 +127,11 @@ def build(prefix: Path, output: Path, version: str, arch: str) -> Path:
         raise ValueError(f"run packaging on {deb_arch}, not {host_arch}; dependency metadata is architecture-specific")
 
     validate_prefix(prefix, arch)
-    filename = f"Elaris-{version}-linux-{arch}.deb"
+    filename = f"Antheos-{version}-linux-{arch}.deb"
     output.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".elaris-deb-", dir=output) as temporary:
+    with tempfile.TemporaryDirectory(prefix=".antheos-deb-", dir=output) as temporary:
         work = Path(temporary)
-        package = work / "debian/elaris"
+        package = work / "debian/antheos"
         private = stage_prefix(prefix, package)
         metadata = package / "DEBIAN"
         metadata.mkdir()
@@ -142,10 +142,10 @@ def build(prefix: Path, output: Path, version: str, arch: str) -> Path:
             if not any(re.match(rf"{dependency}(?:[\s:]|$)", clause) for clause in deps):
                 deps.append(dependency)
         (metadata / "control").write_text(
-            f"Package: elaris\nVersion: {package_version}\nArchitecture: {deb_arch}\n"
-            "Section: web\nPriority: optional\nMaintainer: Elaris Browser <info@elarisbrowser.com>\n"
-            f"Depends: {', '.join(deps)}\nHomepage: https://elarisbrowser.com\n"
-            "Description: Elaris web browser\n A desktop web browser powered by Ladybird.\n",
+            f"Package: antheos\nVersion: {package_version}\nArchitecture: {deb_arch}\n"
+            "Section: web\nPriority: optional\nMaintainer: Antheos contributors <250769774+aniruddhapisolkar@users.noreply.github.com>\n"
+            f"Depends: {', '.join(deps)}\nHomepage: https://github.com/aniruddhapisolkar/Antheos\n"
+            "Description: Antheos web browser\n A desktop web browser powered by Ladybird.\n",
             encoding="utf-8",
         )
         result = work / filename

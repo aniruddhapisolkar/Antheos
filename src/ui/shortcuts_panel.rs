@@ -2,14 +2,14 @@
 
 //! The keyboard shortcut cheatsheet, presented on the shared omnibox panel surface.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, Key, ScrollSpec, col, row, text};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, Key, ScrollSpec, col, row, text};
 
 use crate::app::AppState;
 use crate::shortcuts;
 use crate::ui::theme::{self, Theme};
 
-pub(crate) fn toggle(state: &mut AppState, tx: &mut elaris_ui::Tx) {
+pub(crate) fn toggle(state: &mut AppState, tx: &mut antheos_ui::Tx) {
     state.shortcut_cheatsheet_open = !state.shortcut_cheatsheet_open;
     if state.shortcut_cheatsheet_open {
         state.downloads_open = false;
@@ -19,7 +19,7 @@ pub(crate) fn toggle(state: &mut AppState, tx: &mut elaris_ui::Tx) {
     tx.animated();
 }
 
-fn close(state: &mut AppState, tx: &mut elaris_ui::Tx) {
+fn close(state: &mut AppState, tx: &mut antheos_ui::Tx) {
     state.shortcut_cheatsheet_open = false;
     tx.focus(super::viewport::focus_key(&state.browser), false);
 }
@@ -123,7 +123,7 @@ pub(crate) fn view(state: &AppState, theme: &Theme, height: f32, reduced: bool) 
     Some(super::omnibox::scrim("shortcuts-scrim", theme, panel))
 }
 
-fn on_key(state: &mut AppState, event: &elaris_ui::KeyEvent, tx: &mut elaris_ui::Tx) -> bool {
+fn on_key(state: &mut AppState, event: &antheos_ui::KeyEvent, tx: &mut antheos_ui::Tx) -> bool {
     let rows = shortcuts::settings_list();
     match event.key {
         Key::Escape => {

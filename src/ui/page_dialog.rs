@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris::ladybird::PageDialogKind;
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, ScrollSpec, col, row, text, text_input};
-use elaris_ui_kit::{Button, ButtonVariant, Dialog};
+use antheos::ladybird::PageDialogKind;
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, ScrollSpec, col, row, text, text_input};
+use antheos_ui_kit::{Button, ButtonVariant, Dialog};
 
 use crate::app::AppState;
 use crate::engine::ViewCommand;
@@ -41,7 +41,7 @@ fn build(tab: &Tab, theme: &Theme, scope: Option<&str>, layer: &mut Vec<El>) {
     let title = if before_unload {
         "Leave this page?".to_owned()
     } else {
-        elaris_core::permissions::PermissionStore::origin(&tab.committed_url).map_or_else(
+        antheos_core::permissions::PermissionStore::origin(&tab.committed_url).map_or_else(
             || "This page says".into(),
             |origin| format!("{origin} says"),
         )
@@ -91,7 +91,7 @@ fn build(tab: &Tab, theme: &Theme, scope: Option<&str>, layer: &mut Vec<El>) {
                         .response
                 })
                 .on_input_key(move |state: &mut AppState, event, _| {
-                    if event.key == elaris_ui::Key::Enter {
+                    if event.key == antheos_ui::Key::Enter {
                         answer(state, id, request_id, true);
                         true
                     } else {

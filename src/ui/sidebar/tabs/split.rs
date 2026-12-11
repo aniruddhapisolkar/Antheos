@@ -2,7 +2,7 @@
 
 //! A split's item in the sidebar's pinned and regular lists: its panes joined in one row.
 
-use elaris_ui::{El, row};
+use antheos_ui::{El, row};
 
 use crate::app::AppState;
 use crate::tab::{TabId, TabSection};
@@ -33,7 +33,7 @@ pub(super) fn view(
     theme: &Theme,
 ) -> El {
     let panes = item.panes.clone();
-    let record = move |state: &mut AppState, rect, tx: &mut elaris_ui::Tx| {
+    let record = move |state: &mut AppState, rect, tx: &mut antheos_ui::Tx| {
         if state.tab_drag.record_group_rect(section, &panes, rect) {
             tx.animated();
             tx.motion(theme::TAB_REORDER_MOTION);
@@ -76,7 +76,7 @@ pub(super) fn view(
         );
     }
     if item.panes.iter().all(|id| state.tab_drag.is_hidden(*id)) {
-        group = group.opacity(0.0).opacity_motion(elaris_ui::Anim::INSTANT);
+        group = group.opacity(0.0).opacity_motion(antheos_ui::Anim::INSTANT);
     }
     let lit = |id: TabId| {
         id == item.focus || hover_highlight::hovered(state, &format!("tab-{}", id.raw()))
@@ -136,7 +136,7 @@ pub(super) fn marked(state: &AppState, id: TabId) -> bool {
 /// shown in the split.
 pub(super) fn marker(id: TabId, active: bool, tile: bool, theme: &Theme) -> El {
     let bar = theme::HORIZONTAL_SPLIT_MARKER_HEIGHT;
-    let mark = elaris_ui::el()
+    let mark = antheos_ui::el()
         .key(format!("split-tab-marker-{}", id.raw()))
         .radius(bar / 2.0)
         .fill(if active {
@@ -150,7 +150,7 @@ pub(super) fn marker(id: TabId, active: bool, tile: bool, theme: &Theme) -> El {
             .justify_center()
             .child(mark.size(theme::ICON, bar))
     } else {
-        elaris_ui::col()
+        antheos_ui::col()
             .pin(Some(bar), Some(0.0), None, Some(0.0))
             .justify_center()
             .child(mark.size(bar, theme::ICON))

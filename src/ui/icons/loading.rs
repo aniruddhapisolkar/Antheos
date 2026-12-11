@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::Icon;
+use antheos_ui::Icon;
 
 pub(crate) static LOADING: Icon = Icon {
     name: "loader",

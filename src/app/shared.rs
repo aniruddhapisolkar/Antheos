@@ -9,8 +9,8 @@ use std::sync::{Mutex, OnceLock, RwLock};
 
 use super::AppState;
 use crate::storage::Storage;
-use elaris_core::permissions::PermissionStore;
-use elaris_core::settings::Settings;
+use antheos_core::permissions::PermissionStore;
+use antheos_core::settings::Settings;
 
 static SHARED_SETTINGS: OnceLock<RwLock<Settings>> = OnceLock::new();
 static SHARED_PERMISSIONS: OnceLock<RwLock<PermissionStore>> = OnceLock::new();
@@ -20,7 +20,7 @@ static SAVED_DOWNLOAD_HISTORY: Mutex<Option<String>> = Mutex::new(None);
 static DOWNLOAD_HISTORY_WRITE_PENDING: std::sync::atomic::AtomicBool =
     std::sync::atomic::AtomicBool::new(false);
 #[cfg(not(test))]
-static SHARED_DOWNLOADS: OnceLock<Arc<Mutex<Vec<elaris_core::downloads::Download>>>> =
+static SHARED_DOWNLOADS: OnceLock<Arc<Mutex<Vec<antheos_core::downloads::Download>>>> =
     OnceLock::new();
 
 #[cfg(not(test))]
@@ -71,7 +71,7 @@ pub(crate) fn publish_settings(settings: &Settings) {
 #[cfg(not(test))]
 pub(super) fn shared_downloads(
     _storage: Option<&Storage>,
-) -> Arc<Mutex<Vec<elaris_core::downloads::Download>>> {
+) -> Arc<Mutex<Vec<antheos_core::downloads::Download>>> {
     Arc::clone(SHARED_DOWNLOADS.get_or_init(|| Arc::new(Mutex::new(Vec::new()))))
 }
 
@@ -79,7 +79,7 @@ pub(super) fn shared_downloads(
 /// loading the history. Returns whether a pre-load change needs to be persisted now.
 #[cfg(not(test))]
 pub(super) fn apply_startup_download_history(
-    mut history: Vec<elaris_core::downloads::Download>,
+    mut history: Vec<antheos_core::downloads::Download>,
 ) -> bool {
     let shared = SHARED_DOWNLOADS.get_or_init(|| Arc::new(Mutex::new(Vec::new())));
     let mut downloads = shared
@@ -93,9 +93,9 @@ pub(super) fn apply_startup_download_history(
 /// Saves the download history when the finished, non-private downloads changed.
 pub(crate) fn persist_download_history(
     storage: &Storage,
-    downloads: &[elaris_core::downloads::Download],
+    downloads: &[antheos_core::downloads::Download],
 ) {
-    let encoded = elaris_core::download_history::encode(downloads);
+    let encoded = antheos_core::download_history::encode(downloads);
     if !storage.startup_data_applied() {
         DOWNLOAD_HISTORY_WRITE_PENDING.store(true, Ordering::Release);
         return;
@@ -107,7 +107,7 @@ pub(crate) fn persist_download_history(
         return;
     }
     if let Err(error) = storage.save_download_history(encoded.clone()) {
-        eprintln!("Elaris: {error}");
+        eprintln!("Antheos: {error}");
         return;
     }
     *saved = Some(encoded);

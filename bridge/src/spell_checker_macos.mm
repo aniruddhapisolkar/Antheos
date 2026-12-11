@@ -15,12 +15,12 @@
 
 // Inline predictions are private AppKit API. Each selector is checked with "respondsToSelector:" before use, so if
 // AppKit drops one, predictions stop showing and nothing else changes.
-@interface NSSpellChecker (ElarisInlinePredictions)
+@interface NSSpellChecker (AntheosInlinePredictions)
 @property (class, readonly, getter=isAutomaticInlineCompletionEnabled) BOOL automaticInlineCompletionEnabled;
 - (NSTextCheckingResult*)completionCandidateFromCandidates:(NSArray<NSTextCheckingResult*>*)candidates;
 @end
 
-namespace Elaris {
+namespace Antheos {
 
 using namespace WebView;
 
@@ -190,4 +190,4 @@ NonnullOwnPtr<WebView::SpellChecker> make_spell_checker_macos() {
     return make<MacSpellChecker>();
 }
 
-} // namespace Elaris
+} // namespace Antheos

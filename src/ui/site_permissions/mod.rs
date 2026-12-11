@@ -4,24 +4,24 @@
 //! URL bar ([`view`]); macOS hosts it in a native popover (`platform::macos::site_controls`).
 
 mod content;
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 mod view;
 
-#[cfg(any(elaris_ui = "macos", test))]
+#[cfg(any(antheos_ui = "macos", test))]
 use crate::site_controls::SiteControlPresentation;
-#[cfg(any(elaris_ui = "macos", test))]
+#[cfg(any(antheos_ui = "macos", test))]
 use crate::ui::site_control_style as design;
 pub(crate) use content::{Panel, content, settle_site_action};
-#[cfg(not(elaris_ui = "macos"))]
+#[cfg(not(antheos_ui = "macos"))]
 pub(crate) use view::view;
 
-use elaris_ui::{Key, KeyEvent};
+use antheos_ui::{Key, KeyEvent};
 
 use crate::app::AppState;
 use crate::site_controls::SiteControlsPage;
 
 /// The popover's size on `page`, for a native popover that is given it.
-#[cfg(any(elaris_ui = "macos", test))]
+#[cfg(any(antheos_ui = "macos", test))]
 pub(crate) fn size(site: &SiteControlPresentation, page: SiteControlsPage) -> (f32, f32) {
     (
         design::WIDTH,

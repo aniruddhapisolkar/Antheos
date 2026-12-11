@@ -7,8 +7,8 @@ reading the code on 2026-12-07; none of the follow-up work below has been built 
 
 | Layer | Where | Role |
 | --- | --- | --- |
-| UI bridge | `bridge/src/passkey/passkey_prompter.*` | Turns Ladybird's passkey steps (choice, security key and QR code, PIN, message) into JSON for the Elaris UI. Touches no OS passkey API. |
-| macOS backend | `vendor/ladybird/Libraries/LibWebView/PlatformAuthenticatorBackendMacOS.mm` | Stores **Ladybird's own** passkeys as generic-password keychain items (service "Ladybird Passkeys"). Touch ID or password through `LAContext`. |
+| UI bridge | `bridge/src/passkey/passkey_prompter.*` | Turns Ladybird's passkey steps (choice, security key and QR code, PIN, message) into JSON for the Antheos UI. Touches no OS passkey API. |
+| macOS backend | `vendor/ladybird/Libraries/LibWebView/PlatformAuthenticatorBackendMacOS.mm` | Stores **Ladybird's own** passkeys as generic-password keychain items (service `io.github.aniruddhapisolkar.Antheos.passkeys` via the Antheos bridge patch). Touch ID or password through `LAContext`. |
 | Linux backend | `vendor/ladybird/Libraries/LibWebView/PlatformAuthenticatorBackendLinux.cpp` | Not reviewed yet. |
 | Phone / QR code | Hub helper | Has the Bluetooth entitlement (`signing.py` `DEVICE_GRANTS`). |
 
@@ -42,7 +42,7 @@ This is from memory of Apple's rules, not checked against their documentation. V
 ## TODO
 
 - [ ] Fix or explain the opaque-origin error seen when running the benchmark. Confirm it was `file://`, and that
-      `http://localhost:8123/passkeys.html` shows `Origin: http://localhost:8123` in Elaris.
+      `http://localhost:8123/passkeys.html` shows `Origin: http://localhost:8123` in Antheos.
 - [ ] Run the benchmark end to end on macOS and Linux against the existing backends. Not done yet.
 - [ ] Request the `com.apple.developer.web-browser.public-key-credential` entitlement from Apple.
 - [ ] Check whether Ladybird's `PlatformAuthenticatorBackend` interface can take a backend from `bridge/` without

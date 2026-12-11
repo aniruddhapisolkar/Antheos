@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use elaris_ui::Live;
+use antheos_ui::Live;
 
 use super::geometry::{section_index, valid_rect};
 use super::types::{DragVisual, TabDropTarget};

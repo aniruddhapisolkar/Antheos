@@ -2,10 +2,10 @@
 
 //! Native About status and sidebar entry point for application updates.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Live, text};
-use elaris_ui_kit::{Button, ButtonVariant, Progress};
-use elaris_updater::{Failure, State};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Live, text};
+use antheos_ui_kit::{Button, ButtonVariant, Progress};
+use antheos_updater::{Failure, State};
 
 use crate::ui::components::widgets;
 use crate::ui::internal::PageContext;
@@ -15,7 +15,7 @@ pub(crate) fn section(cx: &PageContext) -> El {
     let state = state();
     let title = status(&state);
     let mut rows = vec![
-        text(format!("{} · {}", env!("ELARIS_BUILD_VERSION"), channel()))
+        text(format!("{} · {}", env!("ANTHEOS_BUILD_VERSION"), channel()))
             .font(type_::LABEL)
             .color(cx.theme.text_muted)
             .wrap(),
@@ -26,7 +26,7 @@ pub(crate) fn section(cx: &PageContext) -> El {
         feature = "sparkle",
         not(all(feature = "update-preview", debug_assertions))
     ))]
-    if let Some(date) = elaris_updater::sparkle::last_check() {
+    if let Some(date) = antheos_updater::sparkle::last_check() {
         let elapsed = date.elapsed().unwrap_or_default().as_secs();
         let summary = match elapsed / 3600 {
             0 => "Last checked within the past hour".to_owned(),
@@ -91,20 +91,17 @@ pub(crate) fn section(cx: &PageContext) -> El {
             all(target_os = "macos", feature = "sparkle"),
             all(target_os = "linux", feature = "linux-updates")
         )) && state == State::Unsupported
-            && env!("ELARIS_CHANNEL") != "alpha")
+            && env!("ANTHEOS_CHANNEL") != "alpha")
     {
-        let (label, url) = if release.is_some() {
-            (
-                "Release notes",
-                "https://github.com/elarisbrowser/elaris/releases",
-            )
+        let label = if release.is_some() {
+            "Release notes"
         } else {
-            ("Download Elaris", "https://www.elarisbrowser.com/downloads")
+            "Download Antheos"
         };
         rows.push(
             Button::new(label)
-                .on_press_tx(move |_: &mut crate::app::AppState, tx| {
-                    let _ = tx.open_url(url);
+                .on_press_tx(|_: &mut crate::app::AppState, tx| {
+                    let _ = tx.open_url("https://github.com/aniruddhapisolkar/Antheos/releases");
                 })
                 .build(&cx.kit),
         );
@@ -162,9 +159,9 @@ fn indicator_for(state: &State, theme: &Theme, reduced: bool, trim: &Live<[f32; 
             .fill(theme.accent.alpha(theme::UPDATE_FILL_ALPHA))
             .radius(radius)
             .transition(if reduced {
-                elaris_ui::Transition::none()
+                antheos_ui::Transition::none()
             } else {
-                elaris_ui::Transition::opacity().springs(elaris_ui::tok::motion::pair::SNAP)
+                antheos_ui::Transition::opacity().springs(antheos_ui::tok::motion::pair::SNAP)
             });
         let button = button.child(update_border(state, radius, theme, reduced));
         match activity {
@@ -185,7 +182,7 @@ fn update_border(state: &State, radius: f32, theme: &Theme, reduced: bool) -> El
         _ => (theme.accent.alpha(theme::UPDATE_IDLE_BORDER_ALPHA), true),
     };
     let available = matches!(state, State::Available(_));
-    let mut border = elaris_ui::el()
+    let mut border = antheos_ui::el()
         .key(if available {
             "sidebar-update-available-border"
         } else {
@@ -199,7 +196,7 @@ fn update_border(state: &State, radius: f32, theme: &Theme, reduced: bool) -> El
         border = border.border_dash(4.0, 3.0);
     }
     if available && !reduced {
-        border = border.looping(elaris_ui::LoopSpec::opacity(
+        border = border.looping(antheos_ui::LoopSpec::opacity(
             crate::ui::theme::LOADING_PULSE_PERIOD,
             0.0,
             crate::ui::theme::LOADING_PULSE_LOW,
@@ -223,8 +220,8 @@ fn action_button(label: &str, variant: ButtonVariant, enabled: bool) -> Button {
 
 fn sidebar_label(state: &State) -> Option<&'static str> {
     match state {
-        State::Available(_) => Some("Update Elaris"),
-        State::Downloading { .. } => Some("Updating Elaris…"),
+        State::Available(_) => Some("Update Antheos"),
+        State::Downloading { .. } => Some("Updating Antheos…"),
         State::Verifying(_) => Some("Verifying update…"),
         State::Preparing(_) => Some("Preparing update…"),
         State::Ready(_) => Some("Restart to update"),
@@ -264,14 +261,14 @@ fn progress_outline(
 ) -> El {
     let smooth = !reduced;
     let accent = theme.accent;
-    let outline = elaris_ui::canvas_with(move |[width, height], _| {
+    let outline = antheos_ui::canvas_with(move |[width, height], _| {
         let inset = 0.5;
-        let points = elaris_ui::shape::rounded_rect_points(
+        let points = antheos_ui::shape::rounded_rect_points(
             [inset, inset, width - 2.0 * inset, height - 2.0 * inset],
             [(radius - inset).max(0.0); 4],
         );
-        elaris_ui::Shape::new()
-            .stroke_with(points, true, 1.0, elaris_ui::LineCap::Round, accent)
+        antheos_ui::Shape::new()
+            .stroke_with(points, true, 1.0, antheos_ui::LineCap::Round, accent)
             .trimmed(0.0, if smooth { 1.0 } else { value.unwrap_or(1.0) })
     })
     .key("update-progress-outline")
@@ -283,7 +280,7 @@ fn progress_outline(
         outline
     };
     if value.is_none() && !reduced {
-        outline.looping(elaris_ui::LoopSpec::opacity(
+        outline.looping(antheos_ui::LoopSpec::opacity(
             crate::ui::theme::DOWNLOAD_INDETERMINATE_PERIOD,
             0.0,
             0.1,
@@ -299,18 +296,18 @@ fn channel() -> &'static str {
     if state() != State::Unsupported {
         return "Alpha · preview";
     }
-    env!("ELARIS_CHANNEL")
+    env!("ANTHEOS_CHANNEL")
 }
 
 fn status(state: &State) -> &'static str {
     match state {
         State::Unsupported if cfg!(all(target_os = "macos", feature = "sparkle")) => {
-            "Automatic updates are unavailable for this installation. Use the signed Elaris DMG to update manually."
+            "Automatic updates are unavailable for this installation. Use the signed Antheos DMG to update manually."
         }
         State::Unsupported => "Automatic updates are unavailable in this build",
         State::Idle => "Ready to check for updates",
         State::Checking => "Checking for updates…",
-        State::UpToDate => "Elaris is up to date",
+        State::UpToDate => "Antheos is up to date",
         State::Available(_) => "Update available",
         State::Downloading { .. } => "Downloading update…",
         State::Verifying(_) => "Verifying update…",
@@ -340,13 +337,13 @@ use preview::{activate, state};
     feature = "sparkle",
     not(all(feature = "update-preview", debug_assertions))
 ))]
-pub(crate) use elaris_updater::sparkle::revision;
+pub(crate) use antheos_updater::sparkle::revision;
 #[cfg(all(
     target_os = "macos",
     feature = "sparkle",
     not(all(feature = "update-preview", debug_assertions))
 ))]
-use elaris_updater::sparkle::{activate, state};
+use antheos_updater::sparkle::{activate, state};
 
 #[cfg(all(
     target_os = "linux",
@@ -384,7 +381,7 @@ fn activate() {}
 ))]
 fn preferences(cx: &PageContext) -> Vec<El> {
     use crate::app::AppState;
-    use elaris_ui_kit::Switch;
+    use antheos_ui_kit::Switch;
 
     #[cfg(all(
         target_os = "linux",
@@ -397,7 +394,7 @@ fn preferences(cx: &PageContext) -> Vec<El> {
         feature = "sparkle",
         not(all(feature = "update-preview", debug_assertions))
     ))]
-    use elaris_updater::sparkle::{preferences, toggle};
+    use antheos_updater::sparkle::{preferences, toggle};
     #[cfg(all(feature = "update-preview", debug_assertions))]
     use preview::{preferences, toggle};
     let (checks, downloads) = preferences();
@@ -425,7 +422,7 @@ fn preferences(cx: &PageContext) -> Vec<El> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use elaris_updater::{Channel, Release};
+    use antheos_updater::{Channel, Release};
 
     #[test]
     fn sidebar_only_offers_actions_when_ready_for_input() {
@@ -436,13 +433,13 @@ mod tests {
             size: Some(100),
         };
         for (state, label, enabled) in [
-            (State::Available(release.clone()), "Update Elaris", true),
+            (State::Available(release.clone()), "Update Antheos", true),
             (
                 State::Downloading {
                     release: release.clone(),
                     bytes: 40,
                 },
-                "Updating Elaris…",
+                "Updating Antheos…",
                 false,
             ),
             (
@@ -480,7 +477,7 @@ mod tests {
             size: None,
         };
         for reduced in [false, true] {
-            let mut runtime = elaris_ui::Runtime::new(
+            let mut runtime = antheos_ui::Runtime::new(
                 (
                     State::Available(release.clone()),
                     reduced,
@@ -488,10 +485,10 @@ mod tests {
                 ),
                 |(state, reduced, trim), _| {
                     let theme = crate::ui::theme::for_settings(&Default::default(), false);
-                    elaris_ui::col().children(indicator_for(state, &theme, *reduced, trim))
+                    antheos_ui::col().children(indicator_for(state, &theme, *reduced, trim))
                 },
                 (220.0, 100.0),
-                elaris_ui::Env::new(false, 1.0),
+                antheos_ui::Env::new(false, 1.0),
             );
             runtime.frame(0.0);
             let available = runtime
@@ -502,7 +499,7 @@ mod tests {
             assert!(available.focusable);
             let theme = crate::ui::theme::for_settings(&Default::default(), false);
             assert_eq!(available.fill, theme.accent.alpha(theme::UPDATE_FILL_ALPHA));
-            let border = |runtime: &elaris_ui::Runtime<_>| {
+            let border = |runtime: &antheos_ui::Runtime<_>| {
                 runtime
                     .elements()
                     .into_iter()
@@ -563,14 +560,14 @@ mod tests {
     fn outline_animates_to_latest_progress_only_when_motion_is_enabled() {
         for reduced in [false, true] {
             let trim = Live::new([0.0, 0.25]);
-            let mut runtime = elaris_ui::Runtime::new(
+            let mut runtime = antheos_ui::Runtime::new(
                 (trim.clone(), reduced),
                 |(trim, reduced), _| {
                     let theme = crate::ui::theme::for_settings(&Default::default(), false);
                     progress_outline(Some(0.25), 6.0, &theme, *reduced, trim)
                 },
                 (220.0, 28.0),
-                elaris_ui::Env::new(false, 1.0),
+                antheos_ui::Env::new(false, 1.0),
             );
             runtime.frame(0.0);
             trim.set([0.0, 0.75]);

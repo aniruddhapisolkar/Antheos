@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
-use elaris_updater::{Channel, Failure, Operation, Release, Service, State};
+use antheos_updater::{Channel, Failure, Operation, Release, Service, State};
 
 pub(super) struct Preview {
     service: Service,
@@ -18,11 +18,11 @@ fn shared() -> &'static Mutex<Preview> {
     PREVIEW.get_or_init(|| {
         Mutex::new(Preview {
             service: Service::new(
-                env!("ELARIS_BUILD_VERSION")
+                env!("ANTHEOS_BUILD_VERSION")
                     .parse()
                     .expect("valid package version"),
                 Channel::Alpha,
-                std::env::var_os("ELARIS_UPDATE_PREVIEW").is_some(),
+                std::env::var_os("ANTHEOS_UPDATE_PREVIEW").is_some(),
             ),
             failure: None,
             automatic_downloads: false,
@@ -57,7 +57,7 @@ pub(super) fn toggle(checks: bool) {
 }
 
 fn release() -> Release {
-    let mut version: elaris_updater::Version = env!("ELARIS_BUILD_VERSION")
+    let mut version: antheos_updater::Version = env!("ANTHEOS_BUILD_VERSION")
         .parse()
         .expect("valid package version");
     version.patch += 1;
@@ -74,7 +74,7 @@ fn release() -> Release {
 pub(crate) fn start() {
     static START: OnceLock<()> = OnceLock::new();
     START.get_or_init(|| {
-        let Ok(scenario) = std::env::var("ELARIS_UPDATE_PREVIEW") else {
+        let Ok(scenario) = std::env::var("ANTHEOS_UPDATE_PREVIEW") else {
             return;
         };
         let mut preview = shared().lock().unwrap();
@@ -237,14 +237,14 @@ fn wake() {
 mod tests {
     use super::*;
     use crate::app::AppState;
-    use elaris_ui::{Env, Runtime, col};
+    use antheos_ui::{Env, Runtime, col};
 
     #[test]
     fn sidebar_click_runs_shared_preview_and_retry_recovers() {
         {
             let mut preview = shared().lock().unwrap();
             preview.service = Service::new(
-                env!("ELARIS_BUILD_VERSION").parse().unwrap(),
+                env!("ANTHEOS_BUILD_VERSION").parse().unwrap(),
                 Channel::Alpha,
                 true,
             );
@@ -252,7 +252,7 @@ mod tests {
             let operation = preview.service.check().unwrap();
             preview.service.checked(operation, Ok(Some(release())));
         }
-        let view = |state: &AppState, _: &mut elaris_ui::Cx<AppState>| {
+        let view = |state: &AppState, _: &mut antheos_ui::Cx<AppState>| {
             let theme = crate::ui::theme::for_settings(&Default::default(), false);
             col().children(crate::ui::updates::indicator(
                 &theme,
@@ -293,7 +293,7 @@ mod tests {
         second.frame(0.1);
         assert!(second.elements().iter().any(|element| {
             element.key.as_deref() == Some("sidebar-update")
-                && element.label.as_deref() == Some("Updating Elaris…")
+                && element.label.as_deref() == Some("Updating Antheos…")
         }));
         wait_for(|state| matches!(state, State::Failed(Failure::Verification)));
         first.update(|_, _| {});

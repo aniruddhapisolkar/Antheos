@@ -3,8 +3,8 @@
 //! Rows built from an [`Entry`]: its title and description, a trailing control, and the brief
 //! highlight a search result leaves.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Transition, col, el, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Transition, col, el, text};
 
 use crate::ui::components::widgets;
 use crate::ui::internal::PageContext;

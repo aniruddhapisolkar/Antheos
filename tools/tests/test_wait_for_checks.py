@@ -28,7 +28,7 @@ class ParseTests(unittest.TestCase):
 
     def test_path_globs(self):
         self.assertTrue(w.glob_matches("bridge/**", "bridge/src/a.cpp"))
-        self.assertTrue(w.glob_matches("crates/elaris-ui*/**", "crates/elaris-ui-gpu/src/lib.rs"))
+        self.assertTrue(w.glob_matches("crates/antheos-ui*/**", "crates/antheos-ui-gpu/src/lib.rs"))
         self.assertFalse(w.glob_matches("bridge/**", "src/bridge.rs"))
         self.assertTrue(w.glob_matches("Cargo.lock", "Cargo.lock"))
 

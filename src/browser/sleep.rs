@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Sleeping tabs. Elaris decides which tabs sleep; Ladybird keeps what each holds. A sleeping tab
+//! Sleeping tabs. Antheos decides which tabs sleep; Ladybird keeps what each holds. A sleeping tab
 //! keeps its place, address, title, favicon and zoom, and Ladybird its session history and
 //! sessionStorage, but its view is closed, so the engine frees the page's memory. When next shown
 //! it gets its history back and loads its current page again. A tab the user puts to sleep sleeps
@@ -11,12 +11,12 @@ use std::time::Instant;
 use super::Browser;
 use crate::engine::{Command, Engine, ViewCommand};
 use crate::tab::{Applied, Tab, TabId, TabSection};
-use elaris_memory_saver::{AwakeReason, Candidate};
+use antheos_memory_saver::{AwakeReason, Candidate};
 
 impl Tab {
     /// What the tab is doing that closing its view would break or lose.
     pub(crate) fn awake_reasons(&self) -> Vec<AwakeReason> {
-        use elaris_core::permissions::PermissionKind;
+        use antheos_core::permissions::PermissionKind;
         let using = |kind: PermissionKind| self.permissions_in_use[kind.index()];
         [
             (self.playing_audio, AwakeReason::PlayingAudio),

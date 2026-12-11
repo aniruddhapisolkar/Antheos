@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 from tools.release_assets import release_assets
-from tools.elaris_cli.version import application_version
+from tools.antheos_cli.version import application_version
 
 PACKAGER = Path(__file__).resolve().parents[2] / "packaging/linux/make-appimage.sh"
 VERSION = f"v{application_version()}"
@@ -27,11 +27,11 @@ class LinuxReleaseTests(unittest.TestCase):
         return path
 
     def stage_release(self):
-        mac = f"macos/Elaris-{VERSION}-macos-arm64"
+        mac = f"macos/Antheos-{VERSION}-macos-arm64"
         for suffix in (".dmg", ".dmg.sha256", ".BUILD-INFO.txt"):
             self.write(mac + suffix)
         for arch in ("x86_64", "aarch64"):
-            linux = f"linux/Elaris-{VERSION}-linux-{arch}"
+            linux = f"linux/Antheos-{VERSION}-linux-{arch}"
             self.write(linux + ".BUILD-INFO.txt")
             for suffix in (".tar.gz", ".AppImage"):
                 package = self.write(linux + suffix, arch.encode())
@@ -51,7 +51,7 @@ class LinuxReleaseTests(unittest.TestCase):
 
     def test_rejects_wrong_linux_checksum(self):
         self.stage_release()
-        self.write(f"linux/Elaris-{VERSION}-linux-aarch64.AppImage", b"not the verified image")
+        self.write(f"linux/Antheos-{VERSION}-linux-aarch64.AppImage", b"not the verified image")
         with self.assertRaisesRegex(ValueError, "Checksum mismatch"):
             release_assets(self.root, VERSION)
 
@@ -59,8 +59,8 @@ class LinuxReleaseTests(unittest.TestCase):
         prefix = self.root / "prefix"
         for directory in ("bin", "lib", "libexec"):
             (prefix / directory).mkdir(parents=True)
-        self.write("prefix/share/applications/org.elarisbrowser.Elaris.desktop")
-        self.write("prefix/share/icons/hicolor/512x512/apps/org.elarisbrowser.Elaris.png")
+        self.write("prefix/share/applications/io.github.aniruddhapisolkar.Antheos.desktop")
+        self.write("prefix/share/icons/hicolor/512x512/apps/io.github.aniruddhapisolkar.Antheos.png")
         fake_uname = self.write("bin/uname", b'#!/bin/sh\nprintf "%s\\n" "$TEST_MACHINE"\n')
         fake_uname.chmod(0o755)
         tool = self.write("appimagetool", b'''#!/usr/bin/env python3
@@ -83,7 +83,7 @@ image.chmod(0o755)
                 executable = bytearray(64)
                 executable[:7] = b"\x7fELF\x02\x01\x01"
                 executable[18:20] = {"x86_64": 62, "aarch64": 183}[machine].to_bytes(2, "little")
-                binary = prefix / "bin/elaris"
+                binary = prefix / "bin/antheos"
                 binary.write_bytes(executable)
                 binary.chmod(0o755)
                 subprocess.run(

@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-only
 
-"""Ratchet the `unwrap`, `expect` and `todo` uses in Elaris UI's non-test code.
+"""Ratchet the `unwrap`, `expect` and `todo` uses in Antheos UI's non-test code.
 
 The framework crates allow clippy::unwrap_used, expect_used and todo because the imported Rune source still has
 many. This runs those lints as warnings, counts them per crate, and fails when a count rises above
 `tools/ui_lint_baseline.json`, so none grows. Fix some and run `python3 tools/check_ui_lints.py --update` to
-lower the baseline. See "Quality policy" in docs/ElarisUI.md.
+lower the baseline. See "Quality policy" in docs/AntheosUI.md.
 """
 
 import argparse
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BASELINE = Path(__file__).resolve().parent / "ui_lint_baseline.json"
 LINTS = ("unwrap_used", "expect_used", "todo")
 # Kit features that gate code; checked with them on so the counts cover what they add.
-FEATURES = ("elaris-ui-kit/markdown", "elaris-ui-kit/mermaid")
+FEATURES = ("antheos-ui-kit/markdown", "antheos-ui-kit/mermaid")
 
 
 def framework_packages() -> list:
@@ -27,7 +27,7 @@ def framework_packages() -> list:
         ("cargo", "metadata", "--locked", "--no-deps", "--format-version", "1"),
         cwd=ROOT, capture_output=True, text=True, check=True,
     ).stdout
-    return sorted(p["name"] for p in json.loads(metadata)["packages"] if p["name"].startswith("elaris-ui"))
+    return sorted(p["name"] for p in json.loads(metadata)["packages"] if p["name"].startswith("antheos-ui"))
 
 
 def count(messages: str, packages: list) -> dict:
@@ -88,10 +88,10 @@ def main() -> int:
     baseline = json.loads(BASELINE.read_text())
     worse = regressions(baseline, current)
     if worse:
-        print("New unwrap/expect/todo in Elaris UI (return errors, or justify with a local #[allow]):", file=sys.stderr)
+        print("New unwrap/expect/todo in Antheos UI (return errors, or justify with a local #[allow]):", file=sys.stderr)
         print("\n".join(f"  {entry}" for entry in worse), file=sys.stderr)
         return 1
-    print("No new unwrap/expect/todo in Elaris UI.")
+    print("No new unwrap/expect/todo in Antheos UI.")
     return 0
 
 

@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include <elaris_ladybird.h>
+#include <antheos_ladybird.h>
 
 #include <AK/Function.h>
 #include <AK/NonnullOwnPtr.h>
@@ -12,7 +12,7 @@
 
 #include <vector>
 
-namespace Elaris {
+namespace Antheos {
 
 // A borderless panel that floats above other windows and shows the frames of one Picture-in-Picture view. Creating,
 // configuring and destroying it block until the main thread has run the work, so the main thread must never wait on
@@ -22,7 +22,7 @@ class PictureInPicturePanel {
     AK_ALLOC_WITH_KMALLOC;
 
     struct Handlers {
-        AK::Function<void(ElarisLadybirdMouseEvent)> on_mouse;
+        AK::Function<void(AntheosLadybirdMouseEvent)> on_mouse;
         // The panel's new content size, in points, after the person resizes it.
         AK::Function<void(Gfx::IntSize)> on_resize;
     };
@@ -47,4 +47,4 @@ class PictureInPicturePanel {
     void* m_implementation;
 };
 
-} // namespace Elaris
+} // namespace Antheos

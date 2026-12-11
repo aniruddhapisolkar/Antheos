@@ -3,7 +3,7 @@
 //! One item per split in every tab bar: which tabs it holds, which one leads it, how far it folds,
 //! and the parts the sidebar and the strip share: the badges on a pane's icon.
 
-use elaris_ui::{Anim, El, Spring, Tx, el, icon};
+use antheos_ui::{Anim, El, Spring, Tx, el, icon};
 
 use crate::app::AppState;
 use crate::tab::{Tab, TabId, TabSection};
@@ -217,7 +217,7 @@ pub(crate) fn folded_width(tab: &Tab) -> f32 {
 pub(crate) fn folded_close(state: &AppState, tab: &Tab, theme: &Theme) -> Option<El> {
     let section = tab.section();
     let closable = section == TabSection::Regular
-        || state.settings.pinned_close == elaris_core::settings::PinnedClose::Close;
+        || state.settings.pinned_close == antheos_core::settings::PinnedClose::Close;
     (closable && !(section == TabSection::Pinned && tab.left_pinned_page()))
         .then(|| close_badge(state, tab.id(), theme))
 }

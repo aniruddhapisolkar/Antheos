@@ -9,9 +9,9 @@ use super::Browser;
 use super::Error;
 use crate::engine::{Command, Surface, ViewCommand};
 use crate::tab::{Tab, TabId};
-use elaris_core::address::url_for_address;
-use elaris_core::internal::InternalRoute;
-use elaris_core::permissions::PermissionStore;
+use antheos_core::address::url_for_address;
+use antheos_core::internal::InternalRoute;
+use antheos_core::permissions::PermissionStore;
 
 /// How long after a page's crash reloaded it that a second crash is left on its crash page.
 const CRASH_RELOAD_COOLDOWN: std::time::Duration = std::time::Duration::from_secs(30);
@@ -22,7 +22,7 @@ impl Browser {
     pub(crate) fn navigate(&mut self, id: TabId, address: &str) -> Result<(), Error> {
         if InternalRoute::parse(address).is_some() {
             return Err(Error::Address(
-                "Internal pages must be opened through Elaris navigation",
+                "Internal pages must be opened through Antheos navigation",
             ));
         }
         let url = url_for_address(address).map_err(Error::Address)?;
@@ -72,7 +72,7 @@ impl Browser {
         Ok(())
     }
 
-    /// Replaces a tab with an Elaris-owned page without asking Ladybird to load its address.
+    /// Replaces a tab with an Antheos-owned page without asking Ladybird to load its address.
     pub(crate) fn navigate_internal(
         &mut self,
         id: TabId,

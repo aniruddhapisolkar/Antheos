@@ -11,7 +11,7 @@ AllowShortLoopsOnASingleLine: false
 SortIncludes: true
 IncludeBlocks: Regroup
 IncludeCategories:
-  - Regex: '^<elaris_'
+  - Regex: '^<antheos_'
     Priority: 1
   - Regex: '^<AK/'
     Priority: 2

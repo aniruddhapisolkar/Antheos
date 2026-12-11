@@ -31,9 +31,9 @@ def _load(name: str, path: Path):
     return module
 
 
-signing = _load("elaris_macos_signing", ROOT / "packaging" / "macos" / "signing.py")
+signing = _load("antheos_macos_signing", ROOT / "packaging" / "macos" / "signing.py")
 artifact_guard = _load(
-    "elaris_macos_artifact_guard", ROOT / "packaging" / "macos" / "verify_release_artifacts.py",
+    "antheos_macos_artifact_guard", ROOT / "packaging" / "macos" / "verify_release_artifacts.py",
 )
 
 
@@ -89,15 +89,15 @@ class SigningPlanTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.root = Path(self.temporary.name)
-        self.app = self.root / "Elaris.app"
+        self.app = self.root / "Antheos.app"
         self.macos = self.app / "Contents" / "MacOS"
         self.macos.mkdir(parents=True)
         self.entitlements = self.root / "entitlements"
         self.entitlements.mkdir()
         (self.app / "Contents" / "Info.plist").write_bytes(
-            plistlib.dumps({"CFBundleExecutable": "elaris", "CFBundleIdentifier": "org.elaris.browser"})
+            plistlib.dumps({"CFBundleExecutable": "antheos", "CFBundleIdentifier": "org.antheos.browser"})
         )
-        self.macho(self.macos / "elaris")
+        self.macho(self.macos / "antheos")
         self.macho(self.macos / "ladybird-render")
         self.macho(self.macos / "ladybird-reaper")
         self.macho(self.app / "Contents" / "lib" / "libengine.dylib")
@@ -153,7 +153,7 @@ class SigningPlanTests(unittest.TestCase):
             discovered = signing.discover_macho_files(self.app)
         paths = {path.relative_to(self.app).as_posix() for path in discovered}
         self.assertEqual(len(paths), 7)
-        self.assertIn("Contents/MacOS/elaris", paths)
+        self.assertIn("Contents/MacOS/antheos", paths)
         self.assertIn("Contents/Frameworks/Engine.framework/Versions/A/Engine", paths)
         self.assertIn("Contents/XPCServices/Worker.xpc/Contents/MacOS/Worker", paths)
 
@@ -180,7 +180,7 @@ class SigningPlanTests(unittest.TestCase):
         )
         xpc = self.app / "Contents" / "XPCServices" / "Worker.xpc"
         self.assertLess(targets.index(inner_framework.resolve()), targets.index(xpc.resolve()))
-        self.assertNotIn((self.macos / "elaris").resolve(), targets)
+        self.assertNotIn((self.macos / "antheos").resolve(), targets)
         web_content = next(target for target in plan if target.path == (self.macos / "ladybird-render").resolve())
         self.assertEqual(web_content.entitlements, self.entitlements / "ladybird-render.entitlements")
 
@@ -285,7 +285,7 @@ class SigningPlanTests(unittest.TestCase):
 
     def test_camera_entitlement_rejected_for_other_binaries_including_same_name_outside_macos(self):
         self.macho(self.app / "Contents" / "lib" / "ladybird-camera")
-        for target in ("elaris", "ladybird-render", "ladybird-reaper", "ladybird-camera"):
+        for target in ("antheos", "ladybird-render", "ladybird-reaper", "ladybird-camera"):
             with self.subTest(target=target):
                 original = self.entitlements / f"{target}.entitlements"
                 previous = original.read_bytes() if original.exists() else None
@@ -412,7 +412,7 @@ class CredentialAndSigningTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory:
                 with self.assertRaisesRegex(signing.SigningError, "simulated codesign failure"):
                     signing.release(
-                        Path("Elaris.app"), Path("entitlements"), Path(directory) / "Elaris.dmg", "Elaris",
+                        Path("Antheos.app"), Path("entitlements"), Path(directory) / "Antheos.dmg", "Antheos",
                     )
             run.assert_not_called()
         self.assertTrue(keychain.cleaned)
@@ -430,8 +430,8 @@ class CredentialAndSigningTests(unittest.TestCase):
              patch.object(signing, "_verify_mounted_image"), \
              patch.object(signing, "_write_release_metadata"), \
              patch.object(signing, "_run") as run:
-            dmg = Path(directory).resolve() / "Elaris.dmg"
-            signing.release(Path("Elaris.app"), Path("entitlements"), dmg, "Elaris")
+            dmg = Path(directory).resolve() / "Antheos.dmg"
+            signing.release(Path("Antheos.app"), Path("entitlements"), dmg, "Antheos")
 
         commands = [call.args[0] for call in run.call_args_list]
         validation = ["xcrun", "stapler", "validate", "-v", dmg]
@@ -447,7 +447,7 @@ class CredentialAndSigningTests(unittest.TestCase):
         stderr = io.StringIO()
         with patch.object(signing, "_run", return_value=submission) as run, redirect_stderr(stderr):
             with self.assertRaisesRegex(signing.SigningError, r"status: Rejected, exit: 65") as error:
-                signing._notarize(Path("Elaris.dmg"), self.credentials(), public_output=True)
+                signing._notarize(Path("Antheos.dmg"), self.credentials(), public_output=True)
         run.assert_called_once()
         self.assertEqual(stderr.getvalue(), "")
         self.assertNotIn("private-", str(error.exception))
@@ -470,7 +470,7 @@ class CredentialAndSigningTests(unittest.TestCase):
                 self.assertFalse(set(signing.REQUIRED_CREDENTIALS) & os.environ.keys())
 
             with patch.object(signing, "_smoke_test_signed_application", side_effect=smoke) as run:
-                signing.release(Path("Elaris.app"), Path("entitlements"), Path(directory) / "Elaris.dmg", "Elaris")
+                signing.release(Path("Antheos.app"), Path("entitlements"), Path(directory) / "Antheos.dmg", "Antheos")
             run.assert_called_once()
 
     def test_notarization_rejection_retrieves_apple_diagnostics(self):
@@ -481,7 +481,7 @@ class CredentialAndSigningTests(unittest.TestCase):
         log = subprocess.CompletedProcess(["xcrun"], 0, '{"issues":[{"message":"invalid signature"}]}', "")
         with patch.object(signing, "_run", side_effect=[submit, log]) as run:
             with self.assertRaisesRegex(signing.SigningError, "notarization was not accepted"):
-                signing._notarize(Path("Elaris.dmg"), credentials)
+                signing._notarize(Path("Antheos.dmg"), credentials)
         self.assertIn("notarytool", run.call_args_list[1].args[0])
         self.assertIn("submission-123", run.call_args_list[1].args[0])
 
@@ -490,11 +490,11 @@ class ArtifactPublicationTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.directory = Path(self.temporary.name)
-        self.dmg = self.directory / "Elaris-0.1.0-macos-arm64.dmg"
+        self.dmg = self.directory / "Antheos-0.1.0-macos-arm64.dmg"
         self.dmg.write_bytes(b"signed and stapled disk image")
         checksum = hashlib.sha256(self.dmg.read_bytes()).hexdigest()
         (self.directory / f"{self.dmg.name}.sha256").write_text(f"{checksum}  {self.dmg.name}\n")
-        (self.directory / f"{self.dmg.stem}.BUILD-INFO.txt").write_text("Elaris 0.1.0\n")
+        (self.directory / f"{self.dmg.stem}.BUILD-INFO.txt").write_text("Antheos 0.1.0\n")
         (self.directory / "SIGNING-INFO.txt").write_text(
             "Status: notarized\n"
             "Identity type: Developer ID Application\n"

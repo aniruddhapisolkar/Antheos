@@ -2,9 +2,9 @@
 
 #include <LibWebCommon/HTML/ActivateTab.h>
 
-namespace Elaris {
+namespace Antheos {
 
-// Private to Elaris's build of LibWebView. This value never crosses Ladybird IPC.
+// Private to Antheos's build of LibWebView. This value never crosses Ladybird IPC.
 inline constexpr auto peek_disposition = static_cast<Web::HTML::ActivateTab>(2);
 
-} // namespace Elaris
+} // namespace Antheos

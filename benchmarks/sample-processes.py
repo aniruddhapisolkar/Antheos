@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sample an Elaris process and its descendants using macOS/Linux ps."""
+"""Sample an Antheos process and its descendants using macOS/Linux ps."""
 
 import argparse
 import csv
@@ -42,7 +42,7 @@ def linux_memory(pid):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("pid", type=int, help="Elaris PID, excluding the launcher")
+    parser.add_argument("pid", type=int, help="Antheos PID, excluding the launcher")
     parser.add_argument("scenario", help="label for this measurement window")
     parser.add_argument("--samples", type=int, default=10)
     parser.add_argument("--interval", type=float, default=1)
@@ -67,11 +67,11 @@ def main():
         stamp = f"{time.time():.3f}"
         processes, children = snapshot()
         if args.pid not in processes:
-            parser.exit(1, f"Elaris process {args.pid} exited or was not found\n")
+            parser.exit(1, f"Antheos process {args.pid} exited or was not found\n")
         pending = [args.pid]
         while pending:
             pid = pending.pop()
-            role = "elaris" if pid == args.pid else "descendant"
+            role = "antheos" if pid == args.pid else "descendant"
             row = [stamp, args.scenario, role, pid, *processes[pid]]
             if args.linux_memory_detail:
                 row.extend(linux_memory(pid))

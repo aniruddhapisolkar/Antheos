@@ -3,8 +3,8 @@
 use super::{Browser, Error};
 use crate::engine::{Command, DownloadAction};
 use crate::tab::TabId;
-use elaris_core::address::url_for_address;
-use elaris_core::downloads::{
+use antheos_core::address::url_for_address;
+use antheos_core::downloads::{
     self, Download, DownloadId, Request as DownloadRequest, Status as DownloadStatus,
 };
 
@@ -297,7 +297,7 @@ impl Browser {
     pub(crate) fn clear_browsing_data(
         &self,
         since: Option<std::time::SystemTime>,
-        data: elaris::ladybird::BrowsingData,
+        data: antheos::ladybird::BrowsingData,
     ) {
         if data.download_history {
             self.remove_finished_downloads(since);

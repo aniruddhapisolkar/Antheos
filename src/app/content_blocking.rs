@@ -5,8 +5,8 @@
 use std::path::Path;
 
 use crate::engine::{Command, ContentBlockerListAction};
-use elaris_core::settings::SettingsChange;
-use elaris_ui::{FileDialogOptions, TextEdit, Tx};
+use antheos_core::settings::SettingsChange;
+use antheos_ui::{FileDialogOptions, TextEdit, Tx};
 
 use super::AppState;
 
@@ -42,7 +42,7 @@ impl AppState {
     pub(crate) fn add_content_blocker_subscription(&mut self, tx: &mut Tx) {
         let url = self.content_blocking_url.text.trim();
         if url.contains('\0')
-            || elaris_core::permissions::PermissionStore::origin(url).is_none()
+            || antheos_core::permissions::PermissionStore::origin(url).is_none()
             || url.chars().any(char::is_whitespace)
         {
             self.content_blocking_error =
@@ -115,7 +115,7 @@ impl AppState {
 
     pub(crate) fn save_custom_content_blocker_rules(&mut self, _tx: &mut Tx) {
         let filters = self.custom_content_blocker_filters.text.clone();
-        if filters.len() > elaris_core::settings::MAX_CUSTOM_CONTENT_BLOCKER_FILTERS_BYTES {
+        if filters.len() > antheos_core::settings::MAX_CUSTOM_CONTENT_BLOCKER_FILTERS_BYTES {
             self.content_blocking_error = Some("Custom filters must not exceed 4 MiB.".to_owned());
             return;
         }
@@ -125,7 +125,7 @@ impl AppState {
             return;
         }
         self.custom_filter_validation.request(filters, |filters| {
-            let result = elaris_core::settings::validate_content_blocker_rules(&filters);
+            let result = antheos_core::settings::validate_content_blocker_rules(&filters);
             (filters, result)
         });
     }
@@ -225,12 +225,12 @@ impl AppState {
 fn read_filter_file(path: &Path) -> Result<String, String> {
     let metadata =
         std::fs::metadata(path).map_err(|error| format!("Could not read filter list: {error}"))?;
-    if metadata.len() > elaris_core::settings::MAX_CONTENT_BLOCKER_LIST_BYTES {
+    if metadata.len() > antheos_core::settings::MAX_CONTENT_BLOCKER_LIST_BYTES {
         return Err("Filter lists must not exceed 64 MiB".to_owned());
     }
     let contents = std::fs::read_to_string(path)
         .map_err(|error| format!("Could not read filter list as UTF-8: {error}"))?;
-    if contents.len() as u64 > elaris_core::settings::MAX_CONTENT_BLOCKER_LIST_BYTES {
+    if contents.len() as u64 > antheos_core::settings::MAX_CONTENT_BLOCKER_LIST_BYTES {
         return Err("Filter lists must not exceed 64 MiB".to_owned());
     }
     if contents.contains('\0') {
@@ -246,7 +246,7 @@ fn load_filter_file(path: std::path::PathBuf) -> Result<(String, String), String
         .filter(|name| !name.is_empty())
         .unwrap_or_else(|| "Custom filter list".to_owned());
     let contents = read_filter_file(&path)?;
-    elaris_core::settings::validate_content_blocker_rules(&contents)
+    antheos_core::settings::validate_content_blocker_rules(&contents)
         .map_err(|error| format!("Invalid filter list: {error}"))?;
     Ok((name, contents))
 }
@@ -262,7 +262,7 @@ mod tests {
 
     fn test_file(contents: &[u8]) -> std::path::PathBuf {
         let path = std::env::temp_dir().join(format!(
-            "elaris-filter-{}-{}.txt",
+            "antheos-filter-{}-{}.txt",
             std::process::id(),
             NEXT_TEST_FILE.fetch_add(1, Ordering::Relaxed)
         ));

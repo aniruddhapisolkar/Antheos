@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Native macOS application menus, dispatched into Elaris's shared browser actions.
+//! Native macOS application menus, dispatched into Antheos's shared browser actions.
 
 mod construct;
 mod dispatch;
@@ -23,7 +23,7 @@ use crate::app::AppState;
 
 pub(crate) use self::construct::{apply_key_equivalents, install};
 pub(crate) use self::quit::{quit_cancelled, quit_window_approved};
-#[cfg_attr(elaris_ui = "linux", allow(unused_imports))]
+#[cfg_attr(antheos_ui = "linux", allow(unused_imports))]
 pub(crate) use self::window::refresh;
 pub(crate) use self::window::{register_window, set_active_window, unregister_window};
 
@@ -32,7 +32,7 @@ thread_local! {
     static MENU_TARGET: RefCell<Option<Retained<ProtocolObject<dyn NSMenuDelegate>>>> = const { RefCell::new(None) };
     static FULL_SCREEN_ITEM: RefCell<Option<Retained<NSMenuItem>>> = const { RefCell::new(None) };
     static MENU_STATE: RefCell<Option<MenuState>> = const { RefCell::new(None) };
-    static APP_HANDLES: RefCell<HashMap<u64, elaris_ui::AppHandle<AppState>>> = RefCell::new(HashMap::new());
+    static APP_HANDLES: RefCell<HashMap<u64, antheos_ui::AppHandle<AppState>>> = RefCell::new(HashMap::new());
     #[cfg(feature = "sparkle")]
     static ACTIVE_DOWNLOAD_COUNTS: RefCell<HashMap<u64, usize>> = RefCell::new(HashMap::new());
     static OPEN_TAB_COUNTS: RefCell<HashMap<u64, usize>> = RefCell::new(HashMap::new());

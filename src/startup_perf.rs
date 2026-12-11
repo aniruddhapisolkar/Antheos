@@ -34,11 +34,11 @@ static RECORDER: OnceLock<Option<Recorder>> = OnceLock::new();
 fn recorder() -> Option<&'static Recorder> {
     RECORDER
         .get_or_init(|| {
-            std::env::var_os("ELARIS_STARTUP_PERF")
+            std::env::var_os("ANTHEOS_STARTUP_PERF")
                 .filter(|value| value != "0")
                 .map(|_| Recorder {
                     started: Instant::now(),
-                    output: std::env::var_os("ELARIS_STARTUP_PERF_FILE").map(PathBuf::from),
+                    output: std::env::var_os("ANTHEOS_STARTUP_PERF_FILE").map(PathBuf::from),
                     samples: Mutex::default(),
                 })
         })
@@ -116,7 +116,7 @@ pub(crate) fn write_report() {
         }
     };
     if let Err(error) = result {
-        eprintln!("Elaris: cannot write startup timings: {error}");
+        eprintln!("Antheos: cannot write startup timings: {error}");
     }
 }
 
@@ -178,7 +178,7 @@ mod tests {
     #[test]
     fn startup_report_file_is_written_before_shutdown_returns() {
         let path = std::env::temp_dir().join(format!(
-            "elaris-startup-perf-{}-{}.csv",
+            "antheos-startup-perf-{}-{}.csv",
             std::process::id(),
             NEXT_TEST_FILE.fetch_add(1, Ordering::Relaxed)
         ));

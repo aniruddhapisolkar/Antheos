@@ -520,7 +520,7 @@ impl Browser {
         request: u64,
     ) -> Option<TabId> {
         if !self.tab(source).is_some_and(|tab| !tab.is_internal())
-            || elaris_core::internal::InternalRoute::is_internal_address(&url)
+            || antheos_core::internal::InternalRoute::is_internal_address(&url)
         {
             return None;
         }

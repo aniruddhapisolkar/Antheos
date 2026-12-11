@@ -2,7 +2,7 @@
 
 //! The Site Control Centre as a Rune popover below the URL bar.
 
-use elaris_ui::{Cx, El, el, icon};
+use antheos_ui::{Cx, El, el, icon};
 
 use super::content::shell;
 use super::{Panel, content};

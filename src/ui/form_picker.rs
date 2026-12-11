@@ -5,10 +5,10 @@ mod date;
 use std::path::PathBuf;
 
 use crate::ui::components::menu::{MenuItem, context_menu};
-use elaris::ladybird::{FormPicker, SelectRow};
-use elaris_ui::tok::{radius, space, type_};
-use elaris_ui::{El, FileDialogOptions, TextEdit, Tx, col, el, row, text, text_input};
-use elaris_ui_kit::{Button, ButtonVariant, Dialog};
+use antheos::ladybird::{FormPicker, SelectRow};
+use antheos_ui::tok::{radius, space, type_};
+use antheos_ui::{El, FileDialogOptions, TextEdit, Tx, col, el, row, text, text_input};
+use antheos_ui_kit::{Button, ButtonVariant, Dialog};
 
 use crate::app::AppState;
 use crate::browser::Polled;
@@ -98,7 +98,7 @@ fn choose_file(tx: &mut Tx, tab: TabId, request_id: u64, extensions: Vec<String>
         let path = match result {
             Ok(path) => path,
             Err(error) => {
-                eprintln!("Elaris: {error}");
+                eprintln!("Antheos: {error}");
                 None
             }
         };
@@ -309,7 +309,7 @@ fn multiple_files(
         .w_full()
         .gap(space::S1)
         .max_h(180.0)
-        .scroll(elaris_ui::ScrollSpec {
+        .scroll(antheos_ui::ScrollSpec {
             stick_bottom: false,
         });
     for (index, file) in active.files.iter().enumerate() {
@@ -395,7 +395,7 @@ fn multiple_files(
 }
 
 fn color_palette(value: &str, theme: &Theme) -> El {
-    let color = elaris_ui::color::hex(value.trim()).unwrap_or(theme.overlay_panel);
+    let color = antheos_ui::color::hex(value.trim()).unwrap_or(theme.overlay_panel);
     let preview = el()
         .key("page-picker-swatch")
         .w_full()
@@ -406,7 +406,7 @@ fn color_palette(value: &str, theme: &Theme) -> El {
         .a11y_hidden();
     let mut swatches = row().w_full().gap(space::S2);
     for hue in (0..360).step_by(30) {
-        let color = elaris_ui::oklch(0.68, 0.18, hue as f32);
+        let color = antheos_ui::oklch(0.68, 0.18, hue as f32);
         let hex = color.hex()[..7].to_owned();
         swatches = swatches.child(
             el().w(0.0)

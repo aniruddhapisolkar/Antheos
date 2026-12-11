@@ -3,7 +3,7 @@
 use super::*;
 use crate::engine::{TabUpdate, Update};
 use crate::tab::Tab;
-use elaris_ui::{Key as RuneKey, KeyEvent, Mods};
+use antheos_ui::{Key as RuneKey, KeyEvent, Mods};
 
 #[test]
 fn a_tab_opened_before_the_engine_opens_once_it_connects() {
@@ -713,7 +713,7 @@ fn live_document_survives_a_browser_transfer() {
     use crate::tab::TabSection;
     use std::time::{Duration, Instant};
 
-    let fixture = std::env::temp_dir().join(format!("elaris-transfer-{}", std::process::id()));
+    let fixture = std::env::temp_dir().join(format!("antheos-transfer-{}", std::process::id()));
     std::fs::create_dir_all(&fixture).unwrap();
     let page = fixture.join("transfer.html");
     std::fs::write(

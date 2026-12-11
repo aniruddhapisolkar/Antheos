@@ -6,7 +6,7 @@ mod tab;
 mod toolbar;
 mod widths;
 
-use elaris_ui::{Cx, El, Spring, Transition, col, el, row};
+use antheos_ui::{Cx, El, Spring, Transition, col, el, row};
 
 use super::downloads;
 use super::sidebar::drag::PreviewItem;
@@ -47,7 +47,7 @@ fn titlebar_row(key: &'static str, inset: f32, theme: &Theme) -> El {
             state.open_context_menu(None, press);
         });
     // macOS reserves the traffic lights' room; elsewhere the row starts at the sidebar padding.
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     if inset > 0.0 {
         return bar.child(header::window_controls(inset, theme));
     }
@@ -67,13 +67,13 @@ pub(super) fn view(
     } else {
         theme::TAB_REORDER_MOTION
     };
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     let inset = cx.titlebar_inset();
-    #[cfg(not(any(elaris_ui = "macos", elaris_ui = "linux")))]
+    #[cfg(not(any(antheos_ui = "macos", antheos_ui = "linux")))]
     let inset = 0.0;
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     let window_controls = header::linux_window_controls(state, theme);
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     let inset = (theme::ICON_BUTTON + theme::NAV_GAP) * window_controls.len() as f32;
     let mut strip = titlebar_row("horizontal-tab-strip", inset, theme).on_layout_tx(
         |state: &mut AppState, rect, tx| {
@@ -94,17 +94,17 @@ pub(super) fn view(
         let mut trailing = vec![new_tab_button(theme)];
         trailing.extend(super::bookmarks::expand_button(state, theme));
         trailing.extend(downloads::visible_trigger(state, theme));
-        #[cfg(elaris_ui = "linux")]
+        #[cfg(antheos_ui = "linux")]
         let trailing_button_count = trailing.len() + window_controls.len();
-        #[cfg(not(elaris_ui = "linux"))]
+        #[cfg(not(antheos_ui = "linux"))]
         let trailing_button_count = trailing.len();
-        #[cfg(not(elaris_ui = "linux"))]
+        #[cfg(not(antheos_ui = "linux"))]
         let leading_width = if inset > 0.0 {
             inset
         } else {
             theme::SIDEBAR_PADDING
         };
-        #[cfg(elaris_ui = "linux")]
+        #[cfg(antheos_ui = "linux")]
         let leading_width = theme::SIDEBAR_PADDING;
         let navigation_width = navigation.len() as f32 * (theme::ICON_BUTTON + theme::NAV_GAP);
         let trailing_width = trailing_button_count as f32 * (theme::ICON_BUTTON + theme::NAV_GAP)
@@ -143,7 +143,7 @@ pub(super) fn view(
         let full_width = state.settings.horizontal_address_bar_full_width;
         if full_width {
             top_row = top_row.child(address).children(trailing);
-            #[cfg(elaris_ui = "linux")]
+            #[cfg(antheos_ui = "linux")]
             {
                 top_row = top_row.children(window_controls);
             }
@@ -157,7 +157,7 @@ pub(super) fn view(
                         .window_drag(),
                 )
                 .children(trailing);
-            #[cfg(elaris_ui = "linux")]
+            #[cfg(antheos_ui = "linux")]
             {
                 top_row = top_row.children(window_controls);
             }
@@ -211,13 +211,13 @@ pub(super) fn view(
         cx.layout_size("window")
             .map_or(theme::WINDOW_MIN_SIZE.0, |size| size[0])
     });
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     let leading = inset.max(theme::SIDEBAR_PADDING);
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     let leading = inset + theme::SIDEBAR_PADDING;
     // Between the tabs' scroll area, the new tab button and the drag space, plus the one after
     // macOS's window controls.
-    let gaps = 2 + usize::from(cfg!(not(elaris_ui = "linux")) && inset > 0.0);
+    let gaps = 2 + usize::from(cfg!(not(antheos_ui = "linux")) && inset > 0.0);
     let viewport_width = strip_width
         - leading
         - theme::SIDEBAR_PADDING
@@ -389,7 +389,7 @@ pub(super) fn view(
             }),
     );
     strip = strip.children(trailing);
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     {
         strip = strip.children(window_controls);
     }

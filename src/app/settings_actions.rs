@@ -6,18 +6,18 @@ use crate::engine::{
     Command, PRIVATE_PERMISSION_KINDS, PrivateForceDarkChange, PrivatePermissionChange,
 };
 use crate::tab::TabId;
-use elaris_core::address::SearchEngine;
-use elaris_core::appearance::AccentColor;
-#[cfg(not(elaris_ui = "linux"))]
-use elaris_core::appearance::GlassStyle;
-use elaris_core::config::ConfigLoad;
-use elaris_core::internal::InternalPage;
-use elaris_core::permissions::{
+use antheos_core::address::SearchEngine;
+use antheos_core::appearance::AccentColor;
+#[cfg(not(antheos_ui = "linux"))]
+use antheos_core::appearance::GlassStyle;
+use antheos_core::config::ConfigLoad;
+use antheos_core::internal::InternalPage;
+use antheos_core::permissions::{
     AutoplayPolicy, PermissionDecision, PermissionKind, PermissionState, PermissionStore,
 };
-#[cfg(elaris_ui = "linux")]
-use elaris_core::settings::WindowDecorations;
-use elaris_core::settings::{
+#[cfg(antheos_ui = "linux")]
+use antheos_core::settings::WindowDecorations;
+use antheos_core::settings::{
     AddressBarPosition, ContentBlockList, DownloadDirectory, LAYOUT_PRESETS, LayoutPresetId,
     NewTabPosition, PageStyle, PinnedClose, Settings, SettingsChange, SidebarSide, SiteForceDark,
     StartupMode, TabLayout,
@@ -124,11 +124,11 @@ impl super::AppState {
     }
 
     /// Gives the interface the font settings name, once per change.
-    pub(crate) fn sync_font(&mut self, tx: &mut elaris_ui::Tx) -> bool {
+    pub(crate) fn sync_font(&mut self, tx: &mut antheos_ui::Tx) -> bool {
         if self.applied_font.as_deref() == Some(self.settings.font.as_str()) {
             return false;
         }
-        let default = elaris_core::settings::DEFAULT_FONT;
+        let default = antheos_core::settings::DEFAULT_FONT;
         let sans = if self.settings.font == default {
             default.to_owned()
         } else {
@@ -149,7 +149,7 @@ impl super::AppState {
     /// Opens or closes the font picker, clearing its search.
     pub(crate) fn toggle_font_picker(&mut self) {
         self.font_picker_open = !self.font_picker_open;
-        self.font_search = elaris_ui::TextEdit::default();
+        self.font_search = antheos_ui::TextEdit::default();
         if self.font_picker_open {
             super::fonts::scan();
             self.poll_installed_fonts();
@@ -174,7 +174,7 @@ impl super::AppState {
     pub(crate) fn font_choices(&self) -> Vec<String> {
         let needle = self.font_search.text.trim().to_lowercase();
         let current = self.settings.font.as_str();
-        let default = elaris_core::settings::DEFAULT_FONT;
+        let default = antheos_core::settings::DEFAULT_FONT;
         let matches = |family: &str| needle.is_empty() || contains_ignoring_case(family, &needle);
         let mut choices = vec![current.to_owned()];
         if default != current && matches(default) {
@@ -235,7 +235,7 @@ impl super::AppState {
 
     /// Saves the Linux window frame. The open windows keep theirs, so a change that would give a
     /// different frame asks for a restart.
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     pub(crate) fn set_window_decorations(&mut self, mode: WindowDecorations) {
         if self.settings.window_decorations == mode {
             return;
@@ -250,7 +250,7 @@ impl super::AppState {
     }
 
     /// Draws Linux page frames in Rune's window GPU path instead of a Wayland layer.
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     pub(crate) fn set_rune_compositor(&mut self, enabled: bool) {
         if self.settings.rune_compositor != enabled {
             self.settings.rune_compositor = enabled;
@@ -465,7 +465,7 @@ impl super::AppState {
         self.save_setting(SettingsChange::Startup(startup));
     }
 
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     pub(crate) fn set_show_dock_tag(&mut self, enabled: bool) {
         if self.settings.show_dock_tag == enabled {
             return;
@@ -476,7 +476,7 @@ impl super::AppState {
         self.save_setting(SettingsChange::ShowDockTag(enabled));
     }
 
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     pub(crate) fn set_glass_enabled(&mut self, enabled: bool) {
         if self.settings.glass_enabled == enabled {
             return;
@@ -485,7 +485,7 @@ impl super::AppState {
         self.save_setting(SettingsChange::GlassEnabled(enabled));
     }
 
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     pub(crate) fn set_glass_style(&mut self, style: GlassStyle) {
         if self.settings.glass_style == style {
             return;
@@ -494,7 +494,7 @@ impl super::AppState {
         self.save_setting(SettingsChange::GlassStyle(style));
     }
 
-    #[cfg(not(elaris_ui = "linux"))]
+    #[cfg(not(antheos_ui = "linux"))]
     pub(crate) fn set_tint_opacity(&mut self, opacity: u8) {
         let opacity = opacity.min(100);
         if self.settings.tint_opacity == opacity {
@@ -519,8 +519,8 @@ impl super::AppState {
             screen_anchor: None,
         });
         self.customize_color_input =
-            elaris_ui::TextEdit::new(self.settings.background_color.unwrap_or_default().hex());
-        #[cfg(elaris_ui = "macos")]
+            antheos_ui::TextEdit::new(self.settings.background_color.unwrap_or_default().hex());
+        #[cfg(antheos_ui = "macos")]
         crate::platform::macos::customize::claim(
             self.window_id,
             self.customize_color_input.text.clone(),
@@ -536,7 +536,7 @@ impl super::AppState {
         }
         // Only these settings change here: compare them, not a clone of every setting, as a
         // drag sends an edit each frame.
-        let watched = |settings: &elaris_core::settings::Settings| {
+        let watched = |settings: &antheos_core::settings::Settings| {
             (
                 settings.background_color,
                 settings.background_opacity,
@@ -586,7 +586,7 @@ impl super::AppState {
         self.save_setting(SettingsChange::KeepAwakeSites(sites));
     }
 
-    pub(crate) fn set_memory_saver(&mut self, mode: elaris_memory_saver::MemorySaver) {
+    pub(crate) fn set_memory_saver(&mut self, mode: antheos_memory_saver::MemorySaver) {
         if self.settings.memory_saver == mode {
             return;
         }
@@ -811,7 +811,7 @@ impl super::AppState {
             .config_file
             .as_deref()
             .ok_or_else(|| "Configuration file path is unavailable".to_owned())
-            .and_then(elaris_core::config::reset_settings);
+            .and_then(antheos_core::config::reset_settings);
         match result {
             Ok(()) => self.reload_configuration(),
             Err(error) => self.configuration_issue = Some(error),

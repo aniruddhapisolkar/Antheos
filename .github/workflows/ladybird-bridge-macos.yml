@@ -1,6 +1,6 @@
 name: Ladybird bridge (macOS)
 
-# Builds the engine and the Elaris bridge on macOS and runs the tests that need a real engine: the C++ smoke and
+# Builds the engine and the Antheos bridge on macOS and runs the tests that need a real engine: the C++ smoke and
 # engine, because the engine build is long.
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
       - "vendor/ladybird"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "tools/elaris_cli/**"
+      - "tools/antheos_cli/**"
       - ".github/workflows/ladybird-bridge-*.yml"
   push:
     branches: [main]
@@ -23,7 +23,7 @@ on:
       - "vendor/ladybird"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "tools/elaris_cli/**"
+      - "tools/antheos_cli/**"
       - ".github/workflows/ladybird-bridge-*.yml"
 
 permissions:
@@ -60,8 +60,8 @@ jobs:
             exit 1
           }
 
-      - name: Set up Elaris and Ladybird
-        run: ./elaris setup
+      - name: Set up Antheos and Ladybird
+        run: ./antheos setup
 
       - name: Identify the native cache toolchain
         id: cache-key
@@ -76,7 +76,7 @@ jobs:
           inputs="${{ hashFiles('vendor/ladybird/vcpkg.json', 'vendor/ladybird/vcpkg-configuration.json', 'vendor/ladybird/Meta/CMake/vcpkg/**') }}"
           echo "prefix=bridge-macos-v2-${RUNNER_ARCH}-${toolchain}-${inputs}" >> "$GITHUB_OUTPUT"
           echo "CCACHE_DIR=$GITHUB_WORKSPACE/.bridge-ccache" >> "$GITHUB_ENV"
-          # Resolve Rust tools the same way as ./elaris for every subsequent step.
+          # Resolve Rust tools the same way as ./antheos for every subsequent step.
           cargo_home="${CARGO_HOME:-${HOME:+$HOME/.cargo}}"
           if [ -n "$cargo_home" ] && [ -d "$cargo_home/bin" ]; then
             echo "$cargo_home/bin" >> "$GITHUB_PATH"
@@ -96,16 +96,16 @@ jobs:
           key: bridge-macos
           cache-on-failure: true
 
-      - name: Build Ladybird, the bridge and Elaris
+      - name: Build Ladybird, the bridge and Antheos
         id: build
         env:
           # Rust crates otherwise compile for the runner's own CPU, which ring (WebRTC) refuses when a runner's
           # virtualised CPU lacks features the baseline Apple CPU has. Releases are built this way too.
-          ELARIS_BASELINE_CPU: "1"
+          ANTHEOS_BASELINE_CPU: "1"
         run: |
           ccache --zero-stats
           # Leave memory headroom on the standard Apple Silicon runner.
-          ./elaris build --jobs 2
+          ./antheos build --jobs 2
           ccache --show-stats
 
       - name: Save Ladybird compiler and vcpkg archives
@@ -121,8 +121,8 @@ jobs:
         timeout-minutes: 15
         run: |
           cmake --build build/cpp-ladybird --parallel 2 --target \
-            elaris_ladybird_smoke elaris_ladybird_download_smoke elaris_ladybird_engine_features
-          ctest --test-dir build/cpp-ladybird --output-on-failure --timeout 180 --no-tests=error -R '^elaris_ladybird_(smoke|download_smoke|engine_features)$'
+            antheos_ladybird_smoke antheos_ladybird_download_smoke antheos_ladybird_engine_features
+          ctest --test-dir build/cpp-ladybird --output-on-failure --timeout 180 --no-tests=error -R '^antheos_ladybird_(smoke|download_smoke|engine_features)$'
 
       - name: Check the tests left no Ladybird helpers
         run: |

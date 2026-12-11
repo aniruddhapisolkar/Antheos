@@ -4,7 +4,7 @@
 //! first.
 
 use super::AppState;
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 use super::LinuxTitlebar;
 use super::history::HistoryPage;
 use super::registry::mark_private_window;
@@ -19,11 +19,11 @@ use crate::storage::Session;
 use crate::storage::Storage;
 use crate::ui::SidebarState;
 #[cfg(test)]
-use elaris_core::config::ConfigLoad;
-use elaris_core::internal::InternalPage;
-use elaris_core::permissions::PermissionStore;
-use elaris_core::settings::{Settings, StartupMode};
-use elaris_ui::TextEdit;
+use antheos_core::config::ConfigLoad;
+use antheos_core::internal::InternalPage;
+use antheos_core::permissions::PermissionStore;
+use antheos_core::settings::{Settings, StartupMode};
+use antheos_ui::TextEdit;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -78,7 +78,7 @@ impl AppState {
                         }
                         Err(error) => {
                             let message = format!("Cannot open browser storage: {error}");
-                            eprintln!("Elaris: {message}");
+                            eprintln!("Antheos: {message}");
                             (
                                 None,
                                 profile_dir,
@@ -92,7 +92,7 @@ impl AppState {
                 }
                 Err(error) => {
                     let message = format!("Cannot locate browser storage: {error}");
-                    eprintln!("Elaris: {message}");
+                    eprintln!("Antheos: {message}");
                     (None, None, None, None, Vec::new(), Some(message))
                 }
             };
@@ -135,11 +135,11 @@ impl AppState {
         #[cfg_attr(test, allow(unused_mut))]
         let mut download_directory_override = None;
         #[cfg(not(test))]
-        if let Some(path) = std::env::var_os("ELARIS_DOWNLOAD_DIR").map(PathBuf::from) {
+        if let Some(path) = std::env::var_os("ANTHEOS_DOWNLOAD_DIR").map(PathBuf::from) {
             if path.is_absolute() {
                 download_directory_override = Some(path);
             } else {
-                configuration_issue = Some("ELARIS_DOWNLOAD_DIR must be an absolute path".into());
+                configuration_issue = Some("ANTHEOS_DOWNLOAD_DIR must be an absolute path".into());
             }
         }
         let mut state = Self {
@@ -153,11 +153,11 @@ impl AppState {
             clear_data_pending: false,
             content_blocking_dialog: None,
             content_blocking_error: None,
-            filter_file_import: elaris_ui::Latest::default(),
+            filter_file_import: antheos_ui::Latest::default(),
             content_blocking_url: TextEdit::default(),
             custom_content_blocker_filters: TextEdit::default(),
             custom_content_blocker_lists: Vec::new(),
-            custom_filter_validation: elaris_ui::Latest::default(),
+            custom_filter_validation: antheos_ui::Latest::default(),
             find_open: false,
             tab_switcher: None,
             find_input: TextEdit::default(),
@@ -190,7 +190,7 @@ impl AppState {
             permission_store,
             page_menu: Default::default(),
             // `start_workers` gives it the window's waker.
-            images: elaris_ui::ImageCache::new(std::sync::Arc::new(|| {})),
+            images: antheos_ui::ImageCache::new(std::sync::Arc::new(|| {})),
             copying_image: None,
             form_picker: None,
             sidebar,
@@ -208,7 +208,7 @@ impl AppState {
             split_preview: None,
             pane_grip: None,
             pane_drag: None,
-            pane_drag_card: elaris_ui::Live::new([0.0, 0.0]),
+            pane_drag_card: antheos_ui::Live::new([0.0, 0.0]),
             split_selection: 0,
             tab_selection: Vec::new(),
             tab_drag: crate::ui::TabDragState::default(),
@@ -223,13 +223,13 @@ impl AppState {
             pinned_close_picker_open: false,
             sidebar_preview_shut: false,
             split_preview_shut: false,
-            #[cfg(elaris_ui = "linux")]
+            #[cfg(antheos_ui = "linux")]
             decorations_picker_open: false,
-            #[cfg(elaris_ui = "linux")]
+            #[cfg(antheos_ui = "linux")]
             restart_notice: false,
             #[cfg(target_os = "linux")]
             quit_confirmation: false,
-            #[cfg(elaris_ui = "linux")]
+            #[cfg(antheos_ui = "linux")]
             titlebar: LinuxTitlebar::default(),
             storage,
             workers_started: false,
@@ -239,7 +239,7 @@ impl AppState {
                 all(target_os = "macos", feature = "sparkle")
             ))]
             update_revision: 0,
-            update_outline_trim: elaris_ui::Live::new([0.0, 0.0]),
+            update_outline_trim: antheos_ui::Live::new([0.0, 0.0]),
             window_was_closed: false,
             pending_detach: false,
             merged_away: false,
@@ -436,14 +436,14 @@ fn resolve_paths() -> std::io::Result<storage::Paths> {
             .ancestors()
             .nth(3)
             .and_then(std::path::Path::file_name)
-            != Some(std::ffi::OsStr::new("Elaris Sparkle Fixture.app"))
+            != Some(std::ffi::OsStr::new("Antheos Sparkle Fixture.app"))
         {
             return Err(std::io::Error::other(
                 "Sparkle fixture requires an isolated application bundle",
             ));
         }
         storage::Paths::resolve_with(
-            elaris_core::paths::Platform::MacOs,
+            antheos_core::paths::Platform::MacOs,
             Some(&install_dir.join("profile")),
             None,
             None,

@@ -3,10 +3,10 @@
 //! The Task Manager: Ladybird's processes as its own Task Manager lists them, with the browser's
 //! processes first, then each site, then the spare processes kept ready for the next site.
 
-use elaris_core::processes::{self, Overview, Process, Site};
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{Align, Color, El, Key, Transition, col, el, icon, row, text, text_input};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_core::processes::{self, Overview, Process, Site};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{Align, Color, El, Key, Transition, col, el, icon, row, text, text_input};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
 use crate::tab::TabId;
@@ -163,7 +163,7 @@ fn tab_rows(
     overview: &Overview,
     query: &str,
     columns: Columns,
-    kit: &elaris_ui_kit::Kit,
+    kit: &antheos_ui_kit::Kit,
     theme: &Theme,
 ) -> Vec<El> {
     let query = query.trim().to_lowercase();
@@ -187,7 +187,7 @@ fn tab_rows(
                 if !reasons.is_empty() {
                     let reasons: Vec<_> = reasons.iter().map(|reason| reason.label()).collect();
                     format!("Kept awake: {}", reasons.join(", "))
-                } else if state.settings.memory_saver == elaris_memory_saver::MemorySaver::Off {
+                } else if state.settings.memory_saver == antheos_memory_saver::MemorySaver::Off {
                     String::new()
                 } else {
                     "Can hibernate".to_owned()
@@ -545,7 +545,7 @@ fn name_and_note(name: &str, note: &str, strong: bool, theme: &Theme) -> El {
         }))
 }
 
-fn process_icon(process: &Process) -> &'static elaris_ui::Icon {
+fn process_icon(process: &Process) -> &'static antheos_ui::Icon {
     match process.kind.as_str() {
         "Browser" | "UI" | "Hub" => &icons::SYSTEM,
         "WebContent" => &icons::PAGE,
@@ -553,7 +553,7 @@ fn process_icon(process: &Process) -> &'static elaris_ui::Icon {
     }
 }
 
-fn glyph(glyph: &'static elaris_ui::Icon, theme: &Theme) -> El {
+fn glyph(glyph: &'static antheos_ui::Icon, theme: &Theme) -> El {
     icon(glyph, theme::ICON).color(theme.icon).a11y_hidden()
 }
 

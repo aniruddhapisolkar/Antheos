@@ -2,7 +2,7 @@
 
 //! Suspends page rendering while a browser window is out of view.
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use super::AppState;
 

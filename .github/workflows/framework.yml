@@ -1,12 +1,12 @@
 name: Framework
 
-# Elaris UI framework compile checks. They run only when framework code, its vendored forks or the lockfile
+# Antheos UI framework compile checks. They run only when framework code, its vendored forks or the lockfile
 # change, so browser-only changes skip them. Slow framework tests have been removed to keep CI usage down.
 on:
   push:
     branches: [main]
     paths:
-      - "crates/elaris-ui*/**"
+      - "crates/antheos-ui*/**"
       - "crates/procwatch/**"
       - "vendor/**"
       - "Cargo.toml"
@@ -14,7 +14,7 @@ on:
       - ".github/workflows/framework.yml"
   pull_request:
     paths:
-      - "crates/elaris-ui*/**"
+      - "crates/antheos-ui*/**"
       - "crates/procwatch/**"
       - "vendor/**"
       - "Cargo.toml"

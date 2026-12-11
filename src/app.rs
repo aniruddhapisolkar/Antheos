@@ -23,11 +23,11 @@ use crate::tab::{Tab, TabId, TabSection};
 #[cfg(test)]
 use crate::ui::VIEWPORT;
 #[cfg(test)]
-use elaris_core::settings::StartupMode;
+use antheos_core::settings::StartupMode;
 #[cfg(test)]
-use elaris_ui::{Key, KeyEvent, Tx};
+use antheos_ui::{Key, KeyEvent, Tx};
 pub(crate) use history::HistoryConfirm;
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) use linux_frame::{LinuxDecorations, LinuxTitlebar};
 pub(crate) use mini::{MiniStart, is_mini_window, open_external_url, open_in_browser};
 use registry::WINDOW_REGISTRY;

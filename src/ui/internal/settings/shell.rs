@@ -3,8 +3,8 @@
 //! The Settings frame: a sidebar of search and categories beside the page, which scrolls on its
 //! own. In narrow panes the sidebar becomes a strip above the page.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, Key, ScrollSpec, col, icon, row, text, text_input};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, Key, ScrollSpec, col, icon, row, text, text_input};
 
 use crate::app::AppState;
 use crate::ui::components::widgets;

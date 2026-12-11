@@ -1,11 +1,11 @@
 # Native glass groups
 
 `Cx::native_glass_group` lays out keyed descendants under one native glass proximity container.
-On macOS 26 and later, Elaris hosts that subtree with public AppKit
+On macOS 26 and later, Antheos hosts that subtree with public AppKit
 `NSGlassEffectContainerView` and sets its `spacing` property from `GlassGroup::spacing`. Descendant
 `Cx::native_glass` surfaces remain independently keyed embedded surfaces; their existing Metal
 layers and `NSGlassEffectView`s are retained when the group is updated or membership changes.
-AppKit decides whether compatible glass views merge. Elaris only updates their committed and
+AppKit decides whether compatible glass views merge. Antheos only updates their committed and
 animated geometry. Descendant native controls share the group hierarchy for stacking and input
 routing, but their glass bezels do not merge through this container API.
 
@@ -35,8 +35,8 @@ same Rust state as controls outside a group.
 - The group container participates only in descendant glass composition. Arbitrary GPU surfaces,
   native controls, and nested groups are not merged by
   AppKit. Keep native glass surfaces unnested and avoid placing GPU siblings above their rectangles.
-- AppKit's SDK does not expose a separate glass morph API. Proximity merging is AppKit-owned; Elaris
+- AppKit's SDK does not expose a separate glass morph API. Proximity merging is AppKit-owned; Antheos
   does not draw connecting shapes or emulate material transitions.
 
-The showcase is `cargo run -p elaris-ui --example native_glass_groups`. Build a release binary with
-`cargo build --locked --release -p elaris-ui --example native_glass_groups`.
+The showcase is `cargo run -p antheos-ui --example native_glass_groups`. Build a release binary with
+`cargo build --locked --release -p antheos-ui --example native_glass_groups`.

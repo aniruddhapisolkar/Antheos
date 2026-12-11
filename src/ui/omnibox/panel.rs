@@ -8,8 +8,8 @@ use crate::app::AppState;
 use crate::omnibox::Scope;
 use crate::ui::components::frosted::Frosted;
 use crate::ui::theme::{self, Theme};
-use elaris_ui::tok::type_;
-use elaris_ui::{Cx, El, MotionSource, Transition, col, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Cx, El, MotionSource, Transition, col, row, text};
 
 pub(crate) fn view(
     state: &AppState,
@@ -54,7 +54,7 @@ pub(crate) fn view(
     let results_limit = available - theme::OMNIBOX_INPUT_HEIGHT - 2.0 * theme::OMNIBOX_PADDING;
     let results = results(state, &suggestions, theme, results_limit);
 
-    let native_glass = cfg!(elaris_ui = "macos")
+    let native_glass = cfg!(antheos_ui = "macos")
         && theme::glass(&state.settings)
         && !cx.system_reduced_transparency();
     let panel = surface_with_glass(state, theme, "omnibox-panel", reduced_motion, native_glass)
@@ -123,7 +123,7 @@ pub(in crate::ui) fn surface_with_glass(
         )
         .clip_rounded(radius)
         .token_motion(if reduced {
-            elaris_ui::Spring::NONE
+            antheos_ui::Spring::NONE
         } else {
             theme::OMNIBOX_MOTION
         })
@@ -201,7 +201,7 @@ fn scrim_with_vertical_alignment(
         .child(panel)
 }
 
-fn scrim_color(theme: &Theme, dim_factor: f32) -> elaris_ui::Color {
+fn scrim_color(theme: &Theme, dim_factor: f32) -> antheos_ui::Color {
     theme
         .overlay_scrim
         .alpha(theme.overlay_scrim.a * dim_factor.clamp(0.0, 1.0))
@@ -210,7 +210,7 @@ fn scrim_color(theme: &Theme, dim_factor: f32) -> elaris_ui::Color {
 /// Whether shared omnibox panels draw glass. Native glass is available only on macOS; elsewhere
 /// the solid theme surface keeps suggestions legible over web content.
 fn glass(state: &AppState) -> bool {
-    cfg!(elaris_ui = "macos") && theme::glass(&state.settings)
+    cfg!(antheos_ui = "macos") && theme::glass(&state.settings)
 }
 
 #[cfg(test)]
@@ -219,7 +219,7 @@ mod tests {
 
     #[test]
     fn native_glass_scrim_keeps_a_small_dismissal_cue_without_full_dimming() {
-        let theme = theme::for_settings(&elaris_core::settings::Settings::default(), false);
+        let theme = theme::for_settings(&antheos_core::settings::Settings::default(), false);
         let none = scrim_color(&theme, 0.0);
         let reduced = scrim_color(&theme, theme::NATIVE_GLASS_SCRIM_FACTOR);
         let existing = scrim_color(&theme, 1.0);

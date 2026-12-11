@@ -4,12 +4,12 @@
 
 use std::collections::{HashMap, HashSet};
 
-use elaris_ui::TextEdit;
+use antheos_ui::TextEdit;
 
 use crate::shortcuts::{self, Shortcut};
 use crate::tab::{Tab, TabId};
-use elaris_core::address::{self, Destination};
-use elaris_core::history::Entry as HistoryEntry;
+use antheos_core::address::{self, Destination};
+use antheos_core::history::Entry as HistoryEntry;
 
 const MAX_HISTORY_SUGGESTIONS: usize = 3;
 const MAX_BOOKMARK_SUGGESTIONS: usize = 3;

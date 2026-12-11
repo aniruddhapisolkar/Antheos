@@ -55,12 +55,12 @@ unsafe extern "C" fn refresh_from_menu(_: &AnyObject, _: Sel, _: &AnyObject) {
 }
 
 pub(super) fn menu_target_class() -> &'static AnyClass {
-    const NAME: &str = "ElarisApplicationMenuTarget";
+    const NAME: &str = "AntheosApplicationMenuTarget";
     if let Some(class) = AnyClass::get(NAME) {
         return class;
     }
     let mut builder = ClassBuilder::new(NAME, objc2_05::runtime::NSObject::class())
-        .expect("register Elaris menu target");
+        .expect("register Antheos menu target");
     if let Some(protocol) = AnyProtocol::get("NSMenuDelegate") {
         builder.add_protocol(protocol);
     }

@@ -8,7 +8,7 @@
 
 #include <string>
 
-namespace Elaris {
+namespace Antheos {
 
 enum class MediaCommand {
     Play,
@@ -35,4 +35,4 @@ class MediaControls {
     void* m_implementation;
 };
 
-} // namespace Elaris
+} // namespace Antheos

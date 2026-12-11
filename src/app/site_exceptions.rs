@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! The per-site settings Elaris has saved, as Settings lists them, and resetting one site's.
+//! The per-site settings Antheos has saved, as Settings lists them, and resetting one site's.
 //!
 //! The browser keeps them in three places: permissions and autoplay in the permission store, zoom
 //! by origin and force dark by host in the settings. This brings them together by host, and
@@ -8,8 +8,8 @@
 
 use std::collections::BTreeMap;
 
-use elaris_core::permissions::{PermissionState, PermissionStore};
-use elaris_core::settings::{Settings, SettingsChange, SiteForceDark};
+use antheos_core::permissions::{PermissionState, PermissionStore};
+use antheos_core::settings::{Settings, SettingsChange, SiteForceDark};
 
 /// One site's exceptions to the defaults, each a short phrase such as "Camera allowed".
 pub(crate) struct SiteExceptions {
@@ -110,7 +110,7 @@ impl super::AppState {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use elaris_core::permissions::{AutoplayPolicy, PermissionKind};
+    use antheos_core::permissions::{AutoplayPolicy, PermissionKind};
 
     #[test]
     fn exceptions_from_every_store_group_under_one_host() {

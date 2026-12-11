@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
-use elaris_core::history::{Entry, History};
+use antheos_core::history::{Entry, History};
 
 use super::history::HistoryEvent;
 
@@ -42,13 +42,13 @@ pub(super) fn publish_history(shared: &SharedHistory, event: HistoryEvent) {
 
 pub(super) fn refresh_history(history: &History, shared: &SharedHistory) {
     let recent = history.recent(HISTORY_CACHE_LIMIT).unwrap_or_else(|error| {
-        eprintln!("Elaris: cannot read recent history: {error}");
+        eprintln!("Antheos: cannot read recent history: {error}");
         Vec::new()
     });
     let frequent = history
         .frequent(HISTORY_CACHE_LIMIT)
         .unwrap_or_else(|error| {
-            eprintln!("Elaris: cannot read frequent history: {error}");
+            eprintln!("Antheos: cannot read frequent history: {error}");
             Vec::new()
         });
     let queries: Vec<String> = shared
@@ -65,7 +65,7 @@ pub(super) fn refresh_history(history: &History, shared: &SharedHistory) {
             let matches = history
                 .search(&query, HISTORY_CACHE_LIMIT)
                 .unwrap_or_else(|error| {
-                    eprintln!("Elaris: cannot search history: {error}");
+                    eprintln!("Antheos: cannot search history: {error}");
                     Vec::new()
                 });
             (query, matches)

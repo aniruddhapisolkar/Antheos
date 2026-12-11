@@ -2,7 +2,7 @@
 
 //! Shared hover tracking for tabs and sidebar items.
 
-use elaris_ui::{El, MotionSource, Tx};
+use antheos_ui::{El, MotionSource, Tx};
 
 use crate::app::AppState;
 

@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tools.elaris_cli import project, release_app, release_engine
+from tools.antheos_cli import project, release_app, release_engine
 
 ENGINE_KEY = "release-engine-v1-" + "a" * 64
 APP_KEY = "release-app-v1-" + "b" * 64
@@ -23,7 +23,7 @@ class ExactReleaseApp(unittest.TestCase):
         self.root = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         self.cargo = self.root / "cargo"
         self.cargo.mkdir()
-        self.binary = self.root / "target/release/elaris"
+        self.binary = self.root / "target/release/antheos"
         self.binary.parent.mkdir(parents=True)
         self.libs = self.root / "cpp/lib"
         self.libs.mkdir(parents=True)
@@ -35,11 +35,11 @@ class ExactReleaseApp(unittest.TestCase):
         stack.enter_context(patch.object(release_app.sys, "platform", "linux"))
         stack.enter_context(patch.object(release_engine.platform, "machine", return_value="x86_64"))
         self.create_binary(ELF)
-        self.bridge = self.libs / "libelaris_ladybird.so"
+        self.bridge = self.libs / "libantheos_ladybird.so"
         self.bridge.write_bytes(b"native bridge")
 
     def create_binary(self, header):
-        self.binary.write_bytes(header + b"elaris")
+        self.binary.write_bytes(header + b"antheos")
         self.binary.chmod(0o755)
 
     def test_key_includes_embedded_revision_channel_toolchain_and_cargo_config(self):
@@ -57,7 +57,7 @@ class ExactReleaseApp(unittest.TestCase):
             initial = release_app.key(ENGINE_KEY, "alpha")
             self.assertEqual(initial, release_app.key(ENGINE_KEY, "alpha"))
             self.assertNotEqual(initial, release_app.key(ENGINE_KEY, "canary"))
-            with patch.dict(os.environ, {"ELARIS_CLERK_CLIENT_ID": "different-public-client"}):
+            with patch.dict(os.environ, {"ANTHEOS_CLERK_CLIENT_ID": "different-public-client"}):
                 self.assertNotEqual(initial, release_app.key(ENGINE_KEY, "alpha"))
             self.assertNotEqual(initial, release_app.key(ENGINE_KEY[:-1] + "0", "alpha"))
             commit = "d" * 40
@@ -79,7 +79,7 @@ class ExactReleaseApp(unittest.TestCase):
             ("linux", ELF, "so", MACH), ("darwin", MACH, "dylib", ELF),
         ):
             with self.subTest(host=host), patch.object(release_app.sys, "platform", host):
-                bridge = self.libs / f"libelaris_ladybird.{suffix}"
+                bridge = self.libs / f"libantheos_ladybird.{suffix}"
                 bridge.write_bytes(b"original bridge")
                 self.create_binary(header)
                 manifest = release_app.export(self.binary, APP_KEY)

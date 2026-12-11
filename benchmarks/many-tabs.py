@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Measure Elaris with many real tabs open, on Linux under Hyprland.
+"""Measure Antheos with many real tabs open, on Linux under Hyprland.
 
 The run restores a saved session of real sites into a fresh profile, loads every tab, then
 measures each phase: idle, switching tabs, scrolling a heavy page, toggling the sidebar,
 playing a video, and keeping it playing behind another tab. The window opens hidden on a
 special workspace and keys go straight to it, so the screen, cursor and focus stay untouched.
-Hyprland sends a hidden window no frame callbacks, and Elaris handles input only on a frame, so
+Hyprland sends a hidden window no frame callbacks, and Antheos handles input only on a frame, so
 for the run the window gets the `render_unfocused` rule and `misc:render_unfocused_fps` is
 raised to 60. Both are put back at the end.
 
@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 
 TICKS = os.sysconf("SC_CLK_TCK")
-RULE = "elaris-perf-hidden"
+RULE = "antheos-perf-hidden"
 
 
 def hyprctl(*args):
@@ -66,7 +66,7 @@ def descendants(root):
 
 def group(pid, root):
     if pid == root:
-        return "elaris"
+        return "antheos"
     try:
         name = Path(f"/proc/{pid}/comm").read_text().strip()
     except OSError:
@@ -136,7 +136,7 @@ class Run:
         hyprctl(
             "eval",
             f'hl.window_rule({{ name = "{RULE}", enabled = {lua(enabled)}, '
-            'match = { class = "^org\\\\.elarisbrowser\\\\.Elaris$" }, '
+            'match = { class = "^io\\\\.github\\\\.aniruddhapisolkar\\\\.Antheos$" }, '
             'workspace = "special:agent silent", no_initial_focus = true, '
             "focus_on_activate = false, render_unfocused = true })",
         )
@@ -174,8 +174,8 @@ class Run:
         if "special:agent" in self.special_shown():
             raise RuntimeError("special:agent is open on a monitor; close it first")
         env = {
-            "ELARIS_DATA_DIR": self.out / "data",
-            "ELARIS_LADYBIRD_PROFILE_DIR": self.out / "ladybird",
+            "ANTHEOS_DATA_DIR": self.out / "data",
+            "ANTHEOS_LADYBIRD_PROFILE_DIR": self.out / "ladybird",
             "LD_LIBRARY_PATH": self.args.library_path,
         }
         exports = " ".join(
@@ -197,7 +197,7 @@ class Run:
                 break
             time.sleep(0.1)
         else:
-            raise RuntimeError("Elaris did not start")
+            raise RuntimeError("Antheos did not start")
         for _ in range(300):
             clients = json.loads(hyprctl("clients", "-j"))
             mine = [client for client in clients if client["pid"] == self.pid]
@@ -209,10 +209,10 @@ class Run:
                     not workspace.startswith("special:")
                     or workspace in self.special_shown()
                 ):
-                    raise RuntimeError("Elaris window is visible; stopping")
+                    raise RuntimeError("Antheos window is visible; stopping")
                 return
             time.sleep(0.1)
-        raise RuntimeError("Elaris window did not appear")
+        raise RuntimeError("Antheos window did not appear")
 
     def stop(self):
         if self.pid is None:
@@ -389,7 +389,7 @@ class Run:
             name: round(value / TICKS / elapsed * 100, 1)
             for name, value in busy_threads.items()
         }
-        self.phases[phase]["elaris_threads"] = {
+        self.phases[phase]["antheos_threads"] = {
             name: value
             for name, value in sorted(threads.items(), key=lambda item: -item[1])
             if value >= 0.5
@@ -533,7 +533,7 @@ class Run:
 def main():
     here = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--binary", required=True, help="the elaris executable")
+    parser.add_argument("--binary", required=True, help="the antheos executable")
     parser.add_argument(
         "--library-path", default="", help="LD_LIBRARY_PATH for the engine"
     )
@@ -564,7 +564,7 @@ def main():
     parser.add_argument("--video-wait", type=float, default=20)
     parser.add_argument("--video", type=float, default=30)
     args = parser.parse_args()
-    # Hyprland starts Elaris in its own working directory, so relative paths must not reach it.
+    # Hyprland starts Antheos in its own working directory, so relative paths must not reach it.
     if "/" in args.binary:
         args.binary = os.path.abspath(args.binary)
     args.out = os.path.abspath(args.out)

@@ -1,0 +1,11 @@
+--- a/Libraries/LibWebView/PlatformAuthenticatorBackendMacOS.mm
++++ b/Libraries/LibWebView/PlatformAuthenticatorBackendMacOS.mm
+@@ -21,7 +21,7 @@
+ //        use to the verification of the user, and in the Secure Enclave where there is one. The browser process then
+ //        signs through the keychain and never holds the bytes of a private key. This needs the data protection
+ //        keychain, which a build has only when it is signed with the entitlements for it.
+-static NSString* const s_keychain_service = @"Ladybird Passkeys";
++static NSString* const s_keychain_service = @"io.github.aniruddhapisolkar.Antheos.passkeys";
+
+ static NSString* ns_string(StringView string)
+ {

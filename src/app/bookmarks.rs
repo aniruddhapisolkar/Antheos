@@ -7,13 +7,13 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use elaris_ui::{TextEdit, Tx};
+use antheos_ui::{TextEdit, Tx};
 
 use super::AppState;
 use crate::browser::Polled;
 use crate::tab::{TabId, TabSection};
-use elaris_core::bookmarks::{Bookmark, BookmarkId, Bookmarks, Error, Favicon};
-use elaris_core::internal::InternalPage;
+use antheos_core::bookmarks::{Bookmark, BookmarkId, Bookmarks, Error, Favicon};
+use antheos_core::internal::InternalPage;
 
 pub(crate) type SharedBookmarks = Arc<BookmarkList>;
 
@@ -54,14 +54,14 @@ pub(crate) struct BookmarksState {
     /// The bookmark whose More menu is open on the bookmarks page.
     pub(crate) row_menu: Option<BookmarkId>,
     /// A bookmark bar item's context menu and the point where it was opened.
-    pub(crate) bar_menu: Option<(Option<BookmarkId>, elaris_ui::PointerPress)>,
+    pub(crate) bar_menu: Option<(Option<BookmarkId>, antheos_ui::PointerPress)>,
     pub(crate) page: Page,
     /// Why the last change could not be made.
     pub(crate) error: Option<String>,
     /// Pages fetched this run for their title and icon, which are never fetched again.
     fetched: std::collections::HashSet<String>,
     /// Icons as the interface draws them, by bookmark, with the hash of the pixels they show.
-    icons: std::cell::RefCell<std::collections::HashMap<BookmarkId, (u64, elaris_ui::Pixels)>>,
+    icons: std::cell::RefCell<std::collections::HashMap<BookmarkId, (u64, antheos_ui::Pixels)>>,
 }
 
 /// Where to render the bookmark editor, independent of the active page.
@@ -369,7 +369,7 @@ impl AppState {
                     && let Some(storage) = &self.storage
                     && let Err(error) = storage.save_bookmark_details(bookmarks.encode_toml())
                 {
-                    eprintln!("Elaris: {error}");
+                    eprintln!("Antheos: {error}");
                 }
             }
             if changed {
@@ -411,7 +411,7 @@ impl AppState {
         }
         let on_page = self.browser.active_tab().is_some_and(|tab| {
             tab.internal
-                == Some(elaris_core::internal::InternalRoute::Page(
+                == Some(antheos_core::internal::InternalRoute::Page(
                     InternalPage::Bookmarks,
                 ))
         });
@@ -433,7 +433,7 @@ impl AppState {
     }
 
     /// A bookmark's icon as the interface draws it, made once per icon.
-    pub(crate) fn bookmark_icon(&self, bookmark: &Bookmark) -> Option<elaris_ui::Pixels> {
+    pub(crate) fn bookmark_icon(&self, bookmark: &Bookmark) -> Option<antheos_ui::Pixels> {
         use std::hash::{Hash, Hasher};
         let favicon = bookmark.favicon.as_ref()?;
         let mut hasher = std::collections::hash_map::DefaultHasher::new();
@@ -445,7 +445,7 @@ impl AppState {
         {
             return Some(pixels.clone());
         }
-        let pixels = elaris_ui::Pixels::new();
+        let pixels = antheos_ui::Pixels::new();
         pixels.set(favicon.width, favicon.height, favicon.rgba.clone());
         icons.insert(bookmark.id, (hash, pixels.clone()));
         Some(pixels)
@@ -680,7 +680,7 @@ impl AppState {
     }
 
     fn navigate_to(&mut self, tab: TabId, url: &str) -> Result<(), crate::browser::Error> {
-        if let Some(route) = elaris_core::internal::InternalRoute::parse(url) {
+        if let Some(route) = antheos_core::internal::InternalRoute::parse(url) {
             return self.browser.navigate_internal(tab, route);
         }
         self.browser.navigate(tab, url)

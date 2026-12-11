@@ -2,14 +2,14 @@
 
 //! Linux window frame and titlebar: who draws the frame, and when the toolbar is revealed.
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 #[cfg(not(test))]
 use crate::storage;
-#[cfg(elaris_ui = "linux")]
-use elaris_core::settings::WindowDecorations;
+#[cfg(antheos_ui = "linux")]
+use antheos_core::settings::WindowDecorations;
 
 /// How the Linux toolbar stays visible while browsing.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum LinuxTitlebarMode {
     /// Reveal the toolbar while the pointer is in the window's top band.
@@ -19,14 +19,14 @@ pub(crate) enum LinuxTitlebarMode {
     Always,
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 impl LinuxTitlebarMode {
     fn from_environment() -> Self {
         // With a system frame there is no edge to reveal from, so the toolbar stays put.
         if LinuxDecorations::current() == LinuxDecorations::System {
             return Self::Always;
         }
-        match std::env::var("ELARIS_LINUX_TITLEBAR") {
+        match std::env::var("ANTHEOS_LINUX_TITLEBAR") {
             Ok(mode) if mode.eq_ignore_ascii_case("always") => Self::Always,
             _ => Self::Hover,
         }
@@ -34,23 +34,23 @@ impl LinuxTitlebarMode {
 }
 
 /// Who draws the Linux window frame and its controls.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum LinuxDecorations {
     /// The compositor's frame, or none at all on tiling window managers.
     System,
-    /// A borderless window with Elaris's own controls.
-    Elaris,
+    /// A borderless window with Antheos's own controls.
+    Antheos,
 }
 
 /// The frame saved in config.toml. The first window opens before storage loads, so this reads
 /// the file directly.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 fn saved_window_decorations() -> WindowDecorations {
     #[cfg(not(test))]
     if let Ok(paths) = storage::Paths::resolve()
         && let Ok(contents) = std::fs::read_to_string(&paths.config_file)
-        && let Ok(load) = elaris_core::config::parse(&contents)
+        && let Ok(load) = antheos_core::config::parse(&contents)
     {
         return load.settings.window_decorations;
     }
@@ -58,7 +58,7 @@ fn saved_window_decorations() -> WindowDecorations {
 }
 
 /// Desktops that tile windows and draw no titlebar, where custom window controls only get in the way.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 const TILING_DESKTOPS: &[&str] = &[
     "sway",
     "hyprland",
@@ -76,7 +76,7 @@ const TILING_DESKTOPS: &[&str] = &[
     "cosmic",
 ];
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 impl LinuxDecorations {
     /// The mode for this process, chosen once since a window's frame is fixed when it opens.
     pub(crate) fn current() -> Self {
@@ -91,9 +91,9 @@ impl LinuxDecorations {
         })
     }
 
-    /// The `ELARIS_LINUX_DECORATIONS` choice, which wins over the saved setting.
+    /// The `ANTHEOS_LINUX_DECORATIONS` choice, which wins over the saved setting.
     pub(crate) fn override_setting() -> Option<WindowDecorations> {
-        WindowDecorations::from_config_key(&std::env::var("ELARIS_LINUX_DECORATIONS").ok()?)
+        WindowDecorations::from_config_key(&std::env::var("ANTHEOS_LINUX_DECORATIONS").ok()?)
     }
 
     /// The mode `setting` would give on this desktop.
@@ -109,7 +109,7 @@ impl LinuxDecorations {
     fn resolve(setting: WindowDecorations, current: Option<&str>, session: Option<&str>) -> Self {
         match setting {
             WindowDecorations::System => return Self::System,
-            WindowDecorations::Elaris => return Self::Elaris,
+            WindowDecorations::Antheos => return Self::Antheos,
             WindowDecorations::Auto => {}
         }
         let tiling = [current, session]
@@ -121,19 +121,19 @@ impl LinuxDecorations {
                     .iter()
                     .any(|tiling| desktop.eq_ignore_ascii_case(tiling))
             });
-        if tiling { Self::System } else { Self::Elaris }
+        if tiling { Self::System } else { Self::Antheos }
     }
 }
 
 /// Linux titlebar visibility and its current pointer state.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 pub(crate) struct LinuxTitlebar {
     mode: LinuxTitlebarMode,
     top_hovered: bool,
     toolbar_hovered: bool,
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 impl Default for LinuxTitlebar {
     fn default() -> Self {
         Self {
@@ -144,7 +144,7 @@ impl Default for LinuxTitlebar {
     }
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 impl LinuxTitlebar {
     #[cfg(test)]
     pub(in crate::app) fn hover_for_tests() -> Self {
@@ -190,10 +190,10 @@ impl LinuxTitlebar {
     }
 }
 
-#[cfg(all(test, elaris_ui = "linux"))]
+#[cfg(all(test, antheos_ui = "linux"))]
 mod linux_decorations_tests {
     use super::LinuxDecorations;
-    use elaris_core::settings::WindowDecorations::{Auto, Elaris, System};
+    use antheos_core::settings::WindowDecorations::{Antheos, Auto, System};
 
     #[test]
     fn explicit_setting_wins() {
@@ -202,8 +202,8 @@ mod linux_decorations_tests {
             LinuxDecorations::System
         );
         assert_eq!(
-            LinuxDecorations::resolve(Elaris, Some("sway"), None),
-            LinuxDecorations::Elaris
+            LinuxDecorations::resolve(Antheos, Some("sway"), None),
+            LinuxDecorations::Antheos
         );
     }
 
@@ -219,11 +219,11 @@ mod linux_decorations_tests {
         );
         assert_eq!(
             LinuxDecorations::resolve(Auto, Some("KDE"), None),
-            LinuxDecorations::Elaris
+            LinuxDecorations::Antheos
         );
         assert_eq!(
             LinuxDecorations::resolve(Auto, None, None),
-            LinuxDecorations::Elaris
+            LinuxDecorations::Antheos
         );
     }
 }

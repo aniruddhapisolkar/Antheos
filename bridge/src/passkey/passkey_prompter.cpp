@@ -3,7 +3,7 @@
 #include <AK/JsonArray.h>
 #include <AK/StringBuilder.h>
 
-namespace Elaris {
+namespace Antheos {
 
 using namespace WebView;
 
@@ -267,4 +267,4 @@ bool PasskeyPrompter::is_open(uint64_t id, Kind kind) const {
     return m_step && m_step->id == id && m_step->kind == kind;
 }
 
-} // namespace Elaris
+} // namespace Antheos

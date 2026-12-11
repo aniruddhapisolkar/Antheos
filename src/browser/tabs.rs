@@ -5,7 +5,7 @@
 use super::Browser;
 use super::Error;
 use crate::tab::{Tab, TabId, TabSection};
-use elaris_core::internal::{InternalPage, InternalRoute};
+use antheos_core::internal::{InternalPage, InternalRoute};
 
 pub(super) fn section_rank(section: TabSection) -> usize {
     match section {
@@ -51,7 +51,7 @@ impl Browser {
     pub(crate) fn restore_favicon(&mut self, id: TabId, width: u32, height: u32, rgba: Vec<u8>) {
         let Some(tab) = self.tab_mut(id) else { return };
         tab.update(crate::engine::TabUpdate::Favicon(Some(
-            elaris::ladybird::Favicon {
+            antheos::ladybird::Favicon {
                 width,
                 height,
                 rgba,

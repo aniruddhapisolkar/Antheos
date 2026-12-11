@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::{radius, space, type_};
-use elaris_ui::{Anim, Curve, Cx, El, SurfaceFit, Transition, col, el, icon, row, text};
+use antheos_ui::tok::{radius, space, type_};
+use antheos_ui::{Anim, Curve, Cx, El, SurfaceFit, Transition, col, el, icon, row, text};
 
 use super::sidebar::hover::{self, FADE_DURATION};
 use super::{icons, theme::Theme};
 use crate::app::AppState;
 use crate::engine::THUMBNAIL_ASPECT;
 use crate::tab::{Tab, TabSection};
-use elaris_core::address::host_for_address;
-use elaris_core::internal::{InternalPage, InternalRoute};
+use antheos_core::address::host_for_address;
+use antheos_core::internal::{InternalPage, InternalRoute};
 
 const WIDTH: f32 = 266.0;
 const MIN_WIDTH: f32 = 250.0;
@@ -189,7 +189,7 @@ pub(super) fn view(
                     .opacity_motion(if reduced {
                         Anim::INSTANT
                     } else {
-                        Anim::new(Curve::tween(FADE_DURATION, elaris_ui::Easing::EASE_OUT))
+                        Anim::new(Curve::tween(FADE_DURATION, antheos_ui::Easing::EASE_OUT))
                     })
                     .transition(reveal(reduced))
                     .child(
@@ -227,7 +227,7 @@ pub(super) fn view(
 
 /// Whether the tab hibernates, or why it stays awake.
 fn memory_status(state: &AppState, tab: &Tab, theme: &Theme) -> Option<El> {
-    if state.settings.memory_saver == elaris_memory_saver::MemorySaver::Off && !tab.asleep {
+    if state.settings.memory_saver == antheos_memory_saver::MemorySaver::Off && !tab.asleep {
         return None;
     }
     let status = if tab.asleep {
@@ -259,7 +259,7 @@ fn memory_status(state: &AppState, tab: &Tab, theme: &Theme) -> Option<El> {
 
 #[cfg(test)]
 mod tests {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     use super::*;
     use crate::tab::TabId;
@@ -268,7 +268,7 @@ mod tests {
         let mut state = AppState::new(Some("one.example"));
         let regular = state.browser.active_tab().unwrap().id();
         let second = state.browser.open_tab("two.example").unwrap();
-        let favourite = state.browser.open_tab("elaris://settings").unwrap();
+        let favourite = state.browser.open_tab("antheos://settings").unwrap();
         state
             .browser
             .move_tab_to(favourite, TabSection::Favourite, 0)
@@ -301,7 +301,7 @@ mod tests {
     fn horizontal_preview_anchors_below_a_tab_and_honours_reduced_motion() {
         let (mut runtime, [_, second, _]) = runtime(true);
         runtime.update(|state, _| {
-            state.set_tab_layout(elaris_core::settings::TabLayout::Horizontal);
+            state.set_tab_layout(antheos_core::settings::TabLayout::Horizontal);
         });
         runtime.frame(1.0);
         hover(&mut runtime, second, "horizontal-tab", 0.0);
@@ -347,7 +347,7 @@ mod tests {
         let native = runtime.state.browser.tab(favourite).unwrap();
         assert_eq!(
             (native.label(), address(native)),
-            ("Settings", "elaris://settings")
+            ("Settings", "antheos://settings")
         );
         assert!(runtime.state.browser.thumbnail(favourite).is_none());
         assert_eq!(runtime.state.browser.active_tab().unwrap().id(), regular);

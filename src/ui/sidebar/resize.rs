@@ -4,7 +4,7 @@
 //! resistance, as a scroll view does at its ends, and on release it springs back within them.
 use crate::platform::haptics::{self, Haptic};
 
-use elaris_ui::{Animated, Cursor, El, Tx, VelocityTracker, el};
+use antheos_ui::{Animated, Cursor, El, Tx, VelocityTracker, el};
 
 use crate::app::AppState;
 use crate::ui::theme;
@@ -12,7 +12,7 @@ use crate::ui::theme;
 #[derive(Default)]
 pub(super) struct ResizeMotion {
     samples: VelocityTracker<f32>,
-    input_origin: Option<elaris_ui::time::Instant>,
+    input_origin: Option<antheos_ui::time::Instant>,
     clock_origin: f64,
     spring: Option<Animated<f32>>,
     outside_limits: bool,
@@ -82,14 +82,14 @@ pub(crate) fn handle(state: &AppState, window_width: f32) -> El {
         .label("Resize sidebar")
         .on_drag(move |state: &mut AppState, drag, tx| match drag.phase {
             // The width at the press, kept for the gesture.
-            elaris_ui::Phase::Down => {
+            antheos_ui::Phase::Down => {
                 let motion = &mut state.sidebar.resize_motion;
                 motion.input_origin = tx.input_time();
                 motion.clock_origin = tx.clock();
                 motion.begin(state.sidebar.width, 0.0);
                 drag.data = state.sidebar.width;
             }
-            elaris_ui::Phase::Move => {
+            antheos_ui::Phase::Move => {
                 let width = stretched(drag.data + grow * drag.dx);
                 let motion = &mut state.sidebar.resize_motion;
                 motion.samples.add(motion.input_seconds(tx), width);
@@ -100,7 +100,7 @@ pub(crate) fn handle(state: &AppState, window_width: f32) -> El {
                 motion.outside_limits = outside_limits;
                 state.sidebar.width = width;
             }
-            elaris_ui::Phase::Up => {
+            antheos_ui::Phase::Up => {
                 if drag.cancelled() {
                     state.sidebar.width = settled(drag.data);
                     return;
@@ -144,7 +144,7 @@ pub(crate) fn settle(state: &mut AppState, tx: &mut Tx) -> bool {
 /// them only part of the way, less the further it is pulled.
 pub(crate) fn stretched(wanted: f32) -> f32 {
     let (min, max) = (theme::SIDEBAR_MIN_WIDTH, theme::SIDEBAR_MAX_WIDTH);
-    elaris_ui::rubber_band_clamp(wanted, min, max, theme::RUBBER_BAND_REACH)
+    antheos_ui::rubber_band_clamp(wanted, min, max, theme::RUBBER_BAND_REACH)
 }
 
 /// The width the sidebar keeps once released at `wanted`.

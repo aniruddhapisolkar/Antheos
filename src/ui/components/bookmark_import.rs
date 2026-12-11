@@ -3,10 +3,10 @@
 //! The pieces of the bookmark import offer, shared by Settings and any first-run screen: one
 //! control per browser, and the line saying how the last attempt went.
 
-use elaris_bookmark_import::Source;
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, col, el, text};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_bookmark_import::Source;
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, col, el, text};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
 use crate::ui::internal::PageContext;

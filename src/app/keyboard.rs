@@ -3,12 +3,12 @@
 //! Rebinding keyboard shortcuts from Settings: which action is listening for its new chord, and
 //! saving what it hears to `[keybindings]`.
 
-use elaris_ui::{Key, KeyEvent};
+use antheos_ui::{Key, KeyEvent};
 
 use super::AppState;
 use crate::shortcuts::{self, Shortcut};
-use elaris_core::keybindings::{self, Chord, KeyBindings};
-use elaris_core::settings::SettingsChange;
+use antheos_core::keybindings::{self, Chord, KeyBindings};
+use antheos_core::settings::SettingsChange;
 
 #[derive(Default)]
 pub(crate) struct ShortcutRecorder {

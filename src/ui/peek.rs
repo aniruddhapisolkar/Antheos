@@ -7,8 +7,8 @@ mod input;
 #[cfg(test)]
 mod tests;
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Anim, El, Spring, SpringPair, Transition, col, el, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Anim, El, Spring, SpringPair, Transition, col, el, text};
 
 use crate::app::AppState;
 use crate::browser::peek::{self, Destination};

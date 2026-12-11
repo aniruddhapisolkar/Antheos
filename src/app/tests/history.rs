@@ -2,16 +2,16 @@
 
 use super::*;
 use crate::storage::HistoryMutation;
-use elaris_ui::Mods;
+use antheos_ui::Mods;
 
 #[test]
 fn history_shortcut_restores_native_tab_and_keyboard_opens_a_result() {
     use crate::engine::Command;
 
     let url = "https://example.org/guide";
-    let db = elaris_core::history::History::open(std::path::Path::new(":memory:")).unwrap();
+    let db = antheos_core::history::History::open(std::path::Path::new(":memory:")).unwrap();
     db.record_visit(url, "Example guide").unwrap();
-    let mut state = AppState::new(Some("elaris://history"));
+    let mut state = AppState::new(Some("antheos://history"));
     let restored = state.session_snapshot();
     state = AppState::new(None);
     state.restore_session(&restored);
@@ -25,11 +25,11 @@ fn history_shortcut_restores_native_tab_and_keyboard_opens_a_result() {
             .any(|command| matches!(command, Command::Open(..)))
     );
 
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (880.0, 600.0),
-        elaris_ui::Env::default(),
+        antheos_ui::Env::default(),
     );
     runtime.on_key = Some(crate::shortcuts::on_key);
     runtime.frame(0.0);
@@ -85,21 +85,21 @@ fn history_shortcut_restores_native_tab_and_keyboard_opens_a_result() {
 #[test]
 fn removing_a_history_row_collapses_with_motion_and_snaps_with_reduced_motion() {
     for reduced_motion in [false, true] {
-        let db = elaris_core::history::History::open(std::path::Path::new(":memory:")).unwrap();
+        let db = antheos_core::history::History::open(std::path::Path::new(":memory:")).unwrap();
         db.record_visit("https://older.example/", "Older").unwrap();
         db.record_visit("https://recent.example/", "Recent")
             .unwrap();
-        let mut state = AppState::new(Some("elaris://history"));
+        let mut state = AppState::new(Some("antheos://history"));
         state.history_page.page = Some(db.page("", None).unwrap());
-        let mut runtime = elaris_ui::Runtime::new(
+        let mut runtime = antheos_ui::Runtime::new(
             state,
             crate::ui::view,
             (880.0, 600.0),
-            elaris_ui::Env::default(),
+            antheos_ui::Env::default(),
         );
         runtime.set_system_reduced_motion(reduced_motion);
         runtime.frame(0.0);
-        let y = |runtime: &elaris_ui::Runtime<AppState>| {
+        let y = |runtime: &antheos_ui::Runtime<AppState>| {
             runtime
                 .elements()
                 .into_iter()
@@ -130,7 +130,7 @@ fn removing_a_history_row_collapses_with_motion_and_snaps_with_reduced_motion() 
 }
 #[test]
 fn history_mutation_preserves_tabs_and_query_on_success_or_failure() {
-    let data = std::env::temp_dir().join(format!("elaris-app-history-{}", std::process::id()));
+    let data = std::env::temp_dir().join(format!("antheos-app-history-{}", std::process::id()));
     let paths = storage::Paths {
         application_dir: data.clone(),
         profile_dir: data.join("profile"),
@@ -141,7 +141,7 @@ fn history_mutation_preserves_tabs_and_query_on_success_or_failure() {
         passport_file: data.join("passport.json"),
         config_file: data.join("config.toml"),
     };
-    let mut state = AppState::new(Some("elaris://history"));
+    let mut state = AppState::new(Some("antheos://history"));
     state.storage = Some(std::sync::Arc::new(Storage::open(paths.clone()).unwrap()));
     for (url, section) in [
         ("https://favourite.example/", TabSection::Favourite),

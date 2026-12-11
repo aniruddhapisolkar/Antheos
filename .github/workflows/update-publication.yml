@@ -12,14 +12,14 @@ permissions:
 
 # Release publication and expiry refresh share one queue so a refresh cannot race a release.
 concurrency:
-  group: elaris-public-update-metadata
+  group: antheos-public-update-metadata
   cancel-in-progress: false
   queue: max
 
 jobs:
   linux:
     if: >-
-      vars.ELARIS_ENABLE_PUBLIC_UPDATES == 'approved' &&
+      vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' &&
       ((github.event_name != 'release' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'release' && github.event.action == 'published' &&
         !contains(github.event.release.tag_name, '-alpha.') &&
@@ -56,18 +56,18 @@ jobs:
       - name: Prepare signed TUF repositories
         env:
           GH_TOKEN: ${{ github.token }}
-          ELARIS_ENABLE_PUBLIC_UPDATES: ${{ vars.ELARIS_ENABLE_PUBLIC_UPDATES }}
+          ANTHEOS_ENABLE_PUBLIC_UPDATES: ${{ vars.ANTHEOS_ENABLE_PUBLIC_UPDATES }}
           ARCH: ${{ matrix.arch }}
           EVENT: ${{ github.event_name }}
           TAG: ${{ github.event.release.tag_name }}
-          ROOT_BETA: ${{ matrix.arch == 'x86_64' && vars.ELARIS_TUF_X86_64_BETA_ROOT || vars.ELARIS_TUF_AARCH64_BETA_ROOT }}
-          ROOT_STABLE: ${{ matrix.arch == 'x86_64' && vars.ELARIS_TUF_X86_64_STABLE_ROOT || vars.ELARIS_TUF_AARCH64_STABLE_ROOT }}
-          BETA_TARGETS: ${{ secrets.ELARIS_TUF_BETA_TARGETS_PEM }}
-          BETA_SNAPSHOT: ${{ secrets.ELARIS_TUF_BETA_SNAPSHOT_PEM }}
-          BETA_TIMESTAMP: ${{ secrets.ELARIS_TUF_BETA_TIMESTAMP_PEM }}
-          STABLE_TARGETS: ${{ secrets.ELARIS_TUF_STABLE_TARGETS_PEM }}
-          STABLE_SNAPSHOT: ${{ secrets.ELARIS_TUF_STABLE_SNAPSHOT_PEM }}
-          STABLE_TIMESTAMP: ${{ secrets.ELARIS_TUF_STABLE_TIMESTAMP_PEM }}
+          ROOT_BETA: ${{ matrix.arch == 'x86_64' && vars.ANTHEOS_TUF_X86_64_BETA_ROOT || vars.ANTHEOS_TUF_AARCH64_BETA_ROOT }}
+          ROOT_STABLE: ${{ matrix.arch == 'x86_64' && vars.ANTHEOS_TUF_X86_64_STABLE_ROOT || vars.ANTHEOS_TUF_AARCH64_STABLE_ROOT }}
+          BETA_TARGETS: ${{ secrets.ANTHEOS_TUF_BETA_TARGETS_PEM }}
+          BETA_SNAPSHOT: ${{ secrets.ANTHEOS_TUF_BETA_SNAPSHOT_PEM }}
+          BETA_TIMESTAMP: ${{ secrets.ANTHEOS_TUF_BETA_TIMESTAMP_PEM }}
+          STABLE_TARGETS: ${{ secrets.ANTHEOS_TUF_STABLE_TARGETS_PEM }}
+          STABLE_SNAPSHOT: ${{ secrets.ANTHEOS_TUF_STABLE_SNAPSHOT_PEM }}
+          STABLE_TIMESTAMP: ${{ secrets.ANTHEOS_TUF_STABLE_TIMESTAMP_PEM }}
         shell: bash
         run: |
           set -euo pipefail
@@ -92,7 +92,7 @@ jobs:
           mkdir -m 700 -p "$work"
           versioned_asset=""
           if [ "$EVENT" = release ]; then
-            versioned_asset="Elaris-${version}-linux-${ARCH}.AppImage"
+            versioned_asset="Antheos-${version}-linux-${ARCH}.AppImage"
             gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
               --pattern "$versioned_asset" --dir "$work"
           fi
@@ -164,7 +164,7 @@ jobs:
   macos:
     if: >-
       github.event_name == 'release' &&
-      github.event.action == 'published' && vars.ELARIS_ENABLE_PUBLIC_UPDATES == 'approved' &&
+      github.event.action == 'published' && vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' &&
       !contains(github.event.release.tag_name, '-alpha.') &&
       !contains(github.event.release.tag_name, 'canary')
     runs-on: macos-15
@@ -194,10 +194,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-          BETA_PRIVATE_KEY: ${{ secrets.ELARIS_SPARKLE_BETA_PRIVATE_KEY }}
-          STABLE_PRIVATE_KEY: ${{ secrets.ELARIS_SPARKLE_STABLE_PRIVATE_KEY }}
-          BETA_PUBLIC_KEY: ${{ vars.ELARIS_SPARKLE_BETA_PUBLIC_KEY }}
-          STABLE_PUBLIC_KEY: ${{ vars.ELARIS_SPARKLE_STABLE_PUBLIC_KEY }}
+          BETA_PRIVATE_KEY: ${{ secrets.ANTHEOS_SPARKLE_BETA_PRIVATE_KEY }}
+          STABLE_PRIVATE_KEY: ${{ secrets.ANTHEOS_SPARKLE_STABLE_PRIVATE_KEY }}
+          BETA_PUBLIC_KEY: ${{ vars.ANTHEOS_SPARKLE_BETA_PUBLIC_KEY }}
+          STABLE_PUBLIC_KEY: ${{ vars.ANTHEOS_SPARKLE_STABLE_PUBLIC_KEY }}
         shell: bash
         run: |
           set -euo pipefail
@@ -214,12 +214,12 @@ jobs:
           python3 packaging/macos/sparkle.py fetch "$work/sdk"
           python3 -m venv "$work/python"
           "$work/python/bin/pip" install --disable-pip-version-check 'cryptography==51.0.1'
-          asset="Elaris-${version}-macos-arm64.dmg"
+          asset="Antheos-${version}-macos-arm64.dmg"
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$work/assets"
-          bundle_url="https://elarisbrowser.github.io/elaris/updates/macos/arm64/beta/appcast.xml"
+          bundle_url="https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/beta/appcast.xml"
           if [ "$release_channel" = stable ]; then
             bundle_key="$STABLE_PUBLIC_KEY"
-            bundle_url="https://elarisbrowser.github.io/elaris/updates/macos/arm64/stable/appcast.xml"
+            bundle_url="https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/stable/appcast.xml"
           else
             bundle_key="$BETA_PUBLIC_KEY"
           fi
@@ -236,7 +236,7 @@ jobs:
               public_key="$STABLE_PUBLIC_KEY"
             fi
             test -s "$key" && test -n "$public_key"
-            feed_url="https://elarisbrowser.github.io/elaris/updates/macos/arm64/$channel/appcast.xml"
+            feed_url="https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/$channel/appcast.xml"
             feed="$work/$channel-appcast.xml"
             env -u SPARKLE_ED25519_PRIVATE_KEY "$work/sdk/bin/generate_appcast" \
               --ed-key-file "$key" --maximum-deltas 0 \
@@ -270,7 +270,7 @@ jobs:
     needs: [linux, macos]
     if: >-
       always() &&
-      vars.ELARIS_ENABLE_PUBLIC_UPDATES == 'approved' &&
+      vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' &&
       ((github.event_name == 'release' && github.event.action == 'published' &&
         !contains(github.event.release.tag_name, '-alpha.') &&
         !contains(github.event.release.tag_name, 'canary')) ||

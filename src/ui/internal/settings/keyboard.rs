@@ -3,9 +3,9 @@
 //! Keyboard shortcuts: every rebindable action with its keys. Clicking the keys listens for new
 //! ones; the changes are saved to `[keybindings]` in `config.toml`.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, col, row, text};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, col, row, text};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
 use crate::shortcuts::{self, Conflict, Shortcut};
@@ -215,7 +215,7 @@ fn recorder(cx: &PageContext, shortcut: Shortcut, title: &str, name: &str, confl
             } else if recording {
                 theme.focus
             } else {
-                elaris_ui::Color::TRANSPARENT
+                antheos_ui::Color::TRANSPARENT
             },
         )
         .hover(theme.hover)
@@ -236,7 +236,7 @@ fn recorder(cx: &PageContext, shortcut: Shortcut, title: &str, name: &str, confl
     }
 }
 
-fn hint_text(shown: &str, color: elaris_ui::Color) -> El {
+fn hint_text(shown: &str, color: antheos_ui::Color) -> El {
     text(shown)
         .font(type_::BODY)
         .color(color)

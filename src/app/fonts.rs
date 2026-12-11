@@ -12,7 +12,7 @@ pub(crate) fn scan() {
         return;
     }
     let spawned = std::thread::Builder::new()
-        .name("elaris-fonts".into())
+        .name("antheos-fonts".into())
         .spawn(|| {
             let families =
                 crate::startup_perf::measure_once("font_family_scan", installed_families);

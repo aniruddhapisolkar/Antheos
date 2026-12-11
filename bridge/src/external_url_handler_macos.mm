@@ -7,7 +7,7 @@
 
 #import <Cocoa/Cocoa.h>
 
-namespace Elaris {
+namespace Antheos {
 
 static NSString* ns_string(StringView string) {
     return [[NSString alloc] initWithBytes:string.characters_without_null_termination()
@@ -22,8 +22,8 @@ static String from_ns_string(NSString* string) {
 
 class AppKitExternalURLHandler final : public WebView::ExternalURLHandler {
   public:
-    AppKitExternalURLHandler(String name, bool is_elaris, NSURL* application)
-        : WebView::ExternalURLHandler(move(name), is_elaris), m_application(application) {}
+    AppKitExternalURLHandler(String name, bool is_antheos, NSURL* application)
+        : WebView::ExternalURLHandler(move(name), is_antheos), m_application(application) {}
 
     void launch(URL::URL const& url, LaunchCallback callback) const override {
         NSURL* target = [NSURL URLWithString:ns_string(url.serialize().bytes_as_string_view())];
@@ -66,4 +66,4 @@ void resolve_external_url_handler(URL::URL const& url, WebView::ExternalURLHandl
                                                      [handler_bundle isEqual:own_bundle], application)));
 }
 
-} // namespace Elaris
+} // namespace Antheos

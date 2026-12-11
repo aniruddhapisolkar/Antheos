@@ -32,9 +32,9 @@ jobs:
         ${{ steps.linux-tarball-checksum.outputs.artifact-id }},
         ${{ steps.linux-build-info.outputs.artifact-id }}
     env:
-      ELARIS_VERSION: ${{ inputs.version || format('pr-{0}', github.event.pull_request.number) }}
-      ELARIS_LINUX_ARCH: ${{ inputs.arch || 'aarch64' }}
-      ELARIS_BASELINE_CPU: "1"
+      ANTHEOS_VERSION: ${{ inputs.version || format('pr-{0}', github.event.pull_request.number) }}
+      ANTHEOS_LINUX_ARCH: ${{ inputs.arch || 'aarch64' }}
+      ANTHEOS_BASELINE_CPU: "1"
       CCACHE_COMPILERCHECK: content
       # Hash preprocessed inputs: new or removed headers must invalidate previous results too.
       CCACHE_NODIRECT: "true"
@@ -43,9 +43,9 @@ jobs:
     steps:
       - name: Verify the native runner architecture
         run: |
-          case "$ELARIS_LINUX_ARCH" in
-            x86_64|aarch64) test "$(uname -m)" = "$ELARIS_LINUX_ARCH" ;;
-            *) echo "Unsupported Linux release architecture: $ELARIS_LINUX_ARCH" >&2; exit 1 ;;
+          case "$ANTHEOS_LINUX_ARCH" in
+            x86_64|aarch64) test "$(uname -m)" = "$ANTHEOS_LINUX_ARCH" ;;
+            *) echo "Unsupported Linux release architecture: $ANTHEOS_LINUX_ARCH" >&2; exit 1 ;;
           esac
 
       - uses: actions/checkout@v4
@@ -97,8 +97,8 @@ jobs:
         uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
         with:
           version: '6.10.3'
-          host: ${{ env.ELARIS_LINUX_ARCH == 'aarch64' && 'linux_arm64' || 'linux' }}
-          arch: ${{ env.ELARIS_LINUX_ARCH == 'aarch64' && 'linux_gcc_arm64' || 'linux_gcc_64' }}
+          host: ${{ env.ANTHEOS_LINUX_ARCH == 'aarch64' && 'linux_arm64' || 'linux' }}
+          arch: ${{ env.ANTHEOS_LINUX_ARCH == 'aarch64' && 'linux_gcc_arm64' || 'linux_gcc_64' }}
           modules: qtpositioning
           archives: qtbase icu
           aqtversion: '==3.3.0'
@@ -108,7 +108,7 @@ jobs:
           setup-python: 'false'
           set-env: 'false'
 
-      - name: Set up Elaris and Ladybird
+      - name: Set up Antheos and Ladybird
         env:
           QT_SDK: ${{ steps.qt.outputs.qt-root-dir }}
         shell: bash
@@ -118,7 +118,7 @@ jobs:
           test "$(pkg-config --modversion Qt6Core)" = 6.10.3
           pcdir="$(pkg-config --variable=pcfiledir Qt6Core)"
           test "${pcdir//\\ / }" -ef "$QT_SDK/lib/pkgconfig"
-          ./elaris setup
+          ./antheos setup
 
           # Direct bridge CMake otherwise defaults to Noble's GCC 13, even when setup finds LLVM 22.
           export CC=/usr/bin/clang-22 CXX=/usr/bin/clang++-22
@@ -130,10 +130,10 @@ jobs:
           probe="$(mktemp -d "$RUNNER_TEMP/qt-check.XXXXXX")"
           cat > "$probe/CMakeLists.txt" <<'EOF'
           cmake_minimum_required(VERSION 3.30)
-          project(ElarisReleaseProbe LANGUAGES C CXX)
+          project(AntheosReleaseProbe LANGUAGES C CXX)
           foreach(language C CXX)
               if(NOT CMAKE_${language}_COMPILER_ID STREQUAL "Clang" OR NOT CMAKE_${language}_COMPILER_VERSION MATCHES "^22[.]")
-                  message(FATAL_ERROR "Elaris Release did not select Clang 22 for ${language}")
+                  message(FATAL_ERROR "Antheos Release did not select Clang 22 for ${language}")
               endif()
           endforeach()
           include(CheckCXXSourceCompiles)
@@ -143,8 +143,8 @@ jobs:
               struct Probe { constexpr int value(this const Probe&) { return 42; } };
               static_assert(Probe{}.value() == 42);
               int main() {}
-          ]] ELARIS_HAS_EXPLICIT_OBJECT_PARAMETER)
-          if(NOT ELARIS_HAS_EXPLICIT_OBJECT_PARAMETER)
+          ]] ANTHEOS_HAS_EXPLICIT_OBJECT_PARAMETER)
+          if(NOT ANTHEOS_HAS_EXPLICIT_OBJECT_PARAMETER)
               message(FATAL_ERROR "The Linux compiler does not support C++23 explicit object parameters")
           endif()
           find_package(Qt6 6.10.3 EXACT REQUIRED COMPONENTS Core Gui Widgets Positioning)
@@ -171,9 +171,9 @@ jobs:
             "$CXX" --version
             ccache --version
           } | sha256sum | cut -d ' ' -f 1)"
-          echo "prefix=release-native-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ELARIS_BASELINE_CPU}-${toolchain}" >> "$GITHUB_OUTPUT"
+          echo "prefix=release-native-v1-${RUNNER_OS}-${RUNNER_ARCH}-${ANTHEOS_BASELINE_CPU}-${toolchain}" >> "$GITHUB_OUTPUT"
           echo "CCACHE_DIR=$GITHUB_WORKSPACE/.release-ccache" >> "$GITHUB_ENV"
-          # Resolve Rust tools the same way as ./elaris for every subsequent step.
+          # Resolve Rust tools the same way as ./antheos for every subsequent step.
           cargo_home="${CARGO_HOME:-${HOME:+$HOME/.cargo}}"
           if [ -n "$cargo_home" ] && [ -d "$cargo_home/bin" ]; then
             case ":$PATH:" in
@@ -186,7 +186,7 @@ jobs:
         id: engine-key
         shell: bash
         run: |
-          key="$("${ELARIS_PYTHON:-python3}" -m tools.elaris_cli.release_engine prepare)"
+          key="$("${ANTHEOS_PYTHON:-python3}" -m tools.antheos_cli.release_engine prepare)"
           echo "key=$key" >> "$GITHUB_OUTPUT"
 
       - name: Restore exact Ladybird release outputs
@@ -210,7 +210,7 @@ jobs:
           key: ${{ steps.native-cache-key.outputs.prefix }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: ${{ steps.native-cache-key.outputs.prefix }}-
 
-      - name: Identify exact Elaris executable inputs
+      - name: Identify exact Antheos executable inputs
         id: app-key
         if: ${{ steps.engine-key.outputs.key != '' }}
         shell: bash
@@ -222,10 +222,10 @@ jobs:
           if [ "$CHANNEL" = canary ]; then
             channel_args+=(--canary)
           fi
-          key="$("${ELARIS_PYTHON:-python3}" -m tools.elaris_cli.release_app "$ENGINE_KEY" "${channel_args[@]}")"
+          key="$("${ANTHEOS_PYTHON:-python3}" -m tools.antheos_cli.release_app "$ENGINE_KEY" "${channel_args[@]}")"
           echo "key=$key" >> "$GITHUB_OUTPUT"
 
-      - name: Restore exact Elaris executable
+      - name: Restore exact Antheos executable
         id: app-cache
         if: ${{ steps.app-key.outputs.key != '' && steps.engine-cache.outputs.cache-hit == 'true' }}
         continue-on-error: true
@@ -238,17 +238,17 @@ jobs:
         # Cargo dependencies and build output are only rebuilt when the exact executable cache missed.
         if: ${{ steps.app-cache.outputs.cache-hit != 'true' }}
         with:
-          key: release-linux-${{ env.ELARIS_LINUX_ARCH }}
+          key: release-linux-${{ env.ANTHEOS_LINUX_ARCH }}
           cache-on-failure: true
 
       - name: Configure Linux public update trust
-        if: startsWith(github.ref, 'refs/tags/v') && inputs.channel != 'canary' && vars.ELARIS_ENABLE_PUBLIC_UPDATES == 'approved' && !contains(github.ref_name, '-alpha.')
+        if: startsWith(github.ref, 'refs/tags/v') && inputs.channel != 'canary' && vars.ANTHEOS_ENABLE_PUBLIC_UPDATES == 'approved' && !contains(github.ref_name, '-alpha.')
         env:
           TAG: ${{ github.ref_name }}
-          BETA_X86_64_ROOT: ${{ vars.ELARIS_TUF_X86_64_BETA_ROOT }}
-          STABLE_X86_64_ROOT: ${{ vars.ELARIS_TUF_X86_64_STABLE_ROOT }}
-          BETA_AARCH64_ROOT: ${{ vars.ELARIS_TUF_AARCH64_BETA_ROOT }}
-          STABLE_AARCH64_ROOT: ${{ vars.ELARIS_TUF_AARCH64_STABLE_ROOT }}
+          BETA_X86_64_ROOT: ${{ vars.ANTHEOS_TUF_X86_64_BETA_ROOT }}
+          STABLE_X86_64_ROOT: ${{ vars.ANTHEOS_TUF_X86_64_STABLE_ROOT }}
+          BETA_AARCH64_ROOT: ${{ vars.ANTHEOS_TUF_AARCH64_BETA_ROOT }}
+          STABLE_AARCH64_ROOT: ${{ vars.ANTHEOS_TUF_AARCH64_STABLE_ROOT }}
         run: |
           set -euo pipefail
           version="${TAG#v}"
@@ -259,25 +259,25 @@ jobs:
             [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
             channel=stable
           fi
-          root_var="${channel^^}_${ELARIS_LINUX_ARCH^^}_ROOT"
+          root_var="${channel^^}_${ANTHEOS_LINUX_ARCH^^}_ROOT"
           TUF_ROOT="${!root_var}"
-          case "$ELARIS_LINUX_ARCH/$channel" in
-            x86_64/beta) repository="https://elarisbrowser.github.io/elaris/updates/linux/beta/x86_64/" ;;
-            x86_64/stable) repository="https://elarisbrowser.github.io/elaris/updates/linux/stable/x86_64/" ;;
-            aarch64/beta) repository="https://elarisbrowser.github.io/elaris/updates/linux/beta/aarch64/" ;;
-            aarch64/stable) repository="https://elarisbrowser.github.io/elaris/updates/linux/stable/aarch64/" ;;
+          case "$ANTHEOS_LINUX_ARCH/$channel" in
+            x86_64/beta) repository="https://aniruddhapisolkar.github.io/Antheos/updates/linux/beta/x86_64/" ;;
+            x86_64/stable) repository="https://aniruddhapisolkar.github.io/Antheos/updates/linux/stable/x86_64/" ;;
+            aarch64/beta) repository="https://aniruddhapisolkar.github.io/Antheos/updates/linux/beta/aarch64/" ;;
+            aarch64/stable) repository="https://aniruddhapisolkar.github.io/Antheos/updates/linux/stable/aarch64/" ;;
             *) exit 1 ;;
           esac
           if [ -z "$TUF_ROOT" ]; then
-            echo "Missing embedded TUF trust root for $ELARIS_LINUX_ARCH/$channel" >&2
+            echo "Missing embedded TUF trust root for $ANTHEOS_LINUX_ARCH/$channel" >&2
             exit 1
           fi
-          printf '%s' "$TUF_ROOT" > "$RUNNER_TEMP/elaris-tuf-root.json"
-          python3 -m json.tool "$RUNNER_TEMP/elaris-tuf-root.json" >/dev/null
-          printf 'ELARIS_LINUX_TUF_ROOT=%s\nELARIS_LINUX_TUF_REPOSITORY=%s\n' \
-            "$RUNNER_TEMP/elaris-tuf-root.json" "$repository" >> "$GITHUB_ENV"
+          printf '%s' "$TUF_ROOT" > "$RUNNER_TEMP/antheos-tuf-root.json"
+          python3 -m json.tool "$RUNNER_TEMP/antheos-tuf-root.json" >/dev/null
+          printf 'ANTHEOS_LINUX_TUF_ROOT=%s\nANTHEOS_LINUX_TUF_REPOSITORY=%s\n' \
+            "$RUNNER_TEMP/antheos-tuf-root.json" "$repository" >> "$GITHUB_ENV"
 
-      - name: Build and bundle Elaris
+      - name: Build and bundle Antheos
         id: bundle
         shell: bash
         env:
@@ -300,14 +300,14 @@ jobs:
           if [ "$APP_CACHE_HIT" = true ]; then
             cache_args+=(--release-app-cache-hit)
           fi
-          ELARIS_JOBS=4 ./elaris bundle "${cache_args[@]}" ${{ inputs.channel == 'canary' && '--canary' || '' }}
+          ANTHEOS_JOBS=4 ./antheos bundle "${cache_args[@]}" ${{ inputs.channel == 'canary' && '--canary' || '' }}
           # Save only outputs exported by this build, not stale or rejected restores.
           if grep -Fxq 'Native engine: built natively' build/release-engine-info.txt 2>/dev/null &&
               grep -Fxq "Native engine cache key: $ENGINE_KEY" build/release-engine-info.txt; then
             echo "engine-cache-ready=true" >> "$GITHUB_OUTPUT"
           fi
-          if grep -Fxq 'Elaris executable: built with Cargo' build/release-app-info.txt 2>/dev/null &&
-              grep -Fxq "Elaris executable cache key: $APP_KEY" build/release-app-info.txt; then
+          if grep -Fxq 'Antheos executable: built with Cargo' build/release-app-info.txt 2>/dev/null &&
+              grep -Fxq "Antheos executable cache key: $APP_KEY" build/release-app-info.txt; then
             echo "app-cache-ready=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -328,16 +328,16 @@ jobs:
 
       - name: Smoke test the packaged browser
         run: |
-          prefix=build/linux/Elaris
+          prefix=build/linux/Antheos
           # A copy outside the build tree proves the bundle does not depend on it.
           relocated="$RUNNER_TEMP/relocated"
-          rm -rf "$relocated" && mkdir -p "$relocated" && cp -a "$prefix" "$relocated/Elaris"
+          rm -rf "$relocated" && mkdir -p "$relocated" && cp -a "$prefix" "$relocated/Antheos"
           export LIBGL_ALWAYS_SOFTWARE=1
-          xvfb-run --auto-servernum "$relocated/Elaris/bin/elaris" "file://$GITHUB_WORKSPACE/bridge/tests/smoke.html" -- --snap "$RUNNER_TEMP/smoke.png"
+          xvfb-run --auto-servernum "$relocated/Antheos/bin/antheos" "file://$GITHUB_WORKSPACE/bridge/tests/smoke.html" -- --snap "$RUNNER_TEMP/smoke.png"
           test -s "$RUNNER_TEMP/smoke.png"
 
       - name: Check the Linux glibc baseline
-        run: python3 packaging/linux/check-glibc-baseline.py build/linux/Elaris 2.39
+        run: python3 packaging/linux/check-glibc-baseline.py build/linux/Antheos 2.39
 
       - name: Save verified Ladybird release outputs
         if: ${{ steps.bundle.outputs.engine-cache-ready == 'true' && steps.engine-cache.outputs.cache-hit != 'true' && hashFiles('build/release-engine-cache/manifest.json') != '' }}
@@ -347,7 +347,7 @@ jobs:
           path: build/release-engine-cache
           key: ${{ steps.engine-key.outputs.key }}
 
-      - name: Save verified Elaris executable
+      - name: Save verified Antheos executable
         if: ${{ steps.bundle.outputs.app-cache-ready == 'true' && steps.app-cache.outputs.cache-hit != 'true' && hashFiles('build/release-app-cache/manifest.json') != '' }}
         continue-on-error: true
         uses: actions/cache/save@v4
@@ -357,19 +357,19 @@ jobs:
 
       - name: Package Linux archives and checksums
         run: |
-          version="$ELARIS_VERSION"
+          version="$ANTHEOS_VERSION"
           mkdir -p dist
-          archive="dist/Elaris-${version}-linux-${ELARIS_LINUX_ARCH}.tar.gz"
-          image="dist/Elaris-${version}-linux-${ELARIS_LINUX_ARCH}.AppImage"
+          archive="dist/Antheos-${version}-linux-${ANTHEOS_LINUX_ARCH}.tar.gz"
+          image="dist/Antheos-${version}-linux-${ANTHEOS_LINUX_ARCH}.AppImage"
           # Fixed owners, names and times, and no gzip name or time, so the same build always gives the same archive.
           epoch="$(git log -1 --format=%ct)"
           ladybird_revision="$(git rev-parse HEAD:vendor/ladybird)"
-          tar -C build/linux --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${epoch}" -cf - Elaris | gzip -n > "$archive"
+          tar -C build/linux --sort=name --owner=0 --group=0 --numeric-owner --mtime="@${epoch}" -cf - Antheos | gzip -n > "$archive"
           cat > dist/BUILD-INFO.txt <<EOF
-          Elaris ${version} (Linux ${ELARIS_LINUX_ARCH})
-          Elaris commit: ${GITHUB_SHA}
+          Antheos ${version} (Linux ${ANTHEOS_LINUX_ARCH})
+          Antheos commit: ${GITHUB_SHA}
           Ladybird commit: ${ladybird_revision}
-          Elaris UI: built from this commit (derived from Rune; see third_party/rune/PROVENANCE.md)
+          Antheos UI: built from this commit (derived from Rune; see third_party/rune/PROVENANCE.md)
           Build host: $(. /etc/os-release; printf '%s' "$PRETTY_NAME")
           Build libc: $(getconf GNU_LIBC_VERSION)
           EOF
@@ -381,15 +381,15 @@ jobs:
           if [ -f build/release-app-info.txt ]; then
             cat build/release-app-info.txt >> dist/BUILD-INFO.txt
           else
-            echo "Elaris executable: built with Cargo (exact cache unavailable)" >> dist/BUILD-INFO.txt
+            echo "Antheos executable: built with Cargo (exact cache unavailable)" >> dist/BUILD-INFO.txt
           fi
-          cp dist/BUILD-INFO.txt "dist/Elaris-${version}-linux-${ELARIS_LINUX_ARCH}.BUILD-INFO.txt"
+          cp dist/BUILD-INFO.txt "dist/Antheos-${version}-linux-${ANTHEOS_LINUX_ARCH}.BUILD-INFO.txt"
           (cd dist && sha256sum "$(basename "$archive")" > "$(basename "$archive").sha256")
 
-          tool="$RUNNER_TEMP/appimagetool-${ELARIS_LINUX_ARCH}.AppImage"
+          tool="$RUNNER_TEMP/appimagetool-${ANTHEOS_LINUX_ARCH}.AppImage"
           curl --fail --location --retry 3 --output "$tool" \
-            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${ELARIS_LINUX_ARCH}.AppImage
-          packaging/linux/make-appimage.sh build/linux/Elaris "$image" "$tool"
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${ANTHEOS_LINUX_ARCH}.AppImage
+          packaging/linux/make-appimage.sh build/linux/Antheos "$image" "$tool"
           (cd dist && sha256sum "$(basename "$image")" > "$(basename "$image").sha256")
 
           LIBGL_ALWAYS_SOFTWARE=1 APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run --auto-servernum "$image" \
@@ -403,7 +403,7 @@ jobs:
             echo 'Genuine AppImage smoke skipped: the runner has no usable /dev/fuse.' >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          image="dist/Elaris-${ELARIS_VERSION}-linux-${ELARIS_LINUX_ARCH}.AppImage"
+          image="dist/Antheos-${ANTHEOS_VERSION}-linux-${ANTHEOS_LINUX_ARCH}.AppImage"
           env -u APPIMAGE_EXTRACT_AND_RUN LIBGL_ALWAYS_SOFTWARE=1 xvfb-run --auto-servernum "$image" \
             "file://$GITHUB_WORKSPACE/bridge/tests/smoke.html" -- --snap "$RUNNER_TEMP/fuse-smoke.png"
           test -s "$RUNNER_TEMP/fuse-smoke.png"
@@ -412,8 +412,8 @@ jobs:
         if: always() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: elaris-linux-${{ env.ELARIS_LINUX_ARCH }}-build
-          path: build/linux/Elaris
+          name: antheos-linux-${{ env.ANTHEOS_LINUX_ARCH }}-build
+          path: build/linux/Antheos
           if-no-files-found: ignore
           retention-days: 7
 
@@ -422,8 +422,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.AppImage
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.AppImage
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.AppImage
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.AppImage
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -434,8 +434,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.AppImage.sha256
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.AppImage.sha256
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.AppImage.sha256
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.AppImage.sha256
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -446,8 +446,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.tar.gz
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.tar.gz
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.tar.gz
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.tar.gz
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -458,8 +458,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.tar.gz.sha256
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.tar.gz.sha256
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.tar.gz.sha256
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.tar.gz.sha256
           archive: false
           overwrite: true
           if-no-files-found: error
@@ -470,8 +470,8 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.BUILD-INFO.txt
-          path: dist/Elaris-${{ env.ELARIS_VERSION }}-linux-${{ env.ELARIS_LINUX_ARCH }}.BUILD-INFO.txt
+          name: Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.BUILD-INFO.txt
+          path: dist/Antheos-${{ env.ANTHEOS_VERSION }}-linux-${{ env.ANTHEOS_LINUX_ARCH }}.BUILD-INFO.txt
           archive: false
           overwrite: true
           if-no-files-found: error

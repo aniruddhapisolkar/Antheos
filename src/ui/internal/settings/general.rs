@@ -4,15 +4,15 @@
 
 use std::path::{Path, PathBuf};
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, text};
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, text};
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
 use crate::ui::components::menu::Dropdown;
 use crate::ui::components::widgets::{actions, switch_kit};
 use crate::ui::internal::PageContext;
-use elaris_core::settings::{DownloadDirectory, StartupMode};
+use antheos_core::settings::{DownloadDirectory, StartupMode};
 
 use super::entry::Entry;
 use super::row::{described, setting, toggle, with_detail};
@@ -20,20 +20,20 @@ use super::section;
 
 const STARTUP: Entry = Entry::new(
     "startup",
-    "When Elaris opens",
-    "Choose what opens when you launch Elaris.",
+    "When Antheos opens",
+    "Choose what opens when you launch Antheos.",
 )
 .keywords(&["launch", "restore", "session", "blank window"]);
 const QUIT: Entry = Entry::new(
     "confirm-quit",
     "Quit confirmation",
-    "Ask before closing Elaris and its open tabs.",
+    "Ask before closing Antheos and its open tabs.",
 )
 .keywords(&["exit", "close", "warn"]);
 const DEFAULT_BROWSER: Entry = Entry::new(
     "default-browser",
     "Default web browser",
-    "Open web links from other apps in Elaris.",
+    "Open web links from other apps in Antheos.",
 )
 .keywords(&["links", "make default"]);
 const DOWNLOADS: Entry = Entry::new(
@@ -78,7 +78,7 @@ fn startup(cx: &mut PageContext) -> El {
 }
 
 fn quit(cx: &mut PageContext) -> El {
-    let control = elaris_ui_kit::Switch::new(cx.state.settings.confirm_quit)
+    let control = antheos_ui_kit::Switch::new(cx.state.settings.confirm_quit)
         .standard()
         .label("Confirm before quitting")
         .hide_label()
@@ -90,8 +90,8 @@ fn quit(cx: &mut PageContext) -> El {
 fn default_browser(cx: &mut PageContext) -> El {
     let description = match (&cx.state.default_browser_error, cx.state.default_browser) {
         (Some(error), _) => error.clone(),
-        (None, Some(true)) => "Elaris opens web links from other apps.".into(),
-        (None, _) => "Open web links from other apps in Elaris.".into(),
+        (None, Some(true)) => "Antheos opens web links from other apps.".into(),
+        (None, _) => "Open web links from other apps in Antheos.".into(),
     };
     let control = if cx.state.default_browser == Some(true) {
         text("Current default")
@@ -121,7 +121,7 @@ fn downloads(cx: &mut PageContext) -> El {
     let change = Button::new("Change…")
         .variant(ButtonVariant::Neutral)
         .on_press_tx(move |_: &mut AppState, tx| {
-            let options = elaris_ui::FileDialogOptions {
+            let options = antheos_ui::FileDialogOptions {
                 title: "Choose Download Folder".into(),
                 directory: Some(directory.clone()),
                 ..Default::default()
@@ -140,7 +140,7 @@ fn downloads(cx: &mut PageContext) -> El {
         .variant(ButtonVariant::GhostMuted)
         .on_press(|state: &mut AppState| state.set_download_directory(DownloadDirectory::Default))
         .build(&cx.kit);
-    let hide_idle = elaris_ui_kit::Switch::new(cx.state.settings.hide_idle_downloads_button)
+    let hide_idle = antheos_ui_kit::Switch::new(cx.state.settings.hide_idle_downloads_button)
         .standard()
         .label(HIDE_IDLE_DOWNLOADS.title)
         .hide_label()

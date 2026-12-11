@@ -11,7 +11,7 @@ use crate::ui::components::hover_highlight;
 use crate::ui::sidebar::drag::PreviewItem;
 use crate::ui::split_tabs::{self, SplitItem, Unit};
 use crate::ui::theme;
-use elaris_core::settings::PinnedClose;
+use antheos_core::settings::PinnedClose;
 
 /// How a tab of a split joined into one item draws in the strip. Icon sections hold a split as a
 /// capsule of icons; full tabs as a row of segments.
@@ -115,7 +115,7 @@ pub(super) fn regular_widths(
 }
 
 pub(super) fn preferred_width(title: &str) -> f32 {
-    use elaris_ui::tok::space;
+    use antheos_ui::tok::space;
     // Approximate the single-line label in points. Rune truncates the actual shaped text.
     let label = title
         .chars()

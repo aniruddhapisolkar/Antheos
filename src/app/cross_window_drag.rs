@@ -3,7 +3,7 @@
 use std::cell::{Cell, RefCell};
 use std::time::{Duration, Instant};
 
-use elaris_ui::{Drag, Tx, WindowHandle};
+use antheos_ui::{Drag, Tx, WindowHandle};
 
 use super::{AppState, WINDOW_REGISTRY};
 use crate::tab::TabId;
@@ -26,7 +26,7 @@ pub(crate) struct DragAppearance {
 
 pub(crate) struct TabFace {
     pub(crate) label: String,
-    pub(crate) favicon: Option<elaris_ui::Pixels>,
+    pub(crate) favicon: Option<antheos_ui::Pixels>,
 }
 
 impl DragAppearance {
@@ -364,7 +364,7 @@ impl DesktopPointer {
     }
 
     fn in_window(&self, window: &WindowHandle) -> Option<[f32; 2]> {
-        use elaris_ui::raw_window_handle::RawWindowHandle;
+        use antheos_ui::raw_window_handle::RawWindowHandle;
         use objc2_app_kit_02::NSView;
 
         if !window.is_ready() || window.window_number()? != self.topmost {
@@ -462,18 +462,18 @@ mod tests {
     #[test]
     fn horizontal_destination_uses_its_own_drop_geometry() {
         use crate::tab::{Tab, TabSection};
-        use elaris_core::settings::TabLayout;
+        use antheos_core::settings::TabLayout;
 
         let source = AppState::new(Some("source.example"));
         let mut destination = AppState::new(Some("destination.example"));
         destination.set_tab_layout(TabLayout::Horizontal);
         let existing = destination.browser.active_tab().map(Tab::id).unwrap();
         let incoming = source.browser.active_tab().map(Tab::id).unwrap();
-        let mut runtime = elaris_ui::Runtime::new(
+        let mut runtime = antheos_ui::Runtime::new(
             destination,
             crate::ui::view,
             (900.0, 640.0),
-            elaris_ui::Env::default(),
+            antheos_ui::Env::default(),
         );
         runtime.frame(0.0);
         runtime.frame(0.0);

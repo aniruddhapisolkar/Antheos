@@ -2,42 +2,42 @@
 
 //! Advanced: platform options and the configuration file.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, col, text};
-use elaris_ui_kit::{Button, ButtonVariant, Dialog};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, col, text};
+use antheos_ui_kit::{Button, ButtonVariant, Dialog};
 
 use crate::app::AppState;
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 use crate::ui::components::menu::Dropdown;
-#[cfg(any(elaris_ui = "macos", elaris_ui = "linux"))]
+#[cfg(any(antheos_ui = "macos", antheos_ui = "linux"))]
 use crate::ui::components::widgets::switch_kit;
 use crate::ui::components::widgets::{actions, row_title};
 use crate::ui::internal::PageContext;
 use crate::ui::theme;
 
 use super::entry::Entry;
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 use super::row::described;
 use super::row::setting;
-#[cfg(any(elaris_ui = "macos", elaris_ui = "linux"))]
+#[cfg(any(antheos_ui = "macos", antheos_ui = "linux"))]
 use super::row::toggle;
 use super::section;
 
-#[cfg(elaris_ui = "macos")]
+#[cfg(antheos_ui = "macos")]
 const DOCK_TAG: Entry = Entry::new(
     "dock-tag",
     "Show build tag",
-    "Show the DEV or ALPHA label on the Elaris icon in the Dock.",
+    "Show the DEV or ALPHA label on the Antheos icon in the Dock.",
 )
 .keywords(&["dock", "icon", "badge", "dev", "alpha"]);
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 const RUNE_COMPOSITOR: Entry = Entry::new(
     "draw-pages-in-rune",
     "Draw pages in Rune",
     "Use Rune's GPU drawing path instead of a separate Wayland page layer. Applies immediately.",
 )
 .keywords(&["wayland", "gpu", "compositor", "rendering"]);
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 const WINDOW_FRAME: Entry = Entry::new(
     "window-frame",
     "Window frame",
@@ -53,7 +53,7 @@ const CONFIG_FILE: Entry = Entry::new(
 const CONFIG_FOLDER: Entry = Entry::new(
     "config-folder",
     "Configuration folder",
-    "Show the folder that holds config.toml and your other Elaris files.",
+    "Show the folder that holds config.toml and your other Antheos files.",
 )
 .keywords(&["reveal", "finder", "directory", "show in folder"]);
 const RESET: Entry = Entry::new(
@@ -64,11 +64,11 @@ const RESET: Entry = Entry::new(
 .keywords(&["defaults", "restore", "factory"]);
 
 pub(super) const ENTRIES: &[&Entry] = &[
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     &DOCK_TAG,
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     &RUNE_COMPOSITOR,
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     &WINDOW_FRAME,
     &CONFIG_FILE,
     &CONFIG_FOLDER,
@@ -78,16 +78,16 @@ pub(super) const ENTRIES: &[&Entry] = &[
 pub(super) fn sections(cx: &mut PageContext) -> Vec<El> {
     let mut sections = vec![configuration(cx), reset(cx)];
     // Platform sections lead the page; the configuration file follows.
-    #[cfg(elaris_ui = "linux")]
+    #[cfg(antheos_ui = "linux")]
     sections.insert(0, window_frame(cx));
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     sections.insert(0, dock_icon(cx));
     sections
 }
 
-#[cfg(elaris_ui = "macos")]
+#[cfg(antheos_ui = "macos")]
 fn dock_icon(cx: &mut PageContext) -> El {
-    let show_tag = elaris_ui_kit::Switch::new(cx.state.settings.show_dock_tag)
+    let show_tag = antheos_ui_kit::Switch::new(cx.state.settings.show_dock_tag)
         .standard()
         .label("Show build tag")
         .hide_label()
@@ -96,11 +96,11 @@ fn dock_icon(cx: &mut PageContext) -> El {
     section("Dock icon", cx.theme, [toggle(cx, &DOCK_TAG, show_tag)])
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 fn window_frame(cx: &mut PageContext) -> El {
     use crate::app::LinuxDecorations;
-    use elaris_core::settings::WindowDecorations;
-    use elaris_ui_kit::Switch;
+    use antheos_core::settings::WindowDecorations;
+    use antheos_ui_kit::Switch;
 
     let select = Dropdown::new("settings-window-frame", "Window frame")
         .options(WindowDecorations::ALL.map(|mode| (mode, mode.label())))
@@ -115,10 +115,10 @@ fn window_frame(cx: &mut PageContext) -> El {
         .build(cx.state, cx.theme, cx.overlays);
     let description = match LinuxDecorations::override_setting() {
         Some(mode) => format!(
-            "ELARIS_LINUX_DECORATIONS is set, so Elaris uses the {} frame.",
+            "ANTHEOS_LINUX_DECORATIONS is set, so Antheos uses the {} frame.",
             mode.label().to_lowercase()
         ),
-        None => "Automatic uses the system frame on tiling window managers, where Elaris \
+        None => "Automatic uses the system frame on tiling window managers, where Antheos \
                  disables hover reveal and hides its window controls. Navigation stays available. \
                  Changes apply after a restart."
             .to_owned(),
@@ -145,10 +145,10 @@ fn window_frame(cx: &mut PageContext) -> El {
 }
 
 /// Tells the user the new frame needs a restart. Open windows keep the frame they opened with.
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 fn restart_notice(cx: &mut PageContext) {
-    use elaris_ui::tok::space;
-    use elaris_ui_kit::Dialog;
+    use antheos_ui::tok::space;
+    use antheos_ui_kit::Dialog;
 
     let kit = cx.theme.kit(cx.theme.overlay_panel);
     let dismiss = |state: &mut AppState| state.restart_notice = false;
@@ -170,13 +170,13 @@ fn restart_notice(cx: &mut PageContext) {
                 .pb(theme::PAGE_SECTION_GAP)
                 .gap(theme::PAGE_SECTION_GAP)
                 .child(
-                    text("Elaris will use the new window frame the next time it opens.")
+                    text("Antheos will use the new window frame the next time it opens.")
                         .font(type_::BODY)
                         .color(cx.theme.text_muted)
                         .wrap(),
                 )
                 .child(
-                    elaris_ui::row()
+                    antheos_ui::row()
                         .w_full()
                         .gap(space::S2)
                         .justify_end()
@@ -268,9 +268,9 @@ fn reset_dialog(cx: &mut PageContext) {
                     .wrap(),
                 )
                 .child(
-                    elaris_ui::row()
+                    antheos_ui::row()
                         .w_full()
-                        .gap(elaris_ui::tok::space::S2)
+                        .gap(antheos_ui::tok::space::S2)
                         .justify_end()
                         .child(keep)
                         .child(confirm),

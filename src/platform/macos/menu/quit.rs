@@ -2,7 +2,7 @@
 
 //! Coordinates a quit across every window, so each page can confirm it may unload first.
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 use objc2_app_kit_02::{NSAlert, NSAlertFirstButtonReturn, NSAlertStyle};
 use objc2_foundation_02::{MainThreadMarker, NSString};
 
@@ -21,7 +21,7 @@ pub(super) fn quit_guard() -> bool {
     let has_open_tabs =
         OPEN_TAB_COUNTS.with(|counts| counts.borrow().values().any(|count| *count > 0));
     #[cfg(feature = "sparkle")]
-    let updating = elaris_updater::sparkle::installation_pending();
+    let updating = antheos_updater::sparkle::installation_pending();
     #[cfg(not(feature = "sparkle"))]
     let updating = false;
     if !updating && (!has_open_tabs || !crate::app::quit_confirmation_enabled()) {
@@ -68,13 +68,13 @@ fn confirm_quit(updating: bool) -> bool {
     unsafe {
         let (title, message, action) = if updating {
             (
-                "Restart Elaris now?",
+                "Restart Antheos now?",
                 "Restarting will interrupt active downloads.",
                 "Restart",
             )
         } else {
             (
-                "Quit Elaris?",
+                "Quit Antheos?",
                 "Your tabs will be here when you come back.",
                 "Quit",
             )
@@ -113,7 +113,7 @@ pub(crate) fn quit_window_approved(id: u64, tx: &mut Tx) {
 /// A page kept its window open, so the whole quit is abandoned.
 pub(crate) fn quit_cancelled() {
     #[cfg(feature = "sparkle")]
-    elaris_updater::sparkle::termination_cancelled();
+    antheos_updater::sparkle::termination_cancelled();
     QUIT_PENDING.with(|pending| *pending.borrow_mut() = None);
     QUIT_CONFIRMED.with(|confirmed| confirmed.set(false));
 }

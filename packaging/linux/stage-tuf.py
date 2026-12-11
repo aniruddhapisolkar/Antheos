@@ -18,7 +18,7 @@ from tuf_generation import MAX_GENERATION, validate_generation
 
 ROLES = ("targets", "snapshot", "timestamp")
 NAME = re.compile(
-    r"Elaris-((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)"
+    r"Antheos-((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)"
     r"(?:-(?:alpha|beta)\.[1-9]\d*)?)-linux-(x86_64|aarch64)\.AppImage"
 )
 
@@ -46,7 +46,7 @@ def channel_of(version):
 @contextmanager
 def workspace_lock(previous, destination):
     directory = (previous if previous else destination).parent
-    fd = os.open(directory / ".elaris-tuf.lock", os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
+    fd = os.open(directory / ".antheos-tuf.lock", os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
     with os.fdopen(fd):
         fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         yield

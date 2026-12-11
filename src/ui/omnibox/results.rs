@@ -6,8 +6,8 @@ use crate::app::AppState;
 use crate::omnibox::{Action, Glyph, Scope, Section, Suggestion};
 use crate::ui::components::controls;
 use crate::ui::theme::{self, Theme};
-use elaris_ui::tok::type_;
-use elaris_ui::{El, ScrollSpec, Transition, col, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, ScrollSpec, Transition, col, el, icon, row, text};
 
 /// Rows inside the toolbar dropdown sit in from its edge, so their own padding gives way to keep
 /// their icons and text on the lines of the field above.
@@ -105,7 +105,7 @@ fn result_row(
         .fill(if selected {
             theme.overlay_selected
         } else {
-            elaris_ui::Color::TRANSPARENT
+            antheos_ui::Color::TRANSPARENT
         })
         .hover(theme.hover)
         .label(if suggestion.detail.is_empty() {
@@ -199,7 +199,7 @@ fn glyph_for(state: &AppState, suggestion: &Suggestion, theme: &Theme) -> El {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use elaris_ui::{Cx, Env, Runtime};
+    use antheos_ui::{Cx, Env, Runtime};
     use std::sync::OnceLock;
 
     static RECENT_SUGGESTION: OnceLock<Suggestion> = OnceLock::new();
@@ -221,10 +221,12 @@ mod tests {
         RECENT_SUGGESTION
             .set(Suggestion {
                 section: Section::Recent,
-                title: "Elaris Browser".to_owned(),
-                detail: "www.elarisbrowser.com".to_owned(),
+                title: "Antheos Browser".to_owned(),
+                detail: "github.com".to_owned(),
                 glyph: Glyph::History,
-                action: Action::VisitRecent("https://www.elarisbrowser.com/".to_owned()),
+                action: Action::VisitRecent(
+                    "https://github.com/aniruddhapisolkar/Antheos".to_owned(),
+                ),
             })
             .unwrap();
         let state = AppState::new(None);

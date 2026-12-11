@@ -9,8 +9,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use elaris::ladybird::{Event, Ladybird, Waker, WebView};
-use elaris_core::downloads::{Download, DownloadId};
+use antheos::ladybird::{Event, Ladybird, Waker, WebView};
+use antheos_core::downloads::{Download, DownloadId};
 
 use super::frames::{FrameGate, Verdict};
 use super::thumbnails;
@@ -25,7 +25,7 @@ use super::{
     Command, FindResult, PrivateForceDarkChange, Surface, TabUpdate, Thumbnail, Update, ViewCommand,
 };
 use crate::tab::TabId;
-use elaris_core::perf::{self, Stage};
+use antheos_core::perf::{self, Stage};
 
 /// How long closing keeps running Ladybird so helper processes see the views close.
 const CLOSE_GRACE: Duration = Duration::from_millis(100);
@@ -129,7 +129,7 @@ impl Runtime {
         download_directory: Option<PathBuf>,
     ) -> Result<(Self, Option<String>), String> {
         // Ladybird finds its resources beside its helper processes unless a path overrides them.
-        let resources = std::env::var_os("ELARIS_LADYBIRD_RESOURCE_DIR").map(PathBuf::from);
+        let resources = std::env::var_os("ANTHEOS_LADYBIRD_RESOURCE_DIR").map(PathBuf::from);
         std::fs::create_dir_all(&profile).map_err(|e| {
             format!(
                 "cannot create profile {}: {e}",
@@ -140,9 +140,9 @@ impl Runtime {
         let sink = Rc::clone(&events);
         #[cfg(target_os = "linux")]
         if super::gpu::enabled() {
-            elaris::ladybird::request_gpu_frames(true);
+            antheos::ladybird::request_gpu_frames(true);
             if let Some(presentation) = super::wayland::compositor_presentation() {
-                elaris::ladybird::set_presentation_device(
+                antheos::ladybird::set_presentation_device(
                     presentation.device,
                     &presentation.modifiers,
                 );
@@ -166,7 +166,7 @@ impl Runtime {
                 timing: Timing::default(),
                 thumbnails: thumbnails::Cache::default(),
                 hidden_order: eviction_enabled(
-                    elaris_core::dev::var("ELARIS_EVICT_HIDDEN_FRAMES").as_deref(),
+                    antheos_core::dev::var("ANTHEOS_EVICT_HIDDEN_FRAMES").as_deref(),
                 )
                 .then(Vec::new),
                 hidden_frames_dirty: false,
@@ -290,7 +290,7 @@ impl Runtime {
                 },
             )),
             Command::SetCustomContentBlockerFilters(filters) => {
-                match elaris_core::settings::validate_content_blocker_rules(&filters) {
+                match antheos_core::settings::validate_content_blocker_rules(&filters) {
                     Ok(()) => self
                         .ladybird
                         .set_custom_content_blocker_filters(&filters)
@@ -336,7 +336,7 @@ impl Runtime {
                 .map(Update::Failed),
             Command::PrivateSitePermissions(tab, origin, change) => {
                 use super::{PRIVATE_PERMISSION_KINDS, PrivatePermissionChange};
-                use elaris_core::permissions::{PermissionKind, PermissionState};
+                use antheos_core::permissions::{PermissionKind, PermissionState};
 
                 let view = self.views.get_mut(&tab).filter(|view| view.private)?;
                 let mut permissions = [PermissionState::Ask; PermissionKind::ALL.len()];
@@ -363,7 +363,7 @@ impl Runtime {
                 if !self.views.get(&tab).is_some_and(|view| view.private) {
                     return None;
                 }
-                let host = elaris_core::permissions::PermissionStore::host(&origin)?;
+                let host = antheos_core::permissions::PermissionStore::host(&origin)?;
                 if let PrivateForceDarkChange::Set(choice) = change {
                     match choice.enabled() {
                         Some(enabled) => {
@@ -387,12 +387,12 @@ impl Runtime {
                     .get(&host)
                     .copied()
                     .map_or(
-                        elaris_core::settings::SiteForceDark::FollowGlobal,
+                        antheos_core::settings::SiteForceDark::FollowGlobal,
                         |enabled| {
                             if enabled {
-                                elaris_core::settings::SiteForceDark::ForceOn
+                                antheos_core::settings::SiteForceDark::ForceOn
                             } else {
-                                elaris_core::settings::SiteForceDark::ForceOff
+                                antheos_core::settings::SiteForceDark::ForceOff
                             }
                         },
                     );
@@ -462,7 +462,7 @@ impl Runtime {
             // The last private view is gone; the next private window starts empty.
             self.private_force_dark_overrides.clear();
             if let Err(error) = self.ladybird.reset_private_session() {
-                eprintln!("Elaris: could not reset the private session: {error}");
+                eprintln!("Antheos: could not reset the private session: {error}");
             }
         }
         // Destroying a view can raise final callbacks. Drop those with the queued ones before the
@@ -544,7 +544,7 @@ impl Runtime {
                 let result = apply_to_view(view, command, &mut self.timing);
                 if sleep && let Err(error) = &result {
                     // Ladybird won't answer a request it failed, so the browser stops waiting.
-                    eprintln!("Elaris: could not put a tab to sleep: {error}");
+                    eprintln!("Antheos: could not put a tab to sleep: {error}");
                     return Some(Update::Tab(
                         tab,
                         TabUpdate::Slept {
@@ -638,7 +638,7 @@ impl Runtime {
         tab: TabId,
         surface: Surface,
         private: bool,
-        display: elaris::ladybird::DisplayMetadata,
+        display: antheos::ladybird::DisplayMetadata,
     ) -> Result<(), String> {
         // A command sent before the browser noticed a restart can name a view this engine already opened.
         if self.views.contains_key(&tab) {
@@ -796,7 +796,7 @@ impl Runtime {
                         ));
                     }
                 } else if !cleared {
-                    eprintln!("Elaris: Ladybird could not clear the selected browsing data");
+                    eprintln!("Antheos: Ladybird could not clear the selected browsing data");
                 }
                 continue;
             }
@@ -806,7 +806,7 @@ impl Runtime {
                 allowed,
             } = event
             {
-                use elaris_core::permissions::{PermissionKind, PermissionState};
+                use antheos_core::permissions::{PermissionKind, PermissionState};
                 if let Some(kind) = PermissionKind::from_key(&key) {
                     let state = if allowed {
                         PermissionState::Allow
@@ -891,7 +891,7 @@ impl Runtime {
                 Event::Passkey(prompt) => TabUpdate::Passkey(prompt),
                 Event::Accessibility(event) => TabUpdate::Accessibility(event),
                 Event::PermissionUse { key, visible } => {
-                    let Some(kind) = elaris_core::permissions::PermissionKind::from_key(&key)
+                    let Some(kind) = antheos_core::permissions::PermissionKind::from_key(&key)
                     else {
                         continue;
                     };
@@ -1014,12 +1014,12 @@ impl Runtime {
     }
 
     #[cfg(target_os = "macos")]
-    pub(super) fn public_download_progress(&self) -> elaris_core::downloads::PublicProgress {
-        elaris_core::downloads::PublicProgress::from_downloads(self.downloads.values())
+    pub(super) fn public_download_progress(&self) -> antheos_core::downloads::PublicProgress {
+        antheos_core::downloads::PublicProgress::from_downloads(self.downloads.values())
     }
 
     /// Stop page activity before erasing persistent data. Only the engine thread pumps Ladybird.
-    fn clear_on_quit(&mut self, data: elaris::ladybird::BrowsingData) -> Result<(), String> {
+    fn clear_on_quit(&mut self, data: antheos::ladybird::BrowsingData) -> Result<(), String> {
         const REQUEST: u64 = 1; // Manual clears use request zero.
         self.views.clear();
         self.ladybird.suspend_downloads()?;
@@ -1062,7 +1062,7 @@ impl Runtime {
         self.cache_reloads.insert(request, tab);
         if let Err(error) = self.ladybird.clear_browsing_data(
             None,
-            elaris::ladybird::BrowsingData {
+            antheos::ladybird::BrowsingData {
                 cache: true,
                 ..Default::default()
             },

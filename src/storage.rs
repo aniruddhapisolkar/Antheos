@@ -8,7 +8,7 @@
     )
 )]
 
-//! Elaris-owned data paths, history worker, and versioned session files.
+//! Antheos-owned data paths, history worker, and versioned session files.
 
 mod bookmarks;
 mod browsing_data;
@@ -20,8 +20,8 @@ mod store;
 mod worker;
 
 #[cfg(feature = "ladybird-bridge")]
-pub(crate) use elaris_core::paths::display_path;
-pub(crate) use elaris_core::paths::{Paths, default_download_directory};
+pub(crate) use antheos_core::paths::display_path;
+pub(crate) use antheos_core::paths::{Paths, default_download_directory};
 pub(crate) use history::{HistoryEvent, HistoryMutation};
 pub(crate) use session::{PinnedPage, Session, SessionFavicon, SessionSplit, SessionTab};
 #[cfg(not(test))]

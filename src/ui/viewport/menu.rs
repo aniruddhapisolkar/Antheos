@@ -4,10 +4,10 @@ use crate::ui::components::menu::{Menu, MenuItem, context_menu, native_menus};
 use crate::ui::icons;
 use crate::ui::tab_switcher::{tab_labels, tab_symbol};
 use crate::ui::theme;
-use elaris::ladybird::{Edit, MediaAction, PageMenu};
-use elaris_ui::FileDialogOptions;
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Icon, PointerPress, Tx, col, el, icon, row, text};
+use antheos::ladybird::{Edit, MediaAction, PageMenu};
+use antheos_ui::FileDialogOptions;
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Icon, PointerPress, Tx, col, el, icon, row, text};
 
 use crate::{
     app::AppState,
@@ -23,7 +23,7 @@ pub(crate) const KEY: &str = "page-context-menu";
 pub(crate) struct PageMenuState {
     pub(super) anchor: Option<(TabId, PointerPress)>,
     current: Option<(TabId, PointerPress, PageMenu)>,
-    /// A menu on a native page, which Elaris builds without asking the engine.
+    /// A menu on a native page, which Antheos builds without asking the engine.
     internal: Option<(TabId, PointerPress)>,
     /// Where in the page the menu opened, for a Peek of its link to grow from.
     pub(super) point_in_page: [f32; 2],
@@ -73,19 +73,19 @@ fn save_as(title: &'static str, url: String, fallback: &'static str, tx: &mut Tx
             Ok(Some(path)) => path,
             Ok(None) => return,
             Err(error) => {
-                eprintln!("Elaris: {error}");
+                eprintln!("Antheos: {error}");
                 return;
             }
         };
-        let request = elaris_core::downloads::Request::new(url.clone()).destination(path);
+        let request = antheos_core::downloads::Request::new(url.clone()).destination(path);
         if let Err(error) = s.browser.start_download(request) {
-            eprintln!("Elaris: {error}");
+            eprintln!("Antheos: {error}");
         }
     });
 }
 
 /// Whether a link can open by its address in another window or tab. Ladybird keeps every other
-/// link, such as `javascript:` or `elaris:`, to the page it was clicked on.
+/// link, such as `javascript:` or `antheos:`, to the page it was clicked on.
 fn opens_elsewhere(url: &str) -> bool {
     matches!(
         url.split_once(':').map(|(scheme, _)| scheme.to_ascii_lowercase()),

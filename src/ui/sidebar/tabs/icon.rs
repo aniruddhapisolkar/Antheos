@@ -3,14 +3,14 @@
 //! The leading mark: favicon, page glyph, spinner, or a sleep indicator. Sleeping tabs use a
 //! greyscale favicon when available. The speaker button sits beside the mark.
 
-use elaris_ui::{El, el, icon, row};
+use antheos_ui::{El, el, icon, row};
 
 use crate::app::AppState;
 use crate::tab::Tab;
 use crate::ui::components::controls::icon_button_frame;
 use crate::ui::icons;
 use crate::ui::theme::{self, Theme};
-use elaris_core::internal::{InternalPage, InternalRoute};
+use antheos_core::internal::{InternalPage, InternalRoute};
 
 pub(in crate::ui) fn tab_icon(
     state: &AppState,
@@ -31,7 +31,7 @@ pub(in crate::ui) fn tab_icon(
         return if state.sidebar.hover.reduced.get() {
             mark
         } else {
-            mark.looping(elaris_ui::LoopSpec::rotation(theme::LOADING_PERIOD))
+            mark.looping(antheos_ui::LoopSpec::rotation(theme::LOADING_PERIOD))
         };
     }
     if let Some(favicon) = &tab.favicon {

@@ -2,7 +2,7 @@
 
 //! Page translation: the button in the address field, and the choices it and the page menu offer.
 
-use elaris_ui::{El, icon};
+use antheos_ui::{El, icon};
 
 use crate::app::AppState;
 use crate::engine::ViewCommand;
@@ -122,7 +122,7 @@ pub(in crate::ui) fn button(state: &AppState, theme: &Theme, overlays: &mut Vec<
 
 #[cfg(test)]
 mod tests {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     use super::*;
     use crate::engine::Command;

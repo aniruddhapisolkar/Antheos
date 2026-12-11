@@ -2,8 +2,8 @@
 
 //! Routes pointer, wheel, and keyboard input for Peek and its backdrop.
 
-use elaris::ladybird::MouseKind;
-use elaris_ui::{El, Phase, PointerButton, el};
+use antheos::ladybird::MouseKind;
+use antheos_ui::{El, Phase, PointerButton, el};
 
 use crate::app::AppState;
 use crate::browser::peek;

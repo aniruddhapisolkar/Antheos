@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use elaris_core::downloads as download_types;
+use antheos_core::downloads as download_types;
 
 use crate::tab::TabId;
 
@@ -14,7 +14,7 @@ pub(crate) enum Error {
     Address(&'static str),
     /// No open tab has this id.
     NoSuchTab(TabId),
-    /// Find in Page is not available on Elaris-owned internal pages.
+    /// Find in Page is not available on Antheos-owned internal pages.
     InternalPage(TabId),
     /// The requested position is outside the current tab order.
     #[cfg(test)]

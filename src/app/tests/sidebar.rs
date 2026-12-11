@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use super::*;
-use elaris_core::settings::SidebarSide;
-use elaris_ui::Mods;
+use antheos_core::settings::SidebarSide;
+use antheos_ui::Mods;
 
 #[test]
 fn favourite_tiles_fill_each_responsive_row() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     for favourite_count in 0..=9 {
         let mut candidate = AppState::new(Some("one.example"));
@@ -144,7 +144,7 @@ fn favourite_tiles_fill_each_responsive_row() {
 }
 #[test]
 fn adding_a_favourite_animates_existing_tile_and_favicon_during_preview() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let favourite = state.browser.active_tab().unwrap().id();
@@ -211,11 +211,11 @@ fn adding_a_favourite_animates_existing_tile_and_favicon_during_preview() {
 
 #[test]
 fn activating_an_internal_tab_does_not_snap_sidebar_animations() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let web = state.browser.active_tab().unwrap().id();
-    let internal = state.browser.open_tab("elaris://settings").unwrap();
+    let internal = state.browser.open_tab("antheos://settings").unwrap();
     let mut runtime = Runtime::new(state, crate::ui::view, (960.0, 640.0), Env::new(false, 1.0));
     runtime.frame(0.0);
 
@@ -259,10 +259,10 @@ fn activating_an_internal_tab_does_not_snap_sidebar_animations() {
 
 #[test]
 fn opening_an_internal_page_from_an_app_update_animates_its_sidebar_row() {
-    use elaris_ui::{App, AppSpec, Env};
+    use antheos_ui::{App, AppSpec, Env};
 
     let mut runtime = App::new(AppSpec::new(
-        "Elaris test",
+        "Antheos test",
         (960.0, 640.0),
         || AppState::new(Some("one.example")),
         crate::ui::view,
@@ -288,7 +288,7 @@ fn opening_an_internal_page_from_an_app_update_animates_its_sidebar_row() {
 
 #[test]
 fn favourite_morph_keeps_the_dragged_favicon_moving_inside_the_tile() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let state = AppState::new(Some("one.example"));
     let tab = state.browser.active_tab().unwrap().id();
@@ -344,7 +344,7 @@ fn favourite_morph_keeps_the_dragged_favicon_moving_inside_the_tile() {
 }
 #[test]
 fn dragging_a_background_tab_reorders_live_without_activating_it() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -433,7 +433,7 @@ fn dragging_a_background_tab_reorders_live_without_activating_it() {
 }
 #[test]
 fn dragging_a_tab_in_a_window_without_pinned_tabs_offers_a_spot_to_pin_it() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     state.browser.open_tab("two.example").unwrap();
@@ -479,7 +479,7 @@ fn dragging_a_tab_in_a_window_without_pinned_tabs_offers_a_spot_to_pin_it() {
 
 #[test]
 fn a_tab_click_without_drag_still_selects_the_tab() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -519,7 +519,7 @@ fn a_tab_click_without_drag_still_selects_the_tab() {
 }
 #[test]
 fn escape_cancels_a_live_tab_preview_without_persisting_an_order_change() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -570,10 +570,10 @@ fn escape_cancels_a_live_tab_preview_without_persisting_an_order_change() {
 
 #[test]
 fn new_tab_at_top_lands_below_the_button_and_pushes_tabs_down() {
-    use elaris_ui::{Env, Key, KeyEvent, Mods, Runtime};
+    use antheos_ui::{Env, Key, KeyEvent, Mods, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
-    state.settings.new_tab_position = elaris_core::settings::NewTabPosition::Top;
+    state.settings.new_tab_position = antheos_core::settings::NewTabPosition::Top;
     let first = state.browser.active_tab().unwrap().id();
     state.browser.open_tab("two.example").unwrap();
     let mut runtime = Runtime::new(state, crate::ui::view, (960.0, 640.0), Env::new(false, 1.0));
@@ -643,10 +643,10 @@ fn new_tab_at_top_lands_below_the_button_and_pushes_tabs_down() {
 
 #[test]
 fn new_tab_button_can_be_hidden_from_the_vertical_sidebar() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
-    state.settings.new_tab_position = elaris_core::settings::NewTabPosition::None;
+    state.settings.new_tab_position = antheos_core::settings::NewTabPosition::None;
     let mut runtime = Runtime::new(state, crate::ui::view, (960.0, 640.0), Env::new(false, 1.0));
     for _ in 0..30 {
         runtime.frame(1.0 / 60.0);
@@ -670,7 +670,7 @@ fn new_tab_button_can_be_hidden_from_the_vertical_sidebar() {
 
 #[test]
 fn split_markers_show_on_a_split_whose_tabs_sit_apart() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let favourite = state.browser.active_tab().unwrap().id();
@@ -712,7 +712,7 @@ fn split_markers_show_on_a_split_whose_tabs_sit_apart() {
     assert!(!shown(&runtime, &marker(regular)));
 }
 
-fn element_rect(runtime: &elaris_ui::Runtime<AppState>, key: &str) -> Option<[f32; 4]> {
+fn element_rect(runtime: &antheos_ui::Runtime<AppState>, key: &str) -> Option<[f32; 4]> {
     runtime
         .elements()
         .into_iter()
@@ -721,7 +721,7 @@ fn element_rect(runtime: &elaris_ui::Runtime<AppState>, key: &str) -> Option<[f3
 }
 
 /// Runs the frame hook's peek timer, as `poll` does, `seconds` after the last frame.
-fn settle_peek(runtime: &mut elaris_ui::Runtime<AppState>, seconds: f64) {
+fn settle_peek(runtime: &mut antheos_ui::Runtime<AppState>, seconds: f64) {
     runtime.frame(seconds);
     runtime.update_if(|state, tx| crate::ui::settle_sidebar_peek(state, tx.clock(), tx));
     // Long enough for a leaving sidebar to finish its exit.
@@ -730,12 +730,12 @@ fn settle_peek(runtime: &mut elaris_ui::Runtime<AppState>, seconds: f64) {
     runtime.frame(0.0);
 }
 
-fn peeking_runtime(state: AppState) -> elaris_ui::Runtime<AppState> {
-    let mut runtime = elaris_ui::Runtime::new(
+fn peeking_runtime(state: AppState) -> antheos_ui::Runtime<AppState> {
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     runtime.pointer_move(2.0, 320.0);
@@ -884,7 +884,7 @@ fn a_hidden_sidebar_can_take_the_toolbar_along() {
     }
 }
 
-#[cfg(elaris_ui = "macos")]
+#[cfg(antheos_ui = "macos")]
 #[test]
 fn a_floating_toolbar_reserves_the_native_traffic_light_slot() {
     let mut state = AppState::new(Some("one.example"));
@@ -917,7 +917,7 @@ fn a_floating_toolbar_reserves_the_native_traffic_light_slot() {
 
 #[test]
 fn new_windows_open_the_sidebar_as_it_was_last_left() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let state = AppState::new(Some("one.example"));
     let mut runtime = Runtime::new(state, crate::ui::view, (960.0, 640.0), Env::new(false, 1.0));
@@ -952,11 +952,11 @@ fn the_gap_beside_the_page_matches_the_gap_below_it() {
         let mut state = AppState::new(Some("one.example"));
         state.settings.sidebar_side = side;
         let tab = state.browser.active_tab().unwrap().id();
-        let mut runtime = elaris_ui::Runtime::new(
+        let mut runtime = antheos_ui::Runtime::new(
             state,
             crate::ui::view,
             (960.0, 640.0),
-            elaris_ui::Env::new(false, 1.0),
+            antheos_ui::Env::new(false, 1.0),
         );
         runtime.frame(0.0);
         runtime.frame(1.0);
@@ -976,11 +976,11 @@ fn the_gap_beside_the_page_matches_the_gap_below_it() {
 
 #[test]
 fn downloads_open_in_the_omnibox_panel_and_give_way_to_it() {
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         AppState::new(Some("one.example")),
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     assert!(element_rect(&runtime, "downloads-panel").is_none());
@@ -1010,18 +1010,18 @@ fn downloads_open_in_the_omnibox_panel_and_give_way_to_it() {
 
 #[test]
 fn downloads_panel_escape_dismisses_and_preserves_history() {
-    use elaris_ui::{Key, KeyEvent, Mods};
+    use antheos_ui::{Key, KeyEvent, Mods};
 
     let state = AppState::new(Some("one.example"));
     let tab = state.browser.active_tab().unwrap().id();
     state
         .browser
         .add_saved_file(tab, Ok(std::path::PathBuf::from("/tmp/one.png")));
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     runtime.update(crate::ui::toggle_downloads);
@@ -1049,19 +1049,19 @@ fn sidebar_address_uses_native_glass_unless_transparency_is_reduced() {
         collapsed_sidebar: bool,
         reveal_peek: bool,
         toolbar_address_bar: bool,
-    ) -> elaris_ui::Runtime<AppState> {
+    ) -> antheos_ui::Runtime<AppState> {
         let mut state = AppState::new(Some("one.example"));
         state.settings.glass_enabled = true;
         state.settings.collapsed_toolbar = false;
         if toolbar_address_bar {
-            state.settings.address_bar = elaris_core::settings::AddressBarPosition::Toolbar;
+            state.settings.address_bar = antheos_core::settings::AddressBarPosition::Toolbar;
         }
         state.sidebar.collapsed = collapsed_sidebar;
-        let mut runtime = elaris_ui::Runtime::new(
+        let mut runtime = antheos_ui::Runtime::new(
             state,
             crate::ui::view,
             (960.0, 640.0),
-            elaris_ui::Env::new(false, 1.0),
+            antheos_ui::Env::new(false, 1.0),
         );
         runtime.set_system_reduced_transparency(reduced_transparency);
         runtime.frame(0.0);
@@ -1076,7 +1076,7 @@ fn sidebar_address_uses_native_glass_unless_transparency_is_reduced() {
     let glass = runtime(false, false, false, false);
     let address = element_rect(&glass, "omnibox-launcher").expect("sidebar address");
     assert!(glass.system_materials().iter().any(|material| {
-        material.material == elaris_ui::SystemMaterial::Glass && material.rect == address
+        material.material == antheos_ui::SystemMaterial::Glass && material.rect == address
     }));
 
     let mut peeking = runtime(false, true, true, false);
@@ -1091,13 +1091,13 @@ fn sidebar_address_uses_native_glass_unless_transparency_is_reduced() {
     let panel = element_rect(&peeking, "sidebar-peek").expect("floating sidebar panel");
     assert!(
         peeking.system_materials().iter().any(|material| {
-            material.material == elaris_ui::SystemMaterial::Glass && material.rect == panel
+            material.material == antheos_ui::SystemMaterial::Glass && material.rect == panel
         }),
         "floating sidebar uses a native Liquid Glass host"
     );
     assert!(
         !peeking.system_materials().iter().any(|material| {
-            material.material == elaris_ui::SystemMaterial::Glass && material.rect == address
+            material.material == antheos_ui::SystemMaterial::Glass && material.rect == address
         }),
         "the peek panel owns the native material"
     );
@@ -1108,7 +1108,7 @@ fn sidebar_address_uses_native_glass_unless_transparency_is_reduced() {
     peeking.frame(0.0);
     assert!(
         peeking.system_materials().iter().any(|material| {
-            material.material == elaris_ui::SystemMaterial::Glass
+            material.material == antheos_ui::SystemMaterial::Glass
                 && material.rect == element_rect(&peeking, "sidebar-peek").expect("closing peek")
         }),
         "native glass stays mounted while the peek slides closed"
@@ -1120,7 +1120,7 @@ fn sidebar_address_uses_native_glass_unless_transparency_is_reduced() {
         !peeking
             .system_materials()
             .iter()
-            .any(|material| { material.material == elaris_ui::SystemMaterial::Glass }),
+            .any(|material| { material.material == antheos_ui::SystemMaterial::Glass }),
         "native glass is released once the peek has fully closed"
     );
 
@@ -1144,22 +1144,22 @@ fn sidebar_address_uses_native_glass_unless_transparency_is_reduced() {
     assert!(element_rect(&reduced, "sidebar-address-glass").is_none());
     let address = element_rect(&reduced, "omnibox-launcher").expect("sidebar address");
     assert!(!reduced.system_materials().iter().any(|material| {
-        material.material == elaris_ui::SystemMaterial::Glass && material.rect == address
+        material.material == antheos_ui::SystemMaterial::Glass && material.rect == address
     }));
 }
 
 #[cfg(target_os = "macos")]
 #[test]
 fn downloads_reduced_scrim_still_dismisses_and_respects_reduced_transparency() {
-    fn runtime(reduced_transparency: bool) -> elaris_ui::Runtime<AppState> {
+    fn runtime(reduced_transparency: bool) -> antheos_ui::Runtime<AppState> {
         let mut state = AppState::new(Some("one.example"));
         state.settings.glass_enabled = true;
         state.downloads_open = true;
-        let mut runtime = elaris_ui::Runtime::new(
+        let mut runtime = antheos_ui::Runtime::new(
             state,
             crate::ui::view,
             (960.0, 640.0),
-            elaris_ui::Env::new(false, 1.0),
+            antheos_ui::Env::new(false, 1.0),
         );
         runtime.set_system_reduced_transparency(reduced_transparency);
         runtime.frame(0.0);
@@ -1170,7 +1170,7 @@ fn downloads_reduced_scrim_still_dismisses_and_respects_reduced_transparency() {
     let panel = element_rect(&hosted_path, "downloads-panel").expect("panel");
     assert!(
         hosted_path.system_materials().iter().any(|material| {
-            material.material == elaris_ui::SystemMaterial::Glass
+            material.material == antheos_ui::SystemMaterial::Glass
                 && (material.rect[2] - panel[2]).abs() < 0.5
         }),
         "native glass mode keeps the panel's themed material as its parent-pass fallback"
@@ -1181,7 +1181,7 @@ fn downloads_reduced_scrim_still_dismisses_and_respects_reduced_transparency() {
     let panel = element_rect(&fallback_path, "downloads-panel").expect("panel");
     assert!(
         !fallback_path.system_materials().iter().any(|material| {
-            material.material == elaris_ui::SystemMaterial::Glass
+            material.material == antheos_ui::SystemMaterial::Glass
                 && (material.rect[2] - panel[2]).abs() < 0.5
         }),
         "reduced transparency uses the opaque themed panel without a native material"
@@ -1199,7 +1199,7 @@ fn downloads_reduced_scrim_still_dismisses_and_respects_reduced_transparency() {
 
 #[test]
 fn arrow_keys_move_the_downloads_selection() {
-    use elaris_ui::{Key, KeyEvent, Mods};
+    use antheos_ui::{Key, KeyEvent, Mods};
 
     let state = AppState::new(Some("one.example"));
     let tab = state.browser.active_tab().unwrap().id();
@@ -1208,11 +1208,11 @@ fn arrow_keys_move_the_downloads_selection() {
             .browser
             .add_saved_file(tab, Ok(std::path::PathBuf::from(format!("/tmp/{name}"))));
     }
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     runtime.update(crate::ui::toggle_downloads);
@@ -1249,11 +1249,11 @@ fn the_downloads_shelf_waits_for_the_pointer_to_reach_it() {
     state
         .browser
         .add_saved_file(tab, Ok(std::path::PathBuf::from("/tmp/one.png")));
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     let [x, y, width, height] = element_rect(&runtime, "downloads-button").unwrap();
@@ -1286,11 +1286,11 @@ fn downloads_can_reenter_during_exit_with_either_motion_preference() {
     for reduced in [false, true] {
         let mut state = AppState::new(Some("one.example"));
         state.set_reduce_motion(reduced);
-        let mut runtime = elaris_ui::Runtime::new(
+        let mut runtime = antheos_ui::Runtime::new(
             state,
             crate::ui::view,
             (960.0, 640.0),
-            elaris_ui::Env::new(false, 1.0),
+            antheos_ui::Env::new(false, 1.0),
         );
         runtime.frame(0.0);
         runtime.update(crate::ui::toggle_downloads);
@@ -1320,11 +1320,11 @@ fn sidebar_reverses_toward_its_remembered_width() {
     for reduced in [false, true] {
         let mut state = AppState::new(Some("one.example"));
         state.set_reduce_motion(reduced);
-        let mut runtime = elaris_ui::Runtime::new(
+        let mut runtime = antheos_ui::Runtime::new(
             state,
             crate::ui::view,
             (960.0, 640.0),
-            elaris_ui::Env::new(false, 1.0),
+            antheos_ui::Env::new(false, 1.0),
         );
         runtime.frame(0.0);
         let expanded = element_rect(&runtime, "sidebar").unwrap()[2];
@@ -1350,7 +1350,7 @@ fn sidebar_reverses_toward_its_remembered_width() {
 #[test]
 fn resize_release_starts_at_the_dragged_width_and_a_new_drag_can_cancel_it() {
     use crate::ui::theme::SIDEBAR_MAX_WIDTH;
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     state.sidebar.width = SIDEBAR_MAX_WIDTH - 10.0;
@@ -1389,7 +1389,7 @@ fn resize_release_starts_at_the_dragged_width_and_a_new_drag_can_cancel_it() {
 
 #[test]
 fn favourite_morph_reverses_and_removes_the_overlay_under_both_motion_preferences() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     for reduced in [false, true] {
         let mut state = AppState::new(Some("one.example"));
@@ -1419,7 +1419,7 @@ fn favourite_morph_reverses_and_removes_the_overlay_under_both_motion_preference
 
 /// Drags the split pair by its first tab onto the pinned section, or onto its drop spot.
 fn drag_split_pair_to_pinned(with_pinned: bool) -> Vec<Option<TabSection>> {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -1485,7 +1485,7 @@ fn dragging_a_split_pair_onto_the_pin_spot_pins_both() {
 
 #[test]
 fn a_split_that_breaks_up_mid_drag_drops_nothing() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     state.browser.split_view_limit = 3;
@@ -1530,7 +1530,7 @@ fn a_split_that_breaks_up_mid_drag_drops_nothing() {
 
 #[test]
 fn a_split_pair_that_loses_a_tab_mid_drag_drops_nothing() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -1574,8 +1574,8 @@ fn a_split_pair_that_loses_a_tab_mid_drag_drops_nothing() {
 
 /// Presses one tab of an A | B split (0 is A, 1 is B), drags the pair by (60, 40) and returns
 /// the runtime with the pointer still held, plus both tab ids and where the press began.
-fn hold_split_pair_drag(pressed: usize) -> (elaris_ui::Runtime<AppState>, [TabId; 2], [f32; 2]) {
-    use elaris_ui::{Env, Runtime};
+fn hold_split_pair_drag(pressed: usize) -> (antheos_ui::Runtime<AppState>, [TabId; 2], [f32; 2]) {
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("one.example"));
     let first = state.browser.active_tab().unwrap().id();
@@ -1691,7 +1691,7 @@ fn dragging_a_split_pair_out_of_the_floating_sidebar_draws_one_card() {
     runtime.pointer_move(x, y);
     runtime.pointer_down(x, y);
     runtime.frame(0.0);
-    let layers = |runtime: &elaris_ui::Runtime<AppState>| -> Vec<_> {
+    let layers = |runtime: &antheos_ui::Runtime<AppState>| -> Vec<_> {
         runtime
             .elements()
             .into_iter()
@@ -1699,7 +1699,7 @@ fn dragging_a_split_pair_out_of_the_floating_sidebar_draws_one_card() {
             .filter(|key| key.starts_with("tab-drag-layer-"))
             .collect()
     };
-    let steps = |runtime: &mut elaris_ui::Runtime<AppState>, frames: usize| {
+    let steps = |runtime: &mut antheos_ui::Runtime<AppState>, frames: usize| {
         for _ in 0..frames {
             runtime.frame(1.0 / 60.0);
             runtime.update_if(|state, tx| crate::ui::settle_sidebar_peek(state, tx.clock(), tx));
@@ -1730,7 +1730,7 @@ fn dragging_a_split_pair_out_of_the_floating_sidebar_draws_one_card() {
 #[test]
 fn a_split_row_over_the_page_lights_the_whole_page() {
     use crate::ui::viewport::DropPreview;
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("a.example"));
     let a = state.browser.active_tab().unwrap().id();
@@ -1760,7 +1760,7 @@ fn a_split_row_over_the_page_lights_the_whole_page() {
 
 #[test]
 fn dropping_a_split_row_on_the_page_shows_that_split() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("a.example"));
     let a = state.browser.active_tab().unwrap().id();
@@ -1799,7 +1799,7 @@ fn dropping_a_split_row_on_the_page_shows_that_split() {
 
 #[test]
 fn dropping_a_split_row_on_an_open_picker_shows_the_whole_split() {
-    use elaris_ui::{Env, Runtime};
+    use antheos_ui::{Env, Runtime};
 
     let mut state = AppState::new(Some("a.example"));
     let a = state.browser.active_tab().unwrap().id();
@@ -1840,7 +1840,7 @@ fn dropping_a_split_row_on_an_open_picker_shows_the_whole_split() {
 fn split_runtime(
     panes: usize,
     all_titles: bool,
-) -> (elaris_ui::Runtime<AppState>, Vec<TabId>, TabId) {
+) -> (antheos_ui::Runtime<AppState>, Vec<TabId>, TabId) {
     let mut state = AppState::new(Some("pane-0.example"));
     let mut tabs = vec![state.browser.active_tab().unwrap().id()];
     for index in 1..panes {
@@ -1861,24 +1861,24 @@ fn split_runtime(
         state.browser.place_split(*tab, cell);
     }
     state.activate(tabs[0]);
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     settle(&mut runtime);
     (runtime, tabs, other)
 }
 
-fn settle(runtime: &mut elaris_ui::Runtime<AppState>) {
+fn settle(runtime: &mut antheos_ui::Runtime<AppState>) {
     runtime.frame(0.0);
     runtime.frame(1.0);
     runtime.frame(0.0);
 }
 
 /// Whether the pane row for `id` shows its title, not just its icon.
-fn titled(runtime: &elaris_ui::Runtime<AppState>, id: TabId) -> bool {
+fn titled(runtime: &antheos_ui::Runtime<AppState>, id: TabId) -> bool {
     let label = runtime.state.browser.tab(id).unwrap().label().to_owned();
     let [x, y, w, h] = element_rect(runtime, &format!("tab-{}", id.raw())).unwrap();
     runtime.elements().iter().any(|element| {
@@ -1892,7 +1892,7 @@ fn titled(runtime: &elaris_ui::Runtime<AppState>, id: TabId) -> bool {
     })
 }
 
-fn click(runtime: &mut elaris_ui::Runtime<AppState>, key: &str) {
+fn click(runtime: &mut antheos_ui::Runtime<AppState>, key: &str) {
     let [x, y, w, h] = element_rect(runtime, key).unwrap_or_else(|| panic!("no {key}"));
     let [x, y] = [x + w / 2.0, y + h / 2.0];
     runtime.pointer_move(x, y);
@@ -1903,7 +1903,7 @@ fn click(runtime: &mut elaris_ui::Runtime<AppState>, key: &str) {
 
 #[test]
 fn each_split_title_setting_folds_the_sidebar_row() {
-    let titles = |runtime: &elaris_ui::Runtime<AppState>, tabs: &[TabId]| {
+    let titles = |runtime: &antheos_ui::Runtime<AppState>, tabs: &[TabId]| {
         tabs.iter()
             .map(|id| titled(runtime, *id))
             .collect::<Vec<_>>()

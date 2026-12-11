@@ -2,15 +2,15 @@
 
 //! Site settings: how pages load by default, and the exceptions saved for individual sites.
 
-use elaris_ui::El;
-use elaris_ui::text;
-use elaris_ui::tok::type_;
-use elaris_ui_kit::{Button, ButtonVariant, SegmentedControl};
+use antheos_ui::El;
+use antheos_ui::text;
+use antheos_ui::tok::type_;
+use antheos_ui_kit::{Button, ButtonVariant, SegmentedControl};
 
 use crate::app::AppState;
 use crate::ui::components::widgets::{setting_with, text_field};
 use crate::ui::internal::PageContext;
-use elaris_core::permissions::AutoplayPolicy;
+use antheos_core::permissions::AutoplayPolicy;
 
 use super::entry::Entry;
 use super::row::{described, marked, setting};

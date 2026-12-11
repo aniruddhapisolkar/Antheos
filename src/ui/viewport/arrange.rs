@@ -3,8 +3,8 @@
 //! Rearranging a split by hand: a Move grip near the top of each pane drags it onto another
 //! pane, to swap the two or to put it beside, above or below that pane.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{Anim, Cursor, El, Phase, Spring, el, icon, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Anim, Cursor, El, Phase, Spring, el, icon, row, text};
 
 use crate::app::AppState;
 use crate::browser::split::{PaneDrop, Split};

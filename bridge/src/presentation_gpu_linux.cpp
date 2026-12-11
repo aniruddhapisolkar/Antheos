@@ -10,7 +10,7 @@
 #include <sys/sysmacros.h>
 #include <vulkan/vulkan.h>
 
-namespace Elaris {
+namespace Antheos {
 
 static bool device_has_extension(VkPhysicalDevice physical_device, char const* name) {
     uint32_t count = 0;
@@ -81,4 +81,4 @@ bool vulkan_usable() {
     return usable;
 }
 
-} // namespace Elaris
+} // namespace Antheos

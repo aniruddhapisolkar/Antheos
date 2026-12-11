@@ -7,12 +7,12 @@ use std::sync::mpsc::{self, Sender};
 use std::sync::{Arc, Mutex, Once};
 use std::thread::JoinHandle;
 
-use elaris_core::bookmarks::Bookmarks;
-use elaris_core::config;
-use elaris_core::history::{Cursor, History};
-use elaris_core::paths::{Paths, display_path};
-use elaris_core::permissions::{PermissionKind, PermissionState};
-use elaris_core::settings::SettingsChange;
+use antheos_core::bookmarks::Bookmarks;
+use antheos_core::config;
+use antheos_core::history::{Cursor, History};
+use antheos_core::paths::{Paths, display_path};
+use antheos_core::permissions::{PermissionKind, PermissionState};
+use antheos_core::settings::SettingsChange;
 
 use super::bookmarks::{BookmarkFile, SaveError};
 use super::browsing_data;
@@ -41,7 +41,7 @@ pub(super) enum Command {
     ),
     SaveSetting(SettingsChange),
     SavePermission(String, PermissionKind, PermissionState),
-    SaveAutoplay(String, Option<elaris_core::permissions::AutoplayPolicy>),
+    SaveAutoplay(String, Option<antheos_core::permissions::AutoplayPolicy>),
     /// The download history as `download_history::encode` wrote it.
     SaveDownloads(String),
     SaveBookmarks(String, Option<Sender<Result<(), String>>>),
@@ -135,9 +135,9 @@ pub(super) fn run_worker(
         ..
     } = paths;
     let download_history = crate::startup_perf::measure_once("download_history_loading", || {
-        elaris_core::download_history::load(&download_history_file).unwrap_or_else(|error| {
+        antheos_core::download_history::load(&download_history_file).unwrap_or_else(|error| {
             eprintln!(
-                "Elaris: ignoring unreadable download history {}: {error}",
+                "Antheos: ignoring unreadable download history {}: {error}",
                 display_path(&download_history_file)
             );
             Vec::new()
@@ -161,7 +161,7 @@ pub(super) fn run_worker(
         Ok(history) => Some(history),
         Err(error) => {
             eprintln!(
-                "Elaris: cannot open history {}: {error}",
+                "Antheos: cannot open history {}: {error}",
                 display_path(&history_file)
             );
             None
@@ -188,7 +188,7 @@ pub(super) fn run_worker(
             Command::RecordVisit(url, title) => {
                 if let Some(history) = &history {
                     if let Err(error) = history.record_visit(&url, &title) {
-                        eprintln!("Elaris: cannot record history visit: {error}");
+                        eprintln!("Antheos: cannot record history visit: {error}");
                     }
                     refresh_history(history, &shared);
                 }
@@ -196,7 +196,7 @@ pub(super) fn run_worker(
             Command::UpdateTitle(url, title) => {
                 if let Some(history) = &history {
                     if let Err(error) = history.update_title(&url, &title) {
-                        eprintln!("Elaris: cannot update history title: {error}");
+                        eprintln!("Antheos: cannot update history title: {error}");
                     }
                     refresh_history(history, &shared);
                 }
@@ -287,7 +287,7 @@ pub(super) fn run_worker(
                 if let Err(error) = write_sessions_atomic(&session_file, &latest.0, latest.1)
                     .map_err(|error| format!("cannot save session: {error}"))
                 {
-                    eprintln!("Elaris: {error}");
+                    eprintln!("Antheos: {error}");
                 }
                 metrics.session_write_finished(latest.2);
             }
@@ -322,7 +322,7 @@ pub(super) fn run_worker(
                 if let Err(error) =
                     session::write_private_atomic(&passport_file, encoded.as_bytes(), "passport")
                 {
-                    eprintln!("Elaris: could not save the Passport: {error}");
+                    eprintln!("Antheos: could not save the Passport: {error}");
                 }
             }
             Command::SaveDownloads(encoded) => {
@@ -331,7 +331,7 @@ pub(super) fn run_worker(
                     encoded.as_bytes(),
                     "downloads",
                 ) {
-                    eprintln!("Elaris: could not save download history: {error}");
+                    eprintln!("Antheos: could not save download history: {error}");
                 }
             }
             Command::MeasureBrowsingData => {
@@ -342,7 +342,7 @@ pub(super) fn run_worker(
                 let measurement_pending = Arc::clone(&browsing_data_measurement_pending);
                 let measurement_shared = Arc::clone(&shared);
                 if let Err(error) = std::thread::Builder::new()
-                    .name("elaris-data-size".to_owned())
+                    .name("antheos-data-size".to_owned())
                     .spawn(move || {
                         let size = browsing_data::measure(
                             &profile_dir,
@@ -357,7 +357,7 @@ pub(super) fn run_worker(
                     })
                 {
                     browsing_data_measurement_pending.store(false, Ordering::Release);
-                    eprintln!("Elaris: cannot start browsing data size measurement: {error}");
+                    eprintln!("Antheos: cannot start browsing data size measurement: {error}");
                 }
             }
             Command::SaveAutoplay(origin, policy) => {
@@ -392,7 +392,7 @@ pub(super) fn run_worker(
                 let downloads_cleared = !clear_downloads
                     || session::write_private_atomic(
                         &download_history_file,
-                        elaris_core::download_history::encode(&[]).as_bytes(),
+                        antheos_core::download_history::encode(&[]).as_bytes(),
                         "downloads",
                     )
                     .is_ok();

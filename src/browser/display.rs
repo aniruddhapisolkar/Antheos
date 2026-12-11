@@ -45,7 +45,7 @@ impl Browser {
     }
 
     /// Whether the interface drew dark last, once it has drawn.
-    #[cfg(elaris_ui = "macos")]
+    #[cfg(antheos_ui = "macos")]
     pub(crate) fn interface_dark(&self) -> Option<bool> {
         self.window.dark.get()
     }
@@ -76,7 +76,7 @@ impl Browser {
         self.window.focused
     }
 
-    pub(crate) fn thumbnail(&self, id: TabId) -> Option<Arc<elaris_ui::Pixels>> {
+    pub(crate) fn thumbnail(&self, id: TabId) -> Option<Arc<antheos_ui::Pixels>> {
         let tab = self.tab(id).filter(|tab| !tab.is_internal())?;
         tab.thumbnail.as_ref()?.get(&tab.surface)
     }

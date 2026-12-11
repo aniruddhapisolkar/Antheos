@@ -3,7 +3,7 @@
 use std::cell::RefCell;
 use std::time::Duration;
 
-use elaris_ui::{
+use antheos_ui::{
     App, Availability, Cx, El, OverlayHandle, OverlayInput, OverlayLevel, OverlayOptions,
     OverlayPlacement, OverlaySpec, Tx,
 };
@@ -12,7 +12,7 @@ use objc2_foundation_02::{MainThreadMarker, NSPoint};
 
 use crate::app::{AppState, cross_window_drag::DragAppearance};
 use crate::ui::{DragVisual, theme};
-use elaris_core::settings::Settings;
+use antheos_core::settings::Settings;
 
 const PADDING: f32 = theme::TAB_DRAG_SHADOW_BLUR * 2.0;
 
@@ -34,11 +34,11 @@ thread_local! {
 
 pub(crate) fn install(app: &mut App<AppState>) {
     let spec = OverlaySpec {
-        name: "Elaris tab drag preview",
+        name: "Antheos tab drag preview",
         size: (theme::SIDEBAR_WIDTH, theme::ROW_HEIGHT + PADDING * 2.0),
-        edge: elaris_ui::ScreenEdge::Top,
+        edge: antheos_ui::ScreenEdge::Top,
         margin: 0.0,
-        align: elaris_ui::Align::Start,
+        align: antheos_ui::Align::Start,
         inset: 0.0,
         interactive: false,
         view,
@@ -59,7 +59,7 @@ pub(crate) fn install(app: &mut App<AppState>) {
 
 fn view(preview: &Option<Preview>, cx: &mut Cx<Option<Preview>>) -> El {
     let Some(preview) = preview else {
-        return elaris_ui::el();
+        return antheos_ui::el();
     };
     let settings = &preview.settings;
     let palette = theme::for_settings(settings, cx.system_dark());

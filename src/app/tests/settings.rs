@@ -2,9 +2,9 @@
 
 use super::*;
 use crate::omnibox;
-use elaris_core::address::SearchEngine;
-use elaris_core::settings::{ContentBlockList, DownloadDirectory};
-use elaris_ui::Mods;
+use antheos_core::address::SearchEngine;
+use antheos_core::settings::{ContentBlockList, DownloadDirectory};
+use antheos_ui::Mods;
 use std::collections::BTreeSet;
 
 #[test]
@@ -33,16 +33,16 @@ fn the_settings_shortcut_reuses_its_existing_native_tab() {
 fn settings_navigation_shows_one_category_in_narrow_and_wide_windows() {
     // The narrow window folds the navigation under the title; the wide one keeps it beside.
     for size in [(700.0, 640.0), (1280.0, 800.0)] {
-        let state = AppState::new(Some("elaris://settings"));
-        let mut runtime = elaris_ui::Runtime::new(
+        let state = AppState::new(Some("antheos://settings"));
+        let mut runtime = antheos_ui::Runtime::new(
             state,
             crate::ui::view,
             size,
-            elaris_ui::Env::new(false, 1.0),
+            antheos_ui::Env::new(false, 1.0),
         );
         runtime.frame(0.0);
 
-        let find = |runtime: &elaris_ui::Runtime<AppState>, key: &str| {
+        let find = |runtime: &antheos_ui::Runtime<AppState>, key: &str| {
             runtime
                 .elements()
                 .into_iter()
@@ -73,15 +73,15 @@ fn settings_navigation_shows_one_category_in_narrow_and_wide_windows() {
 
 #[test]
 fn settings_navigation_hover_stays_in_place_while_selection_slides() {
-    let state = AppState::new(Some("elaris://settings"));
-    let mut runtime = elaris_ui::Runtime::new(
+    let state = AppState::new(Some("antheos://settings"));
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
-    let rect = |runtime: &elaris_ui::Runtime<AppState>, key: &str| {
+    let rect = |runtime: &antheos_ui::Runtime<AppState>, key: &str| {
         runtime
             .elements()
             .into_iter()
@@ -135,7 +135,7 @@ fn settings_updates_drive_search_download_and_startup_preferences() {
     let mut state = AppState::new(Some("example.com"));
     state.set_search_engine(SearchEngine::Brave);
     state.set_startup(StartupMode::BlankWindow);
-    let download_path = PathBuf::from("/tmp/elaris-test-downloads");
+    let download_path = PathBuf::from("/tmp/antheos-test-downloads");
     state.set_download_directory(DownloadDirectory::Custom(download_path.clone()));
 
     assert_eq!(state.settings.search_engine, SearchEngine::Brave);
@@ -173,15 +173,15 @@ fn content_blocking_settings_keep_the_enabled_lists() {
 
 #[test]
 fn internal_pages_open_a_context_menu_with_page_actions() {
-    let state = AppState::new(Some("elaris://settings"));
-    let mut runtime = elaris_ui::Runtime::new(
+    let state = AppState::new(Some("antheos://settings"));
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
-    let labels = |runtime: &elaris_ui::Runtime<AppState>| {
+    let labels = |runtime: &antheos_ui::Runtime<AppState>| {
         runtime
             .elements()
             .into_iter()
@@ -197,7 +197,7 @@ fn internal_pages_open_a_context_menu_with_page_actions() {
             .collect::<Vec<_>>()
     };
     // A fixed screen point can land on an editable field as internal pages change size.
-    let context_point = |runtime: &elaris_ui::Runtime<AppState>| {
+    let context_point = |runtime: &antheos_ui::Runtime<AppState>| {
         let [x, y, _, _] = runtime
             .elements()
             .into_iter()
@@ -258,26 +258,26 @@ fn internal_pages_open_a_context_menu_with_page_actions() {
 /// frame's layout, which a native page such as Settings left hidden while a row was hovered.
 #[test]
 fn menu_highlight_stays_inside_the_panel_over_settings() {
-    let state = AppState::new(Some("elaris://settings"));
+    let state = AppState::new(Some("antheos://settings"));
     let tab = state.browser.active_tab().unwrap().id();
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.poll = Some(crate::app::poll);
     runtime.frame(0.0);
     runtime
         .state
-        .open_context_menu(Some(tab), elaris_ui::PointerPress { x: 120.0, y: 160.0 });
-    let settle = |runtime: &mut elaris_ui::Runtime<AppState>| {
+        .open_context_menu(Some(tab), antheos_ui::PointerPress { x: 120.0, y: 160.0 });
+    let settle = |runtime: &mut antheos_ui::Runtime<AppState>| {
         for _ in 0..35 {
             runtime.frame(1.0 / 60.0);
         }
     };
     settle(&mut runtime);
-    let element = |runtime: &elaris_ui::Runtime<AppState>, key: &str| {
+    let element = |runtime: &antheos_ui::Runtime<AppState>, key: &str| {
         runtime
             .elements()
             .into_iter()
@@ -309,8 +309,8 @@ fn private_site_controls_use_the_view_without_changing_saved_site_settings() {
         Command, Engine, PrivateForceDarkChange, PrivatePermissionChange, TabUpdate,
     };
     use crate::site_controls::SiteControlPresentation;
-    use elaris_core::permissions::{AutoplayPolicy, PermissionKind, PermissionState};
-    use elaris_core::settings::SiteForceDark;
+    use antheos_core::permissions::{AutoplayPolicy, PermissionKind, PermissionState};
+    use antheos_core::settings::SiteForceDark;
 
     let mut state = AppState::new(Some("https://example.com"));
     state.browser.private = true;
@@ -415,7 +415,7 @@ fn private_site_controls_use_the_view_without_changing_saved_site_settings() {
 #[test]
 fn site_force_dark_persists_by_host_and_keeps_other_overrides() {
     use crate::engine::{Command, Engine, TabUpdate};
-    use elaris_core::settings::SiteForceDark;
+    use antheos_core::settings::SiteForceDark;
 
     let mut state = AppState::new(Some("https://example.com/path"));
     let origin = "https://example.com";
@@ -456,11 +456,11 @@ fn site_force_dark_persists_by_host_and_keeps_other_overrides() {
 
 #[test]
 fn the_interface_font_is_applied_once_per_change() {
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         AppState::new(Some("example.com")),
         crate::ui::view,
         (960.0, 640.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     assert!(runtime.update_if(|state, tx| state.sync_font(tx)));
     assert!(!runtime.update_if(|state, tx| state.sync_font(tx)));
@@ -479,7 +479,7 @@ fn the_font_picker_lists_the_current_font_then_matching_families() {
         state.font_choices(),
         ["Geist", "Inter", "Adwaita Sans", "IBM Plex Sans"]
     );
-    state.font_search = elaris_ui::TextEdit::new("plex");
+    state.font_search = antheos_ui::TextEdit::new("plex");
     assert_eq!(state.font_choices(), ["Geist", "IBM Plex Sans"]);
 }
 
@@ -495,20 +495,20 @@ fn the_font_picker_can_browse_past_eighty_families() {
 
 #[test]
 fn a_settings_preview_folds_shut_and_open_under_its_heading() {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     state.page_category = Some("settings-layout");
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 2400.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     runtime.frame(1.0);
-    let drawn = |runtime: &elaris_ui::Runtime<AppState>, key: &str| {
+    let drawn = |runtime: &antheos_ui::Runtime<AppState>, key: &str| {
         runtime.presented(key).map(|(rect, _)| rect)
     };
-    let toggle = |runtime: &mut elaris_ui::Runtime<AppState>| {
+    let toggle = |runtime: &mut antheos_ui::Runtime<AppState>| {
         let [x, y, w, h] = drawn(runtime, "settings-preview-toggle-Sidebar").expect("toggle");
         runtime.pointer_down(x + w / 2.0, y + h / 2.0);
         runtime.pointer_up(x + w / 2.0, y + h / 2.0);
@@ -545,16 +545,16 @@ fn a_settings_preview_folds_shut_and_open_under_its_heading() {
     assert!((preview[3] - open_height).abs() < 0.01);
 }
 
-#[cfg(elaris_ui = "linux")]
+#[cfg(antheos_ui = "linux")]
 #[test]
 fn linux_toolbar_keeps_the_full_top_edge_hover_range() {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     state.titlebar = crate::app::LinuxTitlebar::hover_for_tests();
-    let mut runtime = elaris_ui::Runtime::new(
+    let mut runtime = antheos_ui::Runtime::new(
         state,
         crate::ui::view,
         (1280.0, 800.0),
-        elaris_ui::Env::new(false, 1.0),
+        antheos_ui::Env::new(false, 1.0),
     );
     runtime.frame(0.0);
     assert!(!runtime.state.titlebar.is_visible());

@@ -2,7 +2,7 @@
 
 //! Tracks the menu row under the pointer or keyboard focus for animated icons.
 
-use elaris_ui::{El, Tx};
+use antheos_ui::{El, Tx};
 
 use crate::app::AppState;
 

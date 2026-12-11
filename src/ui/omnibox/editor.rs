@@ -5,8 +5,8 @@
 use crate::app::{self, AppState};
 use crate::omnibox::{Scope, Suggestion};
 use crate::ui::theme::{self, Theme};
-use elaris_ui::tok::type_;
-use elaris_ui::{El, SelectionStyle, Transition, icon, row, text, text_input};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, SelectionStyle, Transition, icon, row, text, text_input};
 
 /// Outside the default scope, a chip names the current scope and pops in before the input.
 pub(super) fn leading(state: &AppState, theme: &Theme, reduced: bool) -> Option<El> {

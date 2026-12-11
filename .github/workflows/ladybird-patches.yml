@@ -1,6 +1,6 @@
 name: Ladybird patches
 
-# Detect Elaris patches that no longer apply to upstream Ladybird before the pin is bumped.
+# Detect Antheos patches that no longer apply to upstream Ladybird before the pin is bumped.
 on:
   schedule:
     - cron: "0 6 * * 1"
@@ -18,4 +18,4 @@ jobs:
         with:
           submodules: recursive
       - name: Check Ladybird patches apply
-        run: ./elaris patches check --upstream
+        run: ./antheos patches check --upstream

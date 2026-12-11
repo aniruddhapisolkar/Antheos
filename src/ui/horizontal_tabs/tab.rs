@@ -21,7 +21,7 @@ use crate::ui::sidebar::tabs::{
 };
 use crate::ui::split_tabs::{self, SplitItem, Unit, units};
 use crate::ui::theme::{self, Theme};
-use elaris_ui::{El, Spring, Tx, el, row};
+use antheos_ui::{El, Spring, Tx, el, row};
 
 /// The hairline before `section`, which sets it apart from the one before, as in the sidebar.
 pub(super) fn divider(section: TabSection, theme: &Theme) -> El {
@@ -191,7 +191,7 @@ fn split_view(
         })
         .on_layout_tx(record);
     if item.panes.iter().all(|id| state.tab_drag.is_hidden(*id)) {
-        group = group.opacity(0.0).opacity_motion(elaris_ui::Anim::INSTANT);
+        group = group.opacity(0.0).opacity_motion(antheos_ui::Anim::INSTANT);
     }
     let reorder = split_tabs::motion(state, theme::TAB_REORDER_MOTION);
     let lit = |id: TabId| id == item.focus || hover_highlight::hovered(state, &key(id));
@@ -365,7 +365,7 @@ fn tab_actions(tile: El, state: &AppState, tab: &Tab, active: bool, members: Vec
     let section = tab.section();
     let mut tile = tile;
     if state.tab_drag.is_hidden(id) {
-        tile = tile.opacity(0.0).opacity_motion(elaris_ui::Anim::INSTANT);
+        tile = tile.opacity(0.0).opacity_motion(antheos_ui::Anim::INSTANT);
     }
     let tile = tile
         .label(tab.label())

@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Builds the Elaris disk image: the app beside an Applications link, in a 660x400 window.
-# Usage: make-dmg.sh <Elaris.app> <output.dmg> [volume name]
+# Builds the Antheos disk image: the app beside an Applications link, in a 660x400 window.
+# Usage: make-dmg.sh <Antheos.app> <output.dmg> [volume name]
 # Needs create-dmg (brew install create-dmg).
 set -euo pipefail
 
 app="$1"
 out="$2"
-volname="${3:-Elaris}"
-repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-background="$repo_root/assets/dmg-background.png"
+volname="${3:-Antheos}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
@@ -19,7 +17,6 @@ cp -R "$app" "$stage/"
 rm -f "$out"
 create-dmg \
   --volname "$volname" \
-  --background "$background" \
   --window-pos 200 120 \
   --window-size 660 400 \
   --icon-size 128 \

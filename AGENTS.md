@@ -1,12 +1,12 @@
-# Elaris — Agent Guidelines
+# Antheos — Agent Guidelines
 
-Elaris is a cross-platform browser written in Rust. It uses Elaris UI, an in-repo framework derived from Rune, for its desktop UI and a pinned upstream Ladybird revision for its web engine. macOS and Linux are both first-class targets.
+Antheos is a cross-platform browser written in Rust. It uses Antheos UI, an in-repo framework derived from Rune, for its desktop UI and a pinned upstream Ladybird revision for its web engine. Apple Silicon macOS is the initial production target. Keep Linux development working where practical.
 
 ## Principles
 
 - Keep the code simple, readable, and maintainable.
 - Prefer small, focused modules over unnecessary crates or abstractions.
-- Follow existing conventions and use Elaris UI's built-in APIs where possible.
+- Follow existing conventions and use Antheos UI's built-in APIs where possible.
 - Keep application state separate from UI rendering.
 - Avoid platform-specific code in shared browser logic.
 - Make focused changes; don't refactor unrelated code.
@@ -14,9 +14,18 @@ Elaris is a cross-platform browser written in Rust. It uses Elaris UI, an in-rep
 ## Ladybird
 
 - Use a pinned upstream Ladybird revision; do not maintain a separate fork.
-- Keep integration code in Elaris, outside Ladybird's source tree.
+- Keep integration code in Antheos, outside Ladybird's source tree.
 - Only add small, documented patches when strictly necessary.
 - Do not modify vendored dependencies directly.
+
+## Security and release
+
+- Keep privileged browser state and future password storage outside web-content processes. Derive permission and autofill decisions from trusted document and frame identities.
+- Preserve private-session isolation. Exercise storage, downloads, history, permission and lifecycle boundaries when changing session behavior.
+- Keep product telemetry, accounts, and AI features out of the browser.
+- Update the engine pin and patches together only when the staged patches and relevant engine smoke tests pass.
+- Ship macOS artifacts for Apple Silicon. Verify executable and helper architectures, signing, notarization, and update trust before publication.
+- Treat [next-steps.md](next-steps.md) as the migration handoff. Record actual test outcomes and applicable release gates.
 
 ## Workflow
 
@@ -28,7 +37,7 @@ Elaris is a cross-platform browser written in Rust. It uses Elaris UI, an in-rep
 - Run `cargo fmt --check`, `cargo check --locked`, `cargo clippy --locked -- -D warnings`, and `cargo test --locked` after changes.
 - Test on macOS and Linux where possible; clearly state what was not tested.
 - Summarize what changed and note any limitations or follow-up work.
-- I honestly hate worktrees, so avoid them as much as possible or atlease share the ladybird build from main.
+- Prefer the existing checkout. If a worktree is needed, reuse the Ladybird build where compatible.
 
 Don't add features, dependencies, or complexity beyond what's needed for the task.
 

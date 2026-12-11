@@ -1,13 +1,13 @@
 #include <cmath>
 #include <limits>
 #include <sys/types.h>
-#ifdef ELARIS_BUILD_SMOKE_TESTS
+#ifdef ANTHEOS_BUILD_SMOKE_TESTS
 #include <LibWebView/RequestServerManager.h>
 
 #include "../tests/private_session.h"
 #endif
 
-#include <elaris_ladybird.h>
+#include <antheos_ladybird.h>
 #if defined(AK_OS_LINUX) && defined(USE_VULKAN_DMABUF_IMAGES)
 #include "presentation_gpu_linux.h"
 #endif
@@ -63,7 +63,7 @@
 #include <LibWebView/WebWorkerClient.h>
 #include <LibWebView/WorkerAgentManager.h>
 
-#if defined(ELARIS_HAS_TRANSLATOR)
+#if defined(ANTHEOS_HAS_TRANSLATOR)
 #include <UI/Qt/TranslatorMac.h>
 #endif
 #if defined(AK_OS_MACOS)
@@ -186,45 +186,45 @@ class DevelopmentCaptureAuthorizer final : public WebView::CaptureAuthorizer {
 };
 
 #if defined(AK_OS_LINUX)
-// Whether the host asked for frames in GPU memory (elaris_ladybird_request_gpu_frames).
+// Whether the host asked for frames in GPU memory (antheos_ladybird_request_gpu_frames).
 static bool s_gpu_frames_requested = false;
-// The DRM device the window system presents on (elaris_ladybird_set_presentation_device), or 0 when unknown.
+// The DRM device the window system presents on (antheos_ladybird_set_presentation_device), or 0 when unknown.
 static dev_t s_presentation_device = 0;
 static Vector<u64> s_presentation_modifiers;
 
 // Whether the host asked for frames in GPU memory.
 static bool gpu_frames_requested() {
-    return s_gpu_frames_requested || (s_dev_options & ELARIS_LADYBIRD_DEV_GPU_FRAMES) != 0;
+    return s_gpu_frames_requested || (s_dev_options & ANTHEOS_LADYBIRD_DEV_GPU_FRAMES) != 0;
 }
 #endif
 
-class ElarisApplication final : public WebView::Application {
-    WEB_VIEW_APPLICATION(ElarisApplication)
+class AntheosApplication final : public WebView::Application {
+    WEB_VIEW_APPLICATION(AntheosApplication)
 
   public:
-    ElarisLadybird* host{};
-    explicit ElarisApplication(Optional<AK::ByteString> helper_directory = {})
+    AntheosLadybird* host{};
+    explicit AntheosApplication(Optional<AK::ByteString> helper_directory = {})
         : WebView::Application(AK::move(helper_directory)) {
 #if defined(AK_OS_MACOS)
-        set_spell_checker(Elaris::make_spell_checker_macos());
+        set_spell_checker(Antheos::make_spell_checker_macos());
 #endif
     }
-    // Elaris has its own privacy settings UI, so use the same user-initiated fetch path as Ladybird's
+    // Antheos has its own privacy settings UI, so use the same user-initiated fetch path as Ladybird's
     // settings page when a filter list is enabled. Automatic updates may be disabled independently.
     void request_content_blocker_list_download(AK::StringView identifier) {
-        WebView::Application::download_content_blocker_list_if_needed(AK::Badge<ElarisApplication>{}, identifier);
+        WebView::Application::download_content_blocker_list_if_needed(AK::Badge<AntheosApplication>{}, identifier);
     }
-    // Ladybird opens a page's highlighted source in a blank tab. Elaris adopts it like a popup.
+    // Ladybird opens a page's highlighted source in a blank tab. Antheos adopts it like a popup.
     Optional<WebView::ViewImplementation&> open_blank_new_tab(Web::HTML::ActivateTab,
                                                               WebView::ViewImplementation const*) const override;
 
-    // The host process is Elaris, not a Ladybird browser, so its own crashes are never captured or reported.
+    // The host process is Antheos, not a Ladybird browser, so its own crashes are never captured or reported.
     bool captures_browser_crashes() const override {
         return false;
     }
     NonnullOwnPtr<WebView::NotificationBackend> create_notification_backend() override {
 #if defined(AK_OS_MACOS)
-        return Elaris::make_notification_backend_macos();
+        return Antheos::make_notification_backend_macos();
 #elif defined(AK_OS_LINUX)
         return make<WebView::NotificationBackendFreedesktop>();
 #else
@@ -238,13 +238,13 @@ class ElarisApplication final : public WebView::Application {
 #else
         NonnullOwnPtr<WebView::CaptureAuthorizer> authorizer = WebView::Application::create_capture_authorizer();
 #endif
-        if (s_dev_options & ELARIS_LADYBIRD_DEV_MICROPHONE_DENIED)
+        if (s_dev_options & ANTHEOS_LADYBIRD_DEV_MICROPHONE_DENIED)
             return make<DevelopmentCaptureAuthorizer>(AK::move(authorizer));
         return authorizer;
     }
 
     ErrorOr<AK::LexicalPath> default_path_for_downloaded_file(AK::ByteString const& file) const override;
-    // Elaris chooses download paths itself, so Ladybird only asks here for a screenshot, which goes to the download
+    // Antheos chooses download paths itself, so Ladybird only asks here for a screenshot, which goes to the download
     // directory.
     NonnullRefPtr<Core::Promise<AK::ByteString>> ask_user_for_download_path(AK::ByteString const& file) const override {
         if (!saving_screenshot)
@@ -259,7 +259,7 @@ class ElarisApplication final : public WebView::Application {
 #if defined(AK_OS_MACOS) || defined(AK_OS_LINUX)
     void resolve_external_url_handler(URL::URL const& url,
                                       WebView::ExternalURLHandlerCallback callback) const override {
-        Elaris::resolve_external_url_handler(url, AK::move(callback));
+        Antheos::resolve_external_url_handler(url, AK::move(callback));
     }
 #endif
     void display_error_dialog(AK::StringView message) const override;
@@ -320,7 +320,7 @@ class ElarisApplication final : public WebView::Application {
     Optional<Gfx::GpuDeviceIdentity> platform_presentation_gpu_device() const override {
         if (!gpu_frames_requested() || s_presentation_device == 0)
             return {};
-        return Elaris::presentation_gpu_identity(s_presentation_device);
+        return Antheos::presentation_gpu_identity(s_presentation_device);
     }
 #endif
 #endif
@@ -347,11 +347,11 @@ static void post_to_owner(std::shared_ptr<OwnerLink> const& link, AK::Function<v
 #endif
 
 // A headless view whose frames the host reads from CPU memory, as Ladybird's TerminalWebView does.
-class ElarisWebView final : public WebView::HeadlessWebView {
+class AntheosWebView final : public WebView::HeadlessWebView {
   public:
-    static AK::NonnullOwnPtr<ElarisWebView> create(Core::AnonymousBuffer theme, Web::DevicePixelSize size,
+    static AK::NonnullOwnPtr<AntheosWebView> create(Core::AnonymousBuffer theme, Web::DevicePixelSize size,
                                                    WebView::IsPrivate mode, WebView::CanonicalTraversable* popup) {
-        auto view = AK::adopt_own(*new ElarisWebView(AK::move(theme), size, mode));
+        auto view = AK::adopt_own(*new AntheosWebView(AK::move(theme), size, mode));
         if (popup)
             MUST(view->initialize_tab(Web::HTML::VisibilityState::Visible, *popup));
         else
@@ -419,10 +419,10 @@ class ElarisWebView final : public WebView::HeadlessWebView {
             return true;
         }
         if (!m_blitter)
-            m_blitter = Elaris::FrameBlitter::create();
+            m_blitter = Antheos::FrameBlitter::create();
         return m_blitter != nullptr;
     }
-    Elaris::FrameBlitter* blitter() const {
+    Antheos::FrameBlitter* blitter() const {
         return m_blitter.get();
     }
     // Each copy surface is as large as the page, so once the page stops painting only the one on screen is kept.
@@ -478,7 +478,7 @@ class ElarisWebView final : public WebView::HeadlessWebView {
         return nullptr;
     }
 
-    // Elaris decides which tabs sleep; Ladybird saves and restores what they hold.
+    // Antheos decides which tabs sleep; Ladybird saves and restores what they hold.
     Function<void()> on_discard_requested;
 
   private:
@@ -499,7 +499,7 @@ class ElarisWebView final : public WebView::HeadlessWebView {
             on_discard_requested();
     }
 
-    ElarisWebView(Core::AnonymousBuffer theme, Web::DevicePixelSize size, WebView::IsPrivate mode)
+    AntheosWebView(Core::AnonymousBuffer theme, Web::DevicePixelSize size, WebView::IsPrivate mode)
         : HeadlessWebView(AK::move(theme), size, mode) {}
 
 #if defined(AK_OS_LINUX)
@@ -544,7 +544,7 @@ class ElarisWebView final : public WebView::HeadlessWebView {
 #if defined(AK_OS_MACOS)
     // How long a page goes without a new frame before its spare copy surfaces are freed.
     static constexpr auto BLITTER_IDLE_TRIM = AK::Duration::from_seconds(5);
-    std::unique_ptr<Elaris::FrameBlitter> m_blitter;
+    std::unique_ptr<Antheos::FrameBlitter> m_blitter;
     RefPtr<Core::Timer> m_trim_timer;
 #endif
 #if defined(AK_OS_LINUX)
@@ -560,33 +560,33 @@ class ElarisWebView final : public WebView::HeadlessWebView {
 #endif
 };
 
-class ElarisDownloadObserver;
+class AntheosDownloadObserver;
 
-struct ElarisLadybird {
-    ElarisLadybirdEventCallback callback{};
+struct AntheosLadybird {
+    AntheosLadybirdEventCallback callback{};
     void* context{};
     std::thread::id owner_thread;
-    std::vector<ElarisLadybirdView*> views;
-    std::unique_ptr<ElarisDownloadObserver> download_observer;
+    std::vector<AntheosLadybirdView*> views;
+    std::unique_ptr<AntheosDownloadObserver> download_observer;
     uint64_t next_picker_request{};
     bool permissions_initialized{};
-    // Elaris's browser defaults. Ladybird only prompts when a site has no decision, so a blocked default
+    // Antheos's browser defaults. Ladybird only prompts when a site has no decision, so a blocked default
     // turns that prompt into a silent refusal and leaves explicit site exceptions in charge.
     std::set<Web::Permissions::PermissionName> blocked_by_default;
     // Temporary host choices applied only to private views, never to Ladybird's profile settings.
     AK::HashMap<AK::String, bool> private_force_dark_overrides;
     // The view with system focus, which receives application-level error notices.
-    ElarisLadybirdView* focused_view{};
+    AntheosLadybirdView* focused_view{};
 #if defined(AK_OS_MACOS)
     // Media keys and Now Playing. Commands reach the owner thread only while `media_link` is live.
     std::shared_ptr<OwnerLink> media_link;
-    AK::OwnPtr<Elaris::MediaControls> media_controls;
+    AK::OwnPtr<Antheos::MediaControls> media_controls;
 #endif
 };
 
 struct PendingPageDialog {
     uint64_t id{};
-    ElarisLadybirdDialogKind kind{};
+    AntheosLadybirdDialogKind kind{};
     std::string message;
     Utf16String prompt_text;
     AK::Function<void(bool)> before_unload;
@@ -603,10 +603,10 @@ struct PendingPermission {
     std::string requesting_origin;
 };
 
-struct ElarisLadybirdView {
-    ElarisLadybird* bridge{};
+struct AntheosLadybirdView {
+    AntheosLadybird* bridge{};
     uint64_t id{};
-    AK::NonnullOwnPtr<ElarisWebView> view;
+    AK::NonnullOwnPtr<AntheosWebView> view;
     Gfx::IntSize copied_size;
     uint64_t next_request{};
     uint64_t menu_request{};
@@ -624,7 +624,7 @@ struct ElarisLadybirdView {
     double page_zoom{1.0};
     bool web_fullscreen{};
     std::deque<PendingPermission> permissions{};
-    ElarisLadybirdView* popup_source{};
+    AntheosLadybirdView* popup_source{};
     uint64_t popup_request{};
     bool popup_closed{};
     // The host asked for this page's source, so the blank tab Ladybird opens next holds it.
@@ -648,24 +648,24 @@ struct ElarisLadybirdView {
     bool picture_in_picture{};
     // The translation state last reported, so only changes are sent.
     std::string translation_state{};
-    // Elaris asked to put the tab to sleep; any other discard request, such as from Ladybird's own discarder, is
+    // Antheos asked to put the tab to sleep; any other discard request, such as from Ladybird's own discarder, is
     // declined.
     bool discard_requested_by_host{};
     bool discard_for_memory_pressure{};
     // The user asked for this sleep, so only a visible tab stays loaded.
     bool discard_forced{};
     // Declared last so it is destroyed first, while the view it unhooks from is still alive.
-    std::unique_ptr<Elaris::PasskeyPrompter> passkeys{};
+    std::unique_ptr<Antheos::PasskeyPrompter> passkeys{};
 };
 
-// Answers elaris_ladybird_discard; a tab kept loaded carries Ladybird's reasons in request_id.
-static void emit_discard(ElarisLadybirdView& handle, bool kept) {
+// Answers antheos_ladybird_discard; a tab kept loaded carries Ladybird's reasons in request_id.
+static void emit_discard(AntheosLadybirdView& handle, bool kept) {
     if (!handle.bridge->callback)
         return;
     auto reason = handle.discard_for_memory_pressure ? WebView::ViewImplementation::DiscardReason::MemoryPressure
                                                      : WebView::ViewImplementation::DiscardReason::Inactivity;
-    ElarisLadybirdEvent event{};
-    event.kind = ELARIS_LADYBIRD_DISCARD;
+    AntheosLadybirdEvent event{};
+    event.kind = ANTHEOS_LADYBIRD_DISCARD;
     event.view_id = handle.id;
     event.text = "";
     event.value = kept;
@@ -692,14 +692,14 @@ struct DiscardedTab {
 #endif
 static std::map<uint64_t, DiscardedTab> s_discarded_tabs;
 
-static AK::OwnPtr<ElarisApplication> s_application;
+static AK::OwnPtr<AntheosApplication> s_application;
 static thread_local std::string s_last_error;
 
 namespace {
 
-// Ladybird's bundled Serenity theme uses a rust-colored selection wash. Keep Elaris page
+// Ladybird's bundled Serenity theme uses a rust-colored selection wash. Keep Antheos page
 // selections blue, with a lighter variant for dark pages.
-// The host sets these from its accent (elaris_ladybird_set_selection_colors).
+// The host sets these from its accent (antheos_ladybird_set_selection_colors).
 Gfx::Color s_light_selection_color{0xb3, 0xd7, 0xff};
 Gfx::Color s_dark_selection_color{0x60, 0xa5, 0xfa, 0x99};
 
@@ -712,7 +712,7 @@ void apply_selection_colors(Gfx::SystemTheme& theme) {
     theme.color[(int)Gfx::ColorRole::DarkSelection] = s_dark_selection_color.value();
 }
 
-// Ladybird's default theme with Elaris's selection colours.
+// Ladybird's default theme with Antheos's selection colours.
 ErrorOr<Core::AnonymousBuffer> load_page_theme() {
     auto theme_path = AK::LexicalPath::join(WebView::s_ladybird_resource_root, "themes"sv, "Default.ini"sv);
     auto theme = TRY(Gfx::load_system_theme(theme_path.string()));
@@ -722,9 +722,9 @@ ErrorOr<Core::AnonymousBuffer> load_page_theme() {
 
 } // namespace
 
-class ElarisDownloadObserver final : public WebView::FileDownloaderObserver {
+class AntheosDownloadObserver final : public WebView::FileDownloaderObserver {
   public:
-    explicit ElarisDownloadObserver(ElarisLadybird& bridge) : m_bridge(bridge) {
+    explicit AntheosDownloadObserver(AntheosLadybird& bridge) : m_bridge(bridge) {
         // Ladybird restores the resumable downloads a previous run paused; report them so the
         // host lists them, paused, for the user to resume or cancel.
         for (auto const& download : WebView::Application::the().file_downloader().downloads())
@@ -747,8 +747,8 @@ class ElarisDownloadObserver final : public WebView::FileDownloaderObserver {
         auto path = download.destination.string();
         auto filename = AK::ByteString{download.destination.basename()};
         auto error = download.error.has_value() ? download.error->to_byte_string() : AK::ByteString{};
-        ElarisLadybirdEvent event{};
-        event.kind = ELARIS_LADYBIRD_DOWNLOAD;
+        AntheosLadybirdEvent event{};
+        event.kind = ANTHEOS_LADYBIRD_DOWNLOAD;
         event.text = url.c_str();
         event.selection = filename.characters();
         event.destination = path.characters();
@@ -757,14 +757,14 @@ class ElarisDownloadObserver final : public WebView::FileDownloaderObserver {
         event.bytes_downloaded = download.downloaded_size;
         event.has_total_bytes = download.total_size.has_value();
         event.total_bytes = download.total_size.value_or(0);
-        event.download_status = static_cast<ElarisLadybirdDownloadStatus>(static_cast<int>(download.status) + 1);
+        event.download_status = static_cast<AntheosLadybirdDownloadStatus>(static_cast<int>(download.status) + 1);
         // Bit 1: a private window's download. Bit 2: it can resume. Bit 4: it waits to retry.
         event.value = (download.is_private == WebView::IsPrivate::Yes ? 1 : 0) | (download.can_resume ? 2 : 0) |
                       (download.is_waiting_to_retry ? 4 : 0);
         m_bridge.callback(m_bridge.context, &event);
     }
 
-    ElarisLadybird& m_bridge;
+    AntheosLadybird& m_bridge;
 };
 
 static bool download_path_is_available(AK::LexicalPath const& path) {
@@ -795,13 +795,13 @@ static ErrorOr<AK::LexicalPath> unique_download_path(AK::ByteString const& direc
     }
 }
 
-ErrorOr<AK::LexicalPath> ElarisApplication::default_path_for_downloaded_file(AK::ByteString const& file) const {
+ErrorOr<AK::LexicalPath> AntheosApplication::default_path_for_downloaded_file(AK::ByteString const& file) const {
     if (!s_download_directory_override.has_value())
         return WebView::Application::default_path_for_downloaded_file(file);
     return unique_download_path(*s_download_directory_override, Web::sanitize_suggested_download_filename(file));
 }
 
-Core::EventLoop& ElarisApplication::create_platform_event_loop() {
+Core::EventLoop& AntheosApplication::create_platform_event_loop() {
     if (s_event_loop)
         return *s_event_loop;
     return Core::EventLoop::initialize_for_current_thread();
@@ -818,15 +818,15 @@ static int32_t succeed() {
 }
 
 // Ladybird's event loop and views belong to the thread that initialized the bridge; only waking is safe elsewhere.
-static bool on_owner_thread(ElarisLadybird const* bridge) {
+static bool on_owner_thread(AntheosLadybird const* bridge) {
     return bridge->owner_thread == std::this_thread::get_id();
 }
 
-static void emit(ElarisLadybirdView const* view, ElarisLadybirdEventKind kind, std::string text = {}, int32_t value = 0,
+static void emit(AntheosLadybirdView const* view, AntheosLadybirdEventKind kind, std::string text = {}, int32_t value = 0,
                  uint64_t request_id = 0) {
     if (!view->bridge->callback)
         return;
-    ElarisLadybirdEvent event{};
+    AntheosLadybirdEvent event{};
     event.kind = kind;
     event.view_id = view->id;
     event.text = text.c_str();
@@ -835,7 +835,7 @@ static void emit(ElarisLadybirdView const* view, ElarisLadybirdEventKind kind, s
     view->bridge->callback(view->bridge->context, &event);
 }
 
-// Elaris's own strings are English, so languages are named in English, as Ladybird's menu names them.
+// Antheos's own strings are English, so languages are named in English, as Ladybird's menu names them.
 static String language_display_name(StringView language) {
     auto primary_language = WebView::primary_language_subtag(language);
     if (auto name = Unicode::language_display_name("en"sv, primary_language, Unicode::LanguageDisplay::Standard);
@@ -846,7 +846,7 @@ static String language_display_name(StringView language) {
 
 // What the page menu offers to translate the page into, as {"offered","translated","items":[{"language","label",
 // "checked","download","enabled"}]}. The items are worded as Ladybird's own translation menu words them.
-static void emit_translation(ElarisLadybirdView& handle) {
+static void emit_translation(AntheosLadybirdView& handle) {
     auto& translation = handle.view->page_translation();
     auto target_language = translation.target_language();
     JsonArray items;
@@ -898,10 +898,10 @@ static void emit_translation(ElarisLadybirdView& handle) {
     if (text == handle.translation_state)
         return;
     handle.translation_state = text;
-    emit(&handle, ELARIS_LADYBIRD_TRANSLATION, text);
+    emit(&handle, ANTHEOS_LADYBIRD_TRANSLATION, text);
 }
 
-extern "C" int32_t elaris_ladybird_translate(ElarisLadybirdView* handle, char const* language, int32_t download) {
+extern "C" int32_t antheos_ladybird_translate(AntheosLadybirdView* handle, char const* language, int32_t download) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -921,14 +921,14 @@ extern "C" int32_t elaris_ladybird_translate(ElarisLadybirdView* handle, char co
     return succeed();
 }
 
-static void set_web_fullscreen(ElarisLadybirdView& handle, bool fullscreen) {
+static void set_web_fullscreen(AntheosLadybirdView& handle, bool fullscreen) {
     if (std::exchange(handle.web_fullscreen, fullscreen) == fullscreen)
         return;
     handle.view->set_is_fullscreen(fullscreen ? Web::ViewportIsFullscreen::Yes : Web::ViewportIsFullscreen::No);
-    emit(&handle, ELARIS_LADYBIRD_WEB_FULLSCREEN, {}, fullscreen);
+    emit(&handle, ANTHEOS_LADYBIRD_WEB_FULLSCREEN, {}, fullscreen);
 }
 
-extern "C" int32_t elaris_ladybird_exit_web_fullscreen(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_exit_web_fullscreen(AntheosLadybirdView* handle) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("fullscreen exit requires the view owner thread");
     if (handle->web_fullscreen)
@@ -936,12 +936,12 @@ extern "C" int32_t elaris_ladybird_exit_web_fullscreen(ElarisLadybirdView* handl
     return succeed();
 }
 
-static void emit_external_url(ElarisLadybirdView const& handle) {
+static void emit_external_url(AntheosLadybirdView const& handle) {
     if (!handle.bridge->callback)
         return;
     auto const& pending = handle.external_url;
-    ElarisLadybirdEvent event{};
-    event.kind = ELARIS_LADYBIRD_EXTERNAL_URL;
+    AntheosLadybirdEvent event{};
+    event.kind = ANTHEOS_LADYBIRD_EXTERNAL_URL;
     event.view_id = handle.id;
     event.request_id = pending.id;
     event.value = pending.kind;
@@ -951,7 +951,7 @@ static void emit_external_url(ElarisLadybirdView const& handle) {
     handle.bridge->callback(handle.bridge->context, &event);
 }
 
-static void show_external_url(ElarisLadybirdView& handle, int32_t kind, std::string url, std::string origin,
+static void show_external_url(AntheosLadybirdView& handle, int32_t kind, std::string url, std::string origin,
                               std::string application, AK::Function<void(bool)> reply) {
     if (auto previous = std::exchange(handle.external_url.reply, {}))
         previous(false);
@@ -961,7 +961,7 @@ static void show_external_url(ElarisLadybirdView& handle, int32_t kind, std::str
 }
 
 // A navigation, crash or close declines the open request and removes any notice.
-static void cancel_external_url(ElarisLadybirdView& handle) {
+static void cancel_external_url(AntheosLadybirdView& handle) {
     if (!handle.external_url.kind)
         return;
     auto reply = std::exchange(handle.external_url.reply, {});
@@ -971,7 +971,7 @@ static void cancel_external_url(ElarisLadybirdView& handle) {
     emit_external_url(handle);
 }
 
-extern "C" int32_t elaris_ladybird_reply_to_external_url(ElarisLadybirdView* handle, uint64_t request_id,
+extern "C" int32_t antheos_ladybird_reply_to_external_url(AntheosLadybirdView* handle, uint64_t request_id,
                                                          int32_t open) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("external link replies require the view owner thread");
@@ -985,7 +985,7 @@ extern "C" int32_t elaris_ladybird_reply_to_external_url(ElarisLadybirdView* han
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_reply_to_passkey(ElarisLadybirdView* handle, uint64_t request_id, int32_t choice) {
+extern "C" int32_t antheos_ladybird_reply_to_passkey(AntheosLadybirdView* handle, uint64_t request_id, int32_t choice) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("passkey replies require the view owner thread");
     // A reply to a step that is gone, or of another kind, is stale: the ceremony has moved on.
@@ -996,7 +996,7 @@ extern "C" int32_t elaris_ladybird_reply_to_passkey(ElarisLadybirdView* handle, 
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_reply_to_passkey_pin(ElarisLadybirdView* handle, uint64_t request_id,
+extern "C" int32_t antheos_ladybird_reply_to_passkey_pin(AntheosLadybirdView* handle, uint64_t request_id,
                                                         char const* pin) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("passkey replies require the view owner thread");
@@ -1058,15 +1058,15 @@ static AK::JsonObject accessibility_node_json(WebView::AccessibilityNodeData con
     return object;
 }
 
-static void emit_accessibility(ElarisLadybirdView const& handle, int32_t kind, AK::JsonObject const& payload) {
+static void emit_accessibility(AntheosLadybirdView const& handle, int32_t kind, AK::JsonObject const& payload) {
     if (!handle.accessibility || !handle.id)
         return;
     auto json = payload.serialized().to_byte_string();
-    emit(&handle, ELARIS_LADYBIRD_ACCESSIBILITY, std::string{json.characters(), json.length()}, kind);
+    emit(&handle, ANTHEOS_LADYBIRD_ACCESSIBILITY, std::string{json.characters(), json.length()}, kind);
 }
 
 // Adds a node and every node under it, since a node that moves takes its descendants' viewport bounds along.
-static void append_accessibility_subtree(ElarisLadybirdView const& handle, i64 id, AK::HashTable<i64>& seen,
+static void append_accessibility_subtree(AntheosLadybirdView const& handle, i64 id, AK::HashTable<i64>& seen,
                                          AK::JsonArray& array) {
     auto const* node = handle.accessibility_tree.node(id);
     if (!node || seen.set(id) != AK::HashSetResult::InsertedNewEntry)
@@ -1076,12 +1076,12 @@ static void append_accessibility_subtree(ElarisLadybirdView const& handle, i64 i
         append_accessibility_subtree(handle, child, seen, array);
 }
 
-static void request_whole_accessibility_tree(ElarisLadybirdView& handle) {
+static void request_whole_accessibility_tree(AntheosLadybirdView& handle) {
     handle.accessibility_whole_tree_pending = true;
     handle.view->request_accessibility_tree();
 }
 
-static void install_accessibility(ElarisLadybirdView& handle) {
+static void install_accessibility(AntheosLadybirdView& handle) {
     handle.view->on_accessibility_tree_received = [&handle](u64 sequence, auto const& tree) {
         auto nodes = tree.decode();
         if (nodes.is_error())
@@ -1128,7 +1128,7 @@ static void install_accessibility(ElarisLadybirdView& handle) {
     };
 }
 
-extern "C" int32_t elaris_ladybird_set_accessibility(ElarisLadybirdView* handle, int32_t enabled) {
+extern "C" int32_t antheos_ladybird_set_accessibility(AntheosLadybirdView* handle, int32_t enabled) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("accessibility requires the view owner thread");
     handle->accessibility = enabled != 0;
@@ -1137,7 +1137,7 @@ extern "C" int32_t elaris_ladybird_set_accessibility(ElarisLadybirdView* handle,
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_accessibility_action(ElarisLadybirdView* handle, int64_t node, char const* action) {
+extern "C" int32_t antheos_ladybird_accessibility_action(AntheosLadybirdView* handle, int64_t node, char const* action) {
     if (!handle || !on_owner_thread(handle->bridge) || !action)
         return fail("invalid accessibility action");
     auto name = AK::StringView{action, strlen(action)};
@@ -1147,7 +1147,7 @@ extern "C" int32_t elaris_ladybird_accessibility_action(ElarisLadybirdView* hand
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_accessibility_select(ElarisLadybirdView* handle, int64_t node, int32_t start,
+extern "C" int32_t antheos_ladybird_accessibility_select(AntheosLadybirdView* handle, int64_t node, int32_t start,
                                                         int32_t end) {
     if (!handle || !on_owner_thread(handle->bridge) || start < 0 || end < 0)
         return fail("invalid accessibility selection");
@@ -1156,7 +1156,7 @@ extern "C" int32_t elaris_ladybird_accessibility_select(ElarisLadybirdView* hand
     return succeed();
 }
 
-void ElarisApplication::display_error_dialog(AK::StringView message) const {
+void AntheosApplication::display_error_dialog(AK::StringView message) const {
     auto* view = host ? host->focused_view : nullptr;
     if (!view || !view->id) {
         warnln("{}", message);
@@ -1166,11 +1166,11 @@ void ElarisApplication::display_error_dialog(AK::StringView message) const {
                       {});
 }
 
-static void emit_permission(ElarisLadybirdView const& handle, PendingPermission const* pending,
-                            ElarisLadybirdEventKind kind, int32_t value) {
+static void emit_permission(AntheosLadybirdView const& handle, PendingPermission const* pending,
+                            AntheosLadybirdEventKind kind, int32_t value) {
     if (!handle.bridge->callback)
         return;
-    ElarisLadybirdEvent event{};
+    AntheosLadybirdEvent event{};
     event.kind = kind;
     event.view_id = handle.id;
     event.value = value;
@@ -1190,13 +1190,13 @@ static void emit_permission(ElarisLadybirdView const& handle, PendingPermission 
     handle.bridge->callback(handle.bridge->context, &event);
 }
 
-static void emit_permission_prompt(ElarisLadybirdView const& handle) {
+static void emit_permission_prompt(AntheosLadybirdView const& handle) {
     auto const* pending = handle.permissions.empty() ? nullptr : &handle.permissions.front();
     auto value = !pending ? 0 : pending->request.kind == WebView::PermissionPromptKind::Question ? 1 : 2;
-    emit_permission(handle, pending, ELARIS_LADYBIRD_PERMISSION_PROMPT, value);
+    emit_permission(handle, pending, ANTHEOS_LADYBIRD_PERMISSION_PROMPT, value);
 }
 
-static void cancel_permissions(ElarisLadybirdView& handle) {
+static void cancel_permissions(AntheosLadybirdView& handle) {
     if (handle.permissions.empty())
         return;
     auto pending = std::exchange(handle.permissions, {});
@@ -1205,7 +1205,7 @@ static void cancel_permissions(ElarisLadybirdView& handle) {
     emit_permission_prompt(handle);
 }
 
-static WebView::CanonicalDocument const* active_permission_document(ElarisLadybirdView const& handle,
+static WebView::CanonicalDocument const* active_permission_document(AntheosLadybirdView const& handle,
                                                                     Web::HTML::CrossProcessId document_id) {
     WebView::CanonicalDocument const* active = nullptr;
     handle.view->traversable().for_each_in_inclusive_subtree([&](auto const& navigable) {
@@ -1218,7 +1218,7 @@ static WebView::CanonicalDocument const* active_permission_document(ElarisLadybi
     return active;
 }
 
-static bool permission_still_pending(ElarisLadybirdView const& handle, PendingPermission const& pending) {
+static bool permission_still_pending(AntheosLadybirdView const& handle, PendingPermission const& pending) {
     if (!active_permission_document(handle, pending.document))
         return false;
     if (pending.request.kind != WebView::PermissionPromptKind::Question)
@@ -1229,12 +1229,12 @@ static bool permission_still_pending(ElarisLadybirdView const& handle, PendingPe
            manager.effective_state(request.name, request.top_level_origin) == Web::Permissions::EffectiveState::Prompt;
 }
 
-static bool permission_supported_by_elaris(Web::Permissions::PermissionName name) {
+static bool permission_supported_by_antheos(Web::Permissions::PermissionName name) {
     using enum Web::Permissions::PermissionName;
     return name == Camera || name == Geolocation || name == Microphone || name == Notifications;
 }
 
-static void discard_stale_permissions(ElarisLadybird& bridge) {
+static void discard_stale_permissions(AntheosLadybird& bridge) {
     for (auto* handle : bridge.views) {
         auto& prompts = handle->permissions;
         if (prompts.empty())
@@ -1258,7 +1258,7 @@ static Optional<Web::Permissions::PermissionName> permission_name(AK::StringView
     return Web::Permissions::permission_name_from_string(key == "location"sv ? "geolocation"sv : key);
 }
 
-extern "C" int32_t elaris_ladybird_set_permission_default(ElarisLadybird* bridge, char const* key, int32_t blocked) {
+extern "C" int32_t antheos_ladybird_set_permission_default(AntheosLadybird* bridge, char const* key, int32_t blocked) {
     if (!bridge || !on_owner_thread(bridge) || !key || (blocked != 0 && blocked != 1))
         return fail("invalid default permission");
     if (auto name = permission_name({key, strlen(key)}); name.has_value()) {
@@ -1278,7 +1278,7 @@ static Optional<WebView::PermissionDecision> permission_choice(int32_t choice) {
     return {};
 }
 
-extern "C" int32_t elaris_ladybird_set_permission(ElarisLadybird* bridge, char const* site, char const* key,
+extern "C" int32_t antheos_ladybird_set_permission(AntheosLadybird* bridge, char const* site, char const* key,
                                                   int32_t choice) {
     if (!bridge || !on_owner_thread(bridge) || !site || !key || choice < 0 || choice > 2)
         return fail("invalid site permission");
@@ -1290,7 +1290,7 @@ extern "C" int32_t elaris_ladybird_set_permission(ElarisLadybird* bridge, char c
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_private_site_permission(ElarisLadybirdView* handle, char const* site,
+extern "C" int32_t antheos_ladybird_private_site_permission(AntheosLadybirdView* handle, char const* site,
                                                            char const* key, int32_t choice, int32_t* result) {
     if (!handle || !site || !key || !result || choice < -1 || choice > 2)
         return fail("invalid private site permission");
@@ -1321,7 +1321,7 @@ extern "C" int32_t elaris_ladybird_private_site_permission(ElarisLadybirdView* h
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_permissions(ElarisLadybird* bridge, char const* json) {
+extern "C" int32_t antheos_ladybird_set_permissions(AntheosLadybird* bridge, char const* json) {
     if (!bridge || !on_owner_thread(bridge) || !json)
         return fail("invalid site permissions");
     if (bridge->permissions_initialized)
@@ -1345,13 +1345,13 @@ extern "C" int32_t elaris_ladybird_set_permissions(ElarisLadybird* bridge, char 
         auto const& values = row.as_array();
         auto site = values.at(0).as_string().to_byte_string();
         auto key = values.at(1).as_string().to_byte_string();
-        elaris_ladybird_set_permission(bridge, site.characters(), key.characters(), values.at(2).get_i32().value());
+        antheos_ladybird_set_permission(bridge, site.characters(), key.characters(), values.at(2).get_i32().value());
     }
     bridge->permissions_initialized = true;
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_reply_to_permission(ElarisLadybirdView* handle, uint64_t id, int32_t choice) {
+extern "C" int32_t antheos_ladybird_reply_to_permission(AntheosLadybirdView* handle, uint64_t id, int32_t choice) {
     if (!handle || !on_owner_thread(handle->bridge) || choice < 0 || choice > 2)
         return fail("invalid permission response");
     if (handle->permissions.empty() || handle->permissions.front().id != id)
@@ -1375,7 +1375,7 @@ extern "C" int32_t elaris_ladybird_reply_to_permission(ElarisLadybirdView* handl
     if (outcome != Outcome::Cancelled && handle->view->is_private() == WebView::IsPrivate::No &&
         before != permission_choice(choice) &&
         manager.decision(request.name, request.top_level_origin) == permission_choice(choice))
-        emit_permission(*handle, &pending, ELARIS_LADYBIRD_PERMISSION_SAVED, choice);
+        emit_permission(*handle, &pending, ANTHEOS_LADYBIRD_PERMISSION_SAVED, choice);
     emit_permission_prompt(*handle);
     return succeed();
 }
@@ -1412,10 +1412,10 @@ static std::vector<uint8_t> straight_rgba(Gfx::Bitmap const& bitmap) {
 }
 
 // Raises an event carrying `bitmap`'s pixels, or none when it has none.
-static void emit_bitmap(ElarisLadybirdView const* view, ElarisLadybirdEventKind kind, Gfx::Bitmap const* bitmap) {
+static void emit_bitmap(AntheosLadybirdView const* view, AntheosLadybirdEventKind kind, Gfx::Bitmap const* bitmap) {
     if (!view->bridge->callback)
         return;
-    ElarisLadybirdEvent event{};
+    AntheosLadybirdEvent event{};
     event.kind = kind;
     event.view_id = view->id;
     event.text = "";
@@ -1431,8 +1431,8 @@ static void emit_bitmap(ElarisLadybirdView const* view, ElarisLadybirdEventKind 
     view->bridge->callback(view->bridge->context, &event);
 }
 
-static void emit_favicon(ElarisLadybirdView const* view, Optional<Gfx::Bitmap const&> favicon) {
-    emit_bitmap(view, ELARIS_LADYBIRD_FAVICON, favicon.has_value() ? &*favicon : nullptr);
+static void emit_favicon(AntheosLadybirdView const* view, Optional<Gfx::Bitmap const&> favicon) {
+    emit_bitmap(view, ANTHEOS_LADYBIRD_FAVICON, favicon.has_value() ? &*favicon : nullptr);
 }
 
 static std::string to_utf8(AK::Utf16String const& value) {
@@ -1440,13 +1440,13 @@ static std::string to_utf8(AK::Utf16String const& value) {
     return {reinterpret_cast<char const*>(utf8.bytes().data()), utf8.bytes().size()};
 }
 
-static void emit_page_dialog(ElarisLadybirdView const& handle) {
+static void emit_page_dialog(AntheosLadybirdView const& handle) {
     if (!handle.bridge->callback)
         return;
     auto const& dialog = handle.dialog;
     auto prompt = to_utf8(dialog.prompt_text);
-    ElarisLadybirdEvent event{};
-    event.kind = ELARIS_LADYBIRD_PAGE_DIALOG;
+    AntheosLadybirdEvent event{};
+    event.kind = ANTHEOS_LADYBIRD_PAGE_DIALOG;
     event.view_id = handle.id;
     event.request_id = dialog.id;
     event.value = dialog.kind;
@@ -1455,39 +1455,39 @@ static void emit_page_dialog(ElarisLadybirdView const& handle) {
     handle.bridge->callback(handle.bridge->context, &event);
 }
 
-static void finish_page_dialog(ElarisLadybirdView& handle, bool accepted, Utf16String response = {}) {
+static void finish_page_dialog(AntheosLadybirdView& handle, bool accepted, Utf16String response = {}) {
     auto dialog = AK::move(handle.dialog);
     handle.dialog = {};
     switch (dialog.kind) {
-    case ELARIS_LADYBIRD_DIALOG_CLOSED:
+    case ANTHEOS_LADYBIRD_DIALOG_CLOSED:
         return;
-    case ELARIS_LADYBIRD_DIALOG_ALERT:
+    case ANTHEOS_LADYBIRD_DIALOG_ALERT:
         handle.view->alert_closed();
         break;
-    case ELARIS_LADYBIRD_DIALOG_CONFIRM:
+    case ANTHEOS_LADYBIRD_DIALOG_CONFIRM:
         handle.view->confirm_closed(accepted);
         break;
-    case ELARIS_LADYBIRD_DIALOG_PROMPT:
+    case ANTHEOS_LADYBIRD_DIALOG_PROMPT:
         handle.view->prompt_closed(accepted ? Optional<Utf16String>{AK::move(response)} : Optional<Utf16String>{});
         break;
-    case ELARIS_LADYBIRD_DIALOG_BEFORE_UNLOAD:
+    case ANTHEOS_LADYBIRD_DIALOG_BEFORE_UNLOAD:
         dialog.before_unload(accepted);
         break;
     }
     emit_page_dialog(handle);
 }
 
-static void show_page_dialog(ElarisLadybirdView& handle, ElarisLadybirdDialogKind kind, std::string message,
+static void show_page_dialog(AntheosLadybirdView& handle, AntheosLadybirdDialogKind kind, std::string message,
                              Utf16String prompt_text = {}, AK::Function<void(bool)> before_unload = {}) {
     finish_page_dialog(handle, false);
     handle.dialog = {++handle.next_request, kind, AK::move(message), AK::move(prompt_text), AK::move(before_unload)};
     if (handle.bridge->callback)
         emit_page_dialog(handle);
     else
-        finish_page_dialog(handle, kind == ELARIS_LADYBIRD_DIALOG_BEFORE_UNLOAD);
+        finish_page_dialog(handle, kind == ANTHEOS_LADYBIRD_DIALOG_BEFORE_UNLOAD);
 }
 
-static void cancel_form_picker(ElarisLadybirdView& handle, bool notify_page) {
+static void cancel_form_picker(AntheosLadybirdView& handle, bool notify_page) {
     auto picker = handle.picker;
     handle.picker = FormPicker::None;
     handle.picker_id = 0;
@@ -1514,10 +1514,10 @@ static void cancel_form_picker(ElarisLadybirdView& handle, bool notify_page) {
             break;
         }
     }
-    emit(&handle, ELARIS_LADYBIRD_FORM_PICKER);
+    emit(&handle, ANTHEOS_LADYBIRD_FORM_PICKER);
 }
 
-static void show_form_picker(ElarisLadybirdView& handle, FormPicker picker, AK::JsonObject const& payload) {
+static void show_form_picker(AntheosLadybirdView& handle, FormPicker picker, AK::JsonObject const& payload) {
     handle.picker = picker;
     handle.picker_id = ++handle.bridge->next_picker_request;
     handle.picker_document = handle.view->traversable().active_document().id();
@@ -1526,15 +1526,15 @@ static void show_form_picker(ElarisLadybirdView& handle, FormPicker picker, AK::
         return;
     }
     auto json = payload.serialized().to_byte_string();
-    ElarisLadybirdEvent event{};
-    event.kind = ELARIS_LADYBIRD_FORM_PICKER;
+    AntheosLadybirdEvent event{};
+    event.kind = ANTHEOS_LADYBIRD_FORM_PICKER;
     event.view_id = handle.id;
     event.request_id = handle.picker_id;
     event.text = json.characters();
     handle.bridge->callback(handle.bridge->context, &event);
 }
 
-static void install_form_pickers(ElarisLadybirdView& handle) {
+static void install_form_pickers(AntheosLadybirdView& handle) {
     handle.view->on_request_file_picker = [&handle](auto const& filter, auto multiple) {
         if (handle.picker == FormPicker::File)
             return;
@@ -1621,10 +1621,10 @@ static std::string to_utf8(URL::URL const& url) {
     return {utf8.characters(), utf8.length()};
 }
 
-void ElarisApplication::open_navigation_in_new_tab(Web::HTML::PreparedNavigationDescriptor navigation,
+void AntheosApplication::open_navigation_in_new_tab(Web::HTML::PreparedNavigationDescriptor navigation,
                                                    Web::HTML::ActivateTab activate,
                                                    WebView::ViewImplementation const* source) const {
-    // Only registered Elaris views receive input. Auxiliary headless views have no Elaris tab.
+    // Only registered Antheos views receive input. Auxiliary headless views have no Antheos tab.
     if (!host)
         return;
     for (auto* handle : host->views) {
@@ -1641,7 +1641,7 @@ void ElarisApplication::open_navigation_in_new_tab(Web::HTML::PreparedNavigation
 static constexpr auto pause_media_script = R"js((() => {
     for (const media of document.querySelectorAll('video, audio')) {
         if (!media.paused) {
-            media.__elarisResume = true;
+            media.__antheosResume = true;
             media.pause();
         }
     }
@@ -1649,8 +1649,8 @@ static constexpr auto pause_media_script = R"js((() => {
 
 static constexpr auto resume_media_script = R"js((() => {
     for (const media of document.querySelectorAll('video, audio')) {
-        if (media.__elarisResume) {
-            media.__elarisResume = false;
+        if (media.__antheosResume) {
+            media.__antheosResume = false;
             const playing = media.play();
             if (playing && playing.catch)
                 playing.catch(() => {});
@@ -1659,8 +1659,8 @@ static constexpr auto resume_media_script = R"js((() => {
 })())js"sv;
 
 // Runs on the owner thread. The media playing in a tab is the target, and failing that the focused tab is.
-static void media_command(ElarisLadybird& bridge, Elaris::MediaCommand command) {
-    ElarisLadybirdView* target = nullptr;
+static void media_command(AntheosLadybird& bridge, Antheos::MediaCommand command) {
+    AntheosLadybirdView* target = nullptr;
     for (auto* view : bridge.views) {
         if (!view->picture_in_picture && view->view->is_playing_audio()) {
             target = view;
@@ -1671,14 +1671,14 @@ static void media_command(ElarisLadybird& bridge, Elaris::MediaCommand command) 
         target = bridge.focused_view;
     if (!target)
         return;
-    bool pause = command == Elaris::MediaCommand::Pause ||
-                 (command == Elaris::MediaCommand::Toggle && target->view->is_playing_audio());
+    bool pause = command == Antheos::MediaCommand::Pause ||
+                 (command == Antheos::MediaCommand::Toggle && target->view->is_playing_audio());
     target->view->run_javascript(MUST(String::from_utf8(pause ? pause_media_script : resume_media_script)));
 }
 #endif
 
 // Shows the playing tab in Now Playing, or clears it when no tab is playing.
-static void update_now_playing(ElarisLadybird& bridge) {
+static void update_now_playing(AntheosLadybird& bridge) {
 #if defined(AK_OS_MACOS)
     if (!bridge.media_controls)
         return;
@@ -1695,12 +1695,12 @@ static void update_now_playing(ElarisLadybird& bridge) {
 }
 
 // Ladybird finds its helper processes and resources relative to the directory the application runs from. A packaged
-// Elaris keeps them beside its executable (macOS) or under its prefix's libexec (Linux), so use that layout when it is
+// Antheos keeps them beside its executable (macOS) or under its prefix's libexec (Linux), so use that layout when it is
 // present. Development runs fall back to the build tree the bridge was compiled in.
 static Optional<AK::ByteString> helper_directory() {
     auto executable = Core::System::current_executable_path();
     if (executable.is_error())
-        return Optional<AK::ByteString>{ELARIS_LADYBIRD_HELPER_DIR};
+        return Optional<AK::ByteString>{ANTHEOS_LADYBIRD_HELPER_DIR};
     auto directory = AK::LexicalPath::dirname(executable.value());
     auto packaged = [](AK::ByteString const& candidate) {
         return FileSystem::exists(AK::LexicalPath::join(candidate, "ladybird-render"sv).string());
@@ -1709,14 +1709,14 @@ static Optional<AK::ByteString> helper_directory() {
         return Optional<AK::ByteString>{directory};
     if (packaged(AK::LexicalPath::join(directory, ".."sv, "libexec"sv).string()))
         return Optional<AK::ByteString>{directory};
-    return Optional<AK::ByteString>{ELARIS_LADYBIRD_HELPER_DIR};
+    return Optional<AK::ByteString>{ANTHEOS_LADYBIRD_HELPER_DIR};
 }
 
-extern "C" void elaris_ladybird_set_dev_options(uint32_t options) {
+extern "C" void antheos_ladybird_set_dev_options(uint32_t options) {
     s_dev_options = options;
 }
 
-extern "C" void elaris_ladybird_set_presentation_device(uint64_t device, uint64_t const* modifiers, size_t count) {
+extern "C" void antheos_ladybird_set_presentation_device(uint64_t device, uint64_t const* modifiers, size_t count) {
 #if defined(AK_OS_LINUX)
     s_presentation_device = static_cast<dev_t>(device);
     s_presentation_modifiers.clear();
@@ -1731,18 +1731,18 @@ extern "C" void elaris_ladybird_set_presentation_device(uint64_t device, uint64_
 #endif
 }
 
-extern "C" void elaris_ladybird_request_gpu_frames(int32_t requested) {
+extern "C" void antheos_ladybird_request_gpu_frames(int32_t requested) {
 #if defined(AK_OS_LINUX)
     s_gpu_frames_requested = requested != 0;
 #else
-    // macOS views ask for GPU frames one by one (elaris_ladybird_set_gpu_frames).
+    // macOS views ask for GPU frames one by one (antheos_ladybird_set_gpu_frames).
     (void)requested;
 #endif
 }
 
-extern "C" int32_t elaris_ladybird_create(char const* resource_dir, char const* profile_dir,
-                                          ElarisLadybirdEventCallback callback, void* context,
-                                          ElarisLadybird** out_bridge) {
+extern "C" int32_t antheos_ladybird_create(char const* resource_dir, char const* profile_dir,
+                                          AntheosLadybirdEventCallback callback, void* context,
+                                          AntheosLadybird** out_bridge) {
     if (out_bridge)
         *out_bridge = nullptr;
     if (!profile_dir || !out_bridge)
@@ -1759,7 +1759,7 @@ extern "C" int32_t elaris_ladybird_create(char const* resource_dir, char const* 
     if (resource_dir)
         WebView::s_ladybird_resource_root = resource_dir;
     s_download_directory_override.clear();
-    if (s_dev_options & ELARIS_LADYBIRD_DEV_TEST_LOCATION) {
+    if (s_dev_options & ANTHEOS_LADYBIRD_DEV_TEST_LOCATION) {
         Core::GeolocationProvider::set_provider_functions(
             []() -> ErrorOr<NonnullOwnPtr<Core::GeolocationProvider>> { return make<TestLocationProvider>(); },
             [] { return true; });
@@ -1767,23 +1767,23 @@ extern "C" int32_t elaris_ladybird_create(char const* resource_dir, char const* 
 
     // Headless manual mode initializes Ladybird without starting its blocking execute() loop.
     AK::StringView arguments[]{
-        "elaris"sv,
+        "antheos"sv,
         "--headless=manual"sv,
         "--profile-path"sv,
         AK::StringView(profile_dir, std::char_traits<char>::length(profile_dir)),
     };
     // Emulated x86_64 containers cannot start the sandbox's file broker, so their tests opt out of it.
     AK::StringView sandbox_free_arguments[]{
-        "elaris"sv,
+        "antheos"sv,
         "--headless=manual"sv,
         "--profile-path"sv,
         AK::StringView(profile_dir, std::char_traits<char>::length(profile_dir)),
         "--disable-sandbox"sv,
     };
-    bool const sandbox_free = (s_dev_options & ELARIS_LADYBIRD_DEV_SANDBOX_OFF) != 0;
+    bool const sandbox_free = (s_dev_options & ANTHEOS_LADYBIRD_DEV_SANDBOX_OFF) != 0;
     Main::Arguments main_arguments{
         0, nullptr, sandbox_free ? Span<AK::StringView>{sandbox_free_arguments} : Span<AK::StringView>{arguments}};
-    auto application = ElarisApplication::create(main_arguments, helper_directory());
+    auto application = AntheosApplication::create(main_arguments, helper_directory());
     if (application.is_error()) {
         if (Core::EventLoop::is_running()) {
             s_event_loop = &Core::EventLoop::current();
@@ -1798,11 +1798,11 @@ extern "C" int32_t elaris_ladybird_create(char const* resource_dir, char const* 
         WebView::s_ladybird_resource_root = resource_dir;
     s_event_loop = &Core::EventLoop::current();
     s_event_loop_thread = std::this_thread::get_id();
-#if defined(ELARIS_HAS_TRANSLATOR)
+#if defined(ANTHEOS_HAS_TRANSLATOR)
     // The translator answers on the event loop, which only exists once the application does.
     s_application->set_translator(Ladybird::create_platform_translator());
 #endif
-    *out_bridge = new ElarisLadybird{
+    *out_bridge = new AntheosLadybird{
         .callback = callback,
         .context = context,
         .owner_thread = std::this_thread::get_id(),
@@ -1823,15 +1823,15 @@ extern "C" int32_t elaris_ladybird_create(char const* resource_dir, char const* 
     auto* bridge = *out_bridge;
     bridge->media_link = std::make_shared<OwnerLink>();
     bridge->media_controls =
-        Elaris::MediaControls::create([link = bridge->media_link, bridge](Elaris::MediaCommand command) {
+        Antheos::MediaControls::create([link = bridge->media_link, bridge](Antheos::MediaCommand command) {
             post_to_owner(link, [bridge, command] { media_command(*bridge, command); });
         });
 #endif
-    (*out_bridge)->download_observer = std::make_unique<ElarisDownloadObserver>(**out_bridge);
+    (*out_bridge)->download_observer = std::make_unique<AntheosDownloadObserver>(**out_bridge);
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_download_directory(ElarisLadybird* bridge, char const* path) {
+extern "C" int32_t antheos_ladybird_set_download_directory(AntheosLadybird* bridge, char const* path) {
     if (!bridge)
         return fail("bridge is required");
     if (!on_owner_thread(bridge))
@@ -1847,7 +1847,7 @@ extern "C" int32_t elaris_ladybird_set_download_directory(ElarisLadybird* bridge
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_start_download(ElarisLadybird* bridge, char const* input_url,
+extern "C" int32_t antheos_ladybird_start_download(AntheosLadybird* bridge, char const* input_url,
                                                   char const* suggested_filename, uint64_t* out_download_id) {
     if (out_download_id)
         *out_download_id = 0;
@@ -1873,7 +1873,7 @@ extern "C" int32_t elaris_ladybird_start_download(ElarisLadybird* bridge, char c
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_start_download_to(ElarisLadybird* bridge, char const* input_url,
+extern "C" int32_t antheos_ladybird_start_download_to(AntheosLadybird* bridge, char const* input_url,
                                                      char const* destination, uint64_t* out_download_id) {
     if (out_download_id)
         *out_download_id = 0;
@@ -1892,7 +1892,7 @@ extern "C" int32_t elaris_ladybird_start_download_to(ElarisLadybird* bridge, cha
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_cancel_download(ElarisLadybird* bridge, uint64_t download_id) {
+extern "C" int32_t antheos_ladybird_cancel_download(AntheosLadybird* bridge, uint64_t download_id) {
     if (!bridge)
         return fail("bridge is required");
     if (!on_owner_thread(bridge))
@@ -1901,7 +1901,7 @@ extern "C" int32_t elaris_ladybird_cancel_download(ElarisLadybird* bridge, uint6
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_pause_download(ElarisLadybird* bridge, uint64_t download_id, int32_t pause) {
+extern "C" int32_t antheos_ladybird_pause_download(AntheosLadybird* bridge, uint64_t download_id, int32_t pause) {
     if (!bridge || !on_owner_thread(bridge))
         return fail("pausing a download must run on the initialization thread");
     if (pause)
@@ -1911,7 +1911,7 @@ extern "C" int32_t elaris_ladybird_pause_download(ElarisLadybird* bridge, uint64
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_suspend_downloads(ElarisLadybird* bridge) {
+extern "C" int32_t antheos_ladybird_suspend_downloads(AntheosLadybird* bridge) {
     if (!bridge || !on_owner_thread(bridge))
         return fail("download shutdown must run on the initialization thread");
     // Resumable transfers pause, so Ladybird restores them next launch; the rest cannot continue.
@@ -1921,7 +1921,7 @@ extern "C" int32_t elaris_ladybird_suspend_downloads(ElarisLadybird* bridge) {
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_cancel_active_downloads(ElarisLadybird* bridge) {
+extern "C" int32_t antheos_ladybird_cancel_active_downloads(AntheosLadybird* bridge) {
     if (!bridge)
         return fail("bridge is required");
     if (!on_owner_thread(bridge))
@@ -1936,8 +1936,8 @@ extern "C" int32_t elaris_ladybird_cancel_active_downloads(ElarisLadybird* bridg
     return succeed();
 }
 
-static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::IsPrivate mode,
-                           ElarisLadybirdView** out_view, WebView::CanonicalTraversable* popup = nullptr) {
+static int32_t create_view(AntheosLadybird* bridge, uint64_t view_id, WebView::IsPrivate mode,
+                           AntheosLadybirdView** out_view, WebView::CanonicalTraversable* popup = nullptr) {
     if (out_view)
         *out_view = nullptr;
     if (!bridge || !out_view || !s_application)
@@ -1948,8 +1948,8 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
     if (theme.is_error())
         return fail("could not load Ladybird's Default.ini theme");
 
-    auto view = ElarisWebView::create(theme.release_value(), {1024, 768}, mode, popup);
-    auto* handle = new ElarisLadybirdView{bridge, view_id, AK::move(view),   {}, 0,  0,  {},   {},
+    auto view = AntheosWebView::create(theme.release_value(), {1024, 768}, mode, popup);
+    auto* handle = new AntheosLadybirdView{bridge, view_id, AK::move(view),   {}, 0,  0,  {},   {},
                                           {},     {},      FormPicker::None, 0,  {}, {}, false};
     bridge->views.push_back(handle);
     if (mode == WebView::IsPrivate::Yes) {
@@ -1961,11 +1961,11 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
 
     install_form_pickers(*handle);
     handle->passkeys =
-        std::make_unique<Elaris::PasskeyPrompter>(*handle->view, [handle](uint64_t id, std::string const& json) {
-            emit(handle, ELARIS_LADYBIRD_PASSKEY, json, !json.empty(), id);
+        std::make_unique<Antheos::PasskeyPrompter>(*handle->view, [handle](uint64_t id, std::string const& json) {
+            emit(handle, ANTHEOS_LADYBIRD_PASSKEY, json, !json.empty(), id);
         });
     handle->view->on_request_permission = [handle](auto const& request, auto reply) {
-        if (!permission_supported_by_elaris(request.name) || request.is_file || request.top_level_origin.is_opaque() ||
+        if (!permission_supported_by_antheos(request.name) || request.is_file || request.top_level_origin.is_opaque() ||
             !handle->bridge->callback || handle->bridge->blocked_by_default.contains(request.name)) {
             reply(Web::Permissions::PromptOutcome::Cancelled);
             return;
@@ -2006,16 +2006,16 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
     handle->view->on_tab_indicator_change = [handle](WebView::TabIndicator indicator, bool visible) {
         switch (indicator) {
         case WebView::TabIndicator::UsingLocation:
-            emit(handle, ELARIS_LADYBIRD_PERMISSION_USE, "location", visible);
+            emit(handle, ANTHEOS_LADYBIRD_PERMISSION_USE, "location", visible);
             break;
         case WebView::TabIndicator::UsingMicrophone:
-            emit(handle, ELARIS_LADYBIRD_PERMISSION_USE, "microphone", visible);
+            emit(handle, ANTHEOS_LADYBIRD_PERMISSION_USE, "microphone", visible);
             break;
         case WebView::TabIndicator::UsingCamera:
-            emit(handle, ELARIS_LADYBIRD_PERMISSION_USE, "camera", visible);
+            emit(handle, ANTHEOS_LADYBIRD_PERMISSION_USE, "camera", visible);
             break;
         case WebView::TabIndicator::PlayingAudio:
-            emit(handle, ELARIS_LADYBIRD_PLAYING_AUDIO, {}, visible);
+            emit(handle, ANTHEOS_LADYBIRD_PLAYING_AUDIO, {}, visible);
             update_now_playing(*handle->bridge);
             break;
         }
@@ -2025,13 +2025,13 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         // continue to work. A pending popup has no host view id until the tab strip adopts it.
         if (!handle->id || !handle->bridge->callback)
             return {};
-        ElarisLadybirdView* child{};
+        AntheosLadybirdView* child{};
         if (create_view(handle->bridge, 0, handle->view->is_private(), &child, &traversable) != 0)
             return {};
         child->popup_source = handle;
         child->popup_request = ++handle->next_request;
-        ElarisLadybirdEvent event{};
-        event.kind = ELARIS_LADYBIRD_POPUP;
+        AntheosLadybirdEvent event{};
+        event.kind = ANTHEOS_LADYBIRD_POPUP;
         event.view_id = handle->id;
         event.request_id = child->popup_request;
         event.value = activate == Web::HTML::ActivateTab::Yes;
@@ -2044,12 +2044,12 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
             handle->passkeys->abandon();
             cancel_permissions(*handle);
             cancel_external_url(*handle);
-            emit(handle, ELARIS_LADYBIRD_POPUP_CLOSED);
+            emit(handle, ANTHEOS_LADYBIRD_POPUP_CLOSED);
         };
     }
     handle->view->on_finish_handling_mouse_event = [handle](auto const& event, auto result) {
         if (event.type == Web::MouseEvent::Type::MouseWheel)
-            emit(handle, ELARIS_LADYBIRD_WHEEL_RESULT, {},
+            emit(handle, ANTHEOS_LADYBIRD_WHEEL_RESULT, {},
                  result == Web::EventResult::Cancelled
                      ? 1
                      : (result == Web::EventResult::HandledScrolledHorizontally ? 2 : 0));
@@ -2057,21 +2057,21 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
     handle->view->on_fullscreen_window = [handle] { set_web_fullscreen(*handle, true); };
     handle->view->on_exit_fullscreen_window = [handle] { set_web_fullscreen(*handle, false); };
     handle->view->on_request_alert = [handle](auto const& message) {
-        show_page_dialog(*handle, ELARIS_LADYBIRD_DIALOG_ALERT, to_utf8(message));
+        show_page_dialog(*handle, ANTHEOS_LADYBIRD_DIALOG_ALERT, to_utf8(message));
     };
     handle->view->on_request_confirm = [handle](auto const& message) {
-        show_page_dialog(*handle, ELARIS_LADYBIRD_DIALOG_CONFIRM, to_utf8(message));
+        show_page_dialog(*handle, ANTHEOS_LADYBIRD_DIALOG_CONFIRM, to_utf8(message));
     };
     handle->view->on_request_prompt = [handle](auto const& message, auto const& default_text) {
-        show_page_dialog(*handle, ELARIS_LADYBIRD_DIALOG_PROMPT, to_utf8(message), default_text);
+        show_page_dialog(*handle, ANTHEOS_LADYBIRD_DIALOG_PROMPT, to_utf8(message), default_text);
     };
     handle->view->on_request_before_unload = [handle](auto const& source, auto complete) {
-        show_page_dialog(*handle, ELARIS_LADYBIRD_DIALOG_BEFORE_UNLOAD,
+        show_page_dialog(*handle, ANTHEOS_LADYBIRD_DIALOG_BEFORE_UNLOAD,
                          {reinterpret_cast<char const*>(source.bytes().data()), source.bytes().size()}, {},
                          AK::move(complete));
     };
     handle->view->on_request_set_prompt_text = [handle](auto const& text) {
-        if (handle->dialog.kind == ELARIS_LADYBIRD_DIALOG_PROMPT) {
+        if (handle->dialog.kind == ANTHEOS_LADYBIRD_DIALOG_PROMPT) {
             handle->dialog.prompt_text = text;
             emit_page_dialog(*handle);
         }
@@ -2085,29 +2085,29 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         cancel_form_picker(*handle, true);
     };
     handle->view->on_link_hover = [handle](auto const& url) {
-        emit(handle, ELARIS_LADYBIRD_HOVERED_LINK, to_utf8(url));
+        emit(handle, ANTHEOS_LADYBIRD_HOVERED_LINK, to_utf8(url));
     };
-    handle->view->on_link_unhover = [handle] { emit(handle, ELARIS_LADYBIRD_HOVERED_LINK); };
+    handle->view->on_link_unhover = [handle] { emit(handle, ANTHEOS_LADYBIRD_HOVERED_LINK); };
     handle->view->on_enter_tooltip_area = [handle](auto const& tooltip) {
-        emit(handle, ELARIS_LADYBIRD_TOOLTIP, {tooltip.characters(), tooltip.length()});
+        emit(handle, ANTHEOS_LADYBIRD_TOOLTIP, {tooltip.characters(), tooltip.length()});
     };
-    handle->view->on_leave_tooltip_area = [handle] { emit(handle, ELARIS_LADYBIRD_TOOLTIP); };
+    handle->view->on_leave_tooltip_area = [handle] { emit(handle, ANTHEOS_LADYBIRD_TOOLTIP); };
     handle->view->on_cursor_change = [handle](Gfx::Cursor const& cursor) {
         auto const* standard = cursor.get_pointer<Gfx::StandardCursor>();
         auto name = Gfx::standard_cursor_to_string(standard ? *standard : Gfx::StandardCursor::Arrow);
-        emit(handle, ELARIS_LADYBIRD_CURSOR, {name.characters_without_null_termination(), name.length()});
+        emit(handle, ANTHEOS_LADYBIRD_CURSOR, {name.characters_without_null_termination(), name.length()});
     };
-    handle->view->on_url_change = [handle](auto const& url) { emit(handle, ELARIS_LADYBIRD_NAVIGATION, to_utf8(url)); };
+    handle->view->on_url_change = [handle](auto const& url) { emit(handle, ANTHEOS_LADYBIRD_NAVIGATION, to_utf8(url)); };
     handle->view->on_title_change = [handle](auto const& title) {
-        emit(handle, ELARIS_LADYBIRD_TITLE, to_utf8(title));
+        emit(handle, ANTHEOS_LADYBIRD_TITLE, to_utf8(title));
     };
     handle->view->on_loading_state_change = [handle](bool loading) {
-        emit(handle, ELARIS_LADYBIRD_LOADING, {}, loading ? 1 : 0);
+        emit(handle, ANTHEOS_LADYBIRD_LOADING, {}, loading ? 1 : 0);
     };
     handle->view->on_favicon_change = [handle](Optional<Gfx::Bitmap const&> favicon, Optional<URL::URL const&>) {
         emit_favicon(handle, favicon);
     };
-    handle->view->on_ready_to_paint = [handle] { emit(handle, ELARIS_LADYBIRD_FRAME); };
+    handle->view->on_ready_to_paint = [handle] { emit(handle, ANTHEOS_LADYBIRD_FRAME); };
     // A sleeping tab comes back from the session history it reports.
     handle->view->set_reports_session_history(true);
     handle->view->on_discard_requested = [handle] {
@@ -2128,14 +2128,14 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         emit_discard(*handle, true);
     };
     handle->view->on_remote_layer = [handle](u64 context_id) {
-        emit(handle, ELARIS_LADYBIRD_REMOTE_LAYER, {}, 0, context_id);
+        emit(handle, ANTHEOS_LADYBIRD_REMOTE_LAYER, {}, 0, context_id);
     };
     handle->view->on_navigation_state_change = [handle] {
         emit_translation(*handle);
         auto const& view = *handle->view;
-        emit(handle, ELARIS_LADYBIRD_HISTORY, {},
-             (view.can_navigate_back() ? ELARIS_LADYBIRD_HISTORY_BACK : 0) |
-                 (view.can_navigate_forward() ? ELARIS_LADYBIRD_HISTORY_FORWARD : 0));
+        emit(handle, ANTHEOS_LADYBIRD_HISTORY, {},
+             (view.can_navigate_back() ? ANTHEOS_LADYBIRD_HISTORY_BACK : 0) |
+                 (view.can_navigate_forward() ? ANTHEOS_LADYBIRD_HISTORY_FORWARD : 0));
     };
     handle->view->on_top_level_navigation_commit = [handle] {
         cancel_external_url(*handle);
@@ -2143,17 +2143,17 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         if (handle->view->zoom_level() != handle->page_zoom)
             handle->view->set_zoom(handle->page_zoom);
         cancel_form_picker(*handle, true);
-        emit(handle, ELARIS_LADYBIRD_NAVIGATION_COMMITTED, to_utf8(handle->view->url()));
+        emit(handle, ANTHEOS_LADYBIRD_NAVIGATION_COMMITTED, to_utf8(handle->view->url()));
         if (handle->view->traversable().active_document().creation_url() == URL::about_error())
-            emit(handle, ELARIS_LADYBIRD_LOAD_ERROR, "This page could not be loaded.");
+            emit(handle, ANTHEOS_LADYBIRD_LOAD_ERROR, "This page could not be loaded.");
     };
     handle->view->on_web_content_crashed = [handle](auto) {
         set_web_fullscreen(*handle, false);
         handle->passkeys->abandon();
         cancel_permissions(*handle);
         cancel_external_url(*handle);
-        emit(handle, ELARIS_LADYBIRD_PERMISSION_USE, "location", false);
-        emit(handle, ELARIS_LADYBIRD_PERMISSION_USE, "microphone", false);
+        emit(handle, ANTHEOS_LADYBIRD_PERMISSION_USE, "location", false);
+        emit(handle, ANTHEOS_LADYBIRD_PERMISSION_USE, "microphone", false);
         cancel_form_picker(*handle, false);
         handle->dialog = {};
         emit_page_dialog(*handle);
@@ -2161,21 +2161,21 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
     handle->view->on_crash_overlay_state_change = [handle](bool active) {
         auto const& view = *handle->view;
         if (!active) {
-            emit(handle, ELARIS_LADYBIRD_CRASHED, {}, 0);
+            emit(handle, ANTHEOS_LADYBIRD_CRASHED, {}, 0);
             return;
         }
-        emit(handle, ELARIS_LADYBIRD_CRASHED, view.crash_overlay_failed_url().to_byte_string().characters(),
+        emit(handle, ANTHEOS_LADYBIRD_CRASHED, view.crash_overlay_failed_url().to_byte_string().characters(),
              view.crash_overlay_is_for_memory_limit() ? 2 : 1);
     };
     handle->view->on_browser_history_traversal_complete = [handle] {
         cancel_form_picker(*handle, true);
-        emit(handle, ELARIS_LADYBIRD_NAVIGATION_COMMITTED, to_utf8(handle->view->url()));
+        emit(handle, ANTHEOS_LADYBIRD_NAVIGATION_COMMITTED, to_utf8(handle->view->url()));
     };
     handle->view->on_find_in_page = [handle](size_t current_match_index, Optional<size_t> const& total_match_count) {
         if (!handle->bridge->callback || handle->pending_find_requests.empty())
             return;
-        ElarisLadybirdEvent event{};
-        event.kind = ELARIS_LADYBIRD_FIND_RESULT;
+        AntheosLadybirdEvent event{};
+        event.kind = ANTHEOS_LADYBIRD_FIND_RESULT;
         event.view_id = handle->id;
         event.text = "";
         event.request_id = handle->pending_find_requests.front();
@@ -2192,8 +2192,8 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         auto url = to_utf8(navigation.url);
         auto request = ++handle->next_request;
         handle->pending_tabs.emplace(request, AK::move(navigation));
-        ElarisLadybirdEvent event{};
-        event.kind = activate == Elaris::peek_disposition ? ELARIS_LADYBIRD_PEEK : ELARIS_LADYBIRD_NEW_TAB;
+        AntheosLadybirdEvent event{};
+        event.kind = activate == Antheos::peek_disposition ? ANTHEOS_LADYBIRD_PEEK : ANTHEOS_LADYBIRD_NEW_TAB;
         event.view_id = handle->id;
         event.text = url.c_str();
         event.request_id = request;
@@ -2208,8 +2208,8 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         handle->menu_image_copyable = menu.kind == WebView::ContextMenuKind::Image && menu.image_can_be_copied;
         auto url = handle->menu_target.has_value() ? to_utf8(handle->menu_target->url) : std::string{};
         auto selection = menu.selected_text.value_or(String{}).to_byte_string();
-        ElarisLadybirdEvent event{};
-        event.kind = ELARIS_LADYBIRD_CONTEXT_MENU;
+        AntheosLadybirdEvent event{};
+        event.kind = ANTHEOS_LADYBIRD_CONTEXT_MENU;
         event.view_id = handle->id;
         event.request_id = handle->menu_request = ++handle->next_request;
         event.text = url.c_str();
@@ -2230,8 +2230,8 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
         if (!handle->bridge->callback)
             return;
         auto const& state = handle->view->input_method_state();
-        ElarisLadybirdEvent event{};
-        event.kind = ELARIS_LADYBIRD_IME_CARET;
+        AntheosLadybirdEvent event{};
+        event.kind = ANTHEOS_LADYBIRD_IME_CARET;
         event.view_id = handle->id;
         event.value = state.is_enabled;
         if (state.caret_rect.has_value()) {
@@ -2250,23 +2250,23 @@ static int32_t create_view(ElarisLadybird* bridge, uint64_t view_id, WebView::Is
 #if defined(AK_OS_MACOS)
 // Shows a view's Picture-in-Picture video in a floating panel. The view is a page of its own, and the panel shows the
 // frames it presents. Input and size changes from the panel reach the owner thread, which owns the view.
-class ElarisPictureInPictureWindow final : public WebView::PictureInPictureWindow {
+class AntheosPictureInPictureWindow final : public WebView::PictureInPictureWindow {
   public:
     AK_ALLOC_WITH_KMALLOC;
 
-    ElarisPictureInPictureWindow(ElarisLadybirdView& handle, Gfx::IntSize video_size)
-        : m_handle(&handle), m_screen(Elaris::PictureInPicturePanel::screen_size()),
+    AntheosPictureInPictureWindow(AntheosLadybirdView& handle, Gfx::IntSize video_size)
+        : m_handle(&handle), m_screen(Antheos::PictureInPicturePanel::screen_size()),
           m_size(initial_size(video_size, m_screen)), m_link(std::make_shared<OwnerLink>()) {
         report_page_close_of(*m_handle->view);
 
-        Elaris::PictureInPicturePanel::Handlers handlers;
-        handlers.on_mouse = [link = m_link, this](ElarisLadybirdMouseEvent event) {
-            post_to_owner(link, [this, event] { elaris_ladybird_mouse_event(m_handle, &event); });
+        Antheos::PictureInPicturePanel::Handlers handlers;
+        handlers.on_mouse = [link = m_link, this](AntheosLadybirdMouseEvent event) {
+            post_to_owner(link, [this, event] { antheos_ladybird_mouse_event(m_handle, &event); });
         };
         handlers.on_resize = [link = m_link, this](Gfx::IntSize size) {
             post_to_owner(link, [this, size] { apply_panel_size(size); });
         };
-        m_panel = Elaris::PictureInPicturePanel::create(m_size, AK::move(handlers));
+        m_panel = Antheos::PictureInPicturePanel::create(m_size, AK::move(handlers));
         m_scale = m_panel->scale();
         m_handle->view->set_viewport(device_size(m_size), m_scale);
         m_panel->configure(m_size, video_size, minimum_size(video_size), maximum_size(video_size, m_screen));
@@ -2281,10 +2281,10 @@ class ElarisPictureInPictureWindow final : public WebView::PictureInPictureWindo
         m_handle->view->on_presented = [this] { present_frame(); };
     }
 
-    ~ElarisPictureInPictureWindow() override {
+    ~AntheosPictureInPictureWindow() override {
         m_link->live = false;
         m_panel = nullptr;
-        elaris_ladybird_destroy_view(m_handle);
+        antheos_ladybird_destroy_view(m_handle);
     }
 
     Gfx::IntSize size() const override {
@@ -2319,46 +2319,46 @@ class ElarisPictureInPictureWindow final : public WebView::PictureInPictureWindo
     }
 
     void present_frame() {
-        ElarisLadybirdFrame frame{};
-        if (elaris_ladybird_frame(m_handle, &frame) != 0)
+        AntheosLadybirdFrame frame{};
+        if (antheos_ladybird_frame(m_handle, &frame) != 0)
             return;
         std::vector<uint8_t> pixels(static_cast<size_t>(frame.width) * static_cast<size_t>(frame.height) * 4);
-        if (elaris_ladybird_copy_frame(m_handle, pixels.data(), pixels.size()) != 0)
+        if (antheos_ladybird_copy_frame(m_handle, pixels.data(), pixels.size()) != 0)
             return;
         m_panel->show_frame(std::move(pixels), frame.width, frame.height);
     }
 
-    ElarisLadybirdView* m_handle;
+    AntheosLadybirdView* m_handle;
     Gfx::IntSize m_screen;
     Gfx::IntSize m_size;
     double m_scale{1};
     std::shared_ptr<OwnerLink> m_link;
-    AK::OwnPtr<Elaris::PictureInPicturePanel> m_panel;
+    AK::OwnPtr<Antheos::PictureInPicturePanel> m_panel;
 };
 
-AK::OwnPtr<WebView::PictureInPictureWindow> ElarisApplication::create_picture_in_picture_window(
+AK::OwnPtr<WebView::PictureInPictureWindow> AntheosApplication::create_picture_in_picture_window(
     WebView::WebContentPage& requesting_page, WebView::CanonicalTraversable& traversable, Gfx::IntSize video_size) {
     if (!host)
         return {};
     auto& owner = requesting_page.view();
-    ElarisLadybirdView* handle = nullptr;
+    AntheosLadybirdView* handle = nullptr;
     auto mode = owner.is_private() == WebView::IsPrivate::Yes ? WebView::IsPrivate::Yes : WebView::IsPrivate::No;
     if (create_view(host, 0, mode, &handle, &traversable) != 0 || !handle)
         return {};
     handle->picture_in_picture = true;
     handle->view->set_owner(owner);
-    return AK::make<ElarisPictureInPictureWindow>(*handle, video_size);
+    return AK::make<AntheosPictureInPictureWindow>(*handle, video_size);
 }
 #else
 AK::OwnPtr<WebView::PictureInPictureWindow>
-ElarisApplication::create_picture_in_picture_window(WebView::WebContentPage&, WebView::CanonicalTraversable&,
+AntheosApplication::create_picture_in_picture_window(WebView::WebContentPage&, WebView::CanonicalTraversable&,
                                                     Gfx::IntSize) {
     return {};
 }
 #endif
 
 Optional<WebView::ViewImplementation&>
-ElarisApplication::open_blank_new_tab(Web::HTML::ActivateTab, WebView::ViewImplementation const* related) const {
+AntheosApplication::open_blank_new_tab(Web::HTML::ActivateTab, WebView::ViewImplementation const* related) const {
     if (!host || !host->callback || !related)
         return {};
     auto source = std::find_if(host->views.begin(), host->views.end(), [&](auto const* candidate) {
@@ -2368,21 +2368,21 @@ ElarisApplication::open_blank_new_tab(Web::HTML::ActivateTab, WebView::ViewImple
         return {};
     auto* handle = *source;
     handle->source_requested = false;
-    ElarisLadybirdView* child{};
+    AntheosLadybirdView* child{};
     if (create_view(host, 0, handle->view->is_private(), &child) != 0)
         return {};
     child->popup_source = handle;
     child->popup_request = ++handle->next_request;
-    ElarisLadybirdEvent event{};
-    event.kind = ELARIS_LADYBIRD_SOURCE_TAB;
+    AntheosLadybirdEvent event{};
+    event.kind = ANTHEOS_LADYBIRD_SOURCE_TAB;
     event.view_id = handle->id;
     event.request_id = child->popup_request;
     host->callback(host->context, &event);
     return *child->view;
 }
 
-extern "C" int32_t elaris_ladybird_adopt_popup(ElarisLadybird* bridge, uint64_t source, uint64_t request_id,
-                                               uint64_t id, ElarisLadybirdView** out_view) {
+extern "C" int32_t antheos_ladybird_adopt_popup(AntheosLadybird* bridge, uint64_t source, uint64_t request_id,
+                                               uint64_t id, AntheosLadybirdView** out_view) {
     if (!bridge || !on_owner_thread(bridge) || !out_view || !id)
         return fail("invalid popup adoption");
     *out_view = nullptr;
@@ -2394,32 +2394,32 @@ extern "C" int32_t elaris_ladybird_adopt_popup(ElarisLadybird* bridge, uint64_t 
         return succeed();
     auto* popup = *entry;
     if (popup->popup_closed) {
-        elaris_ladybird_destroy_view(popup);
+        antheos_ladybird_destroy_view(popup);
         return succeed();
     }
     popup->popup_source = nullptr;
     popup->id = id;
     auto& view = *popup->view;
-    emit(popup, ELARIS_LADYBIRD_NAVIGATION_COMMITTED, to_utf8(view.url()));
-    emit(popup, ELARIS_LADYBIRD_TITLE, to_utf8(view.title()));
-    emit(popup, ELARIS_LADYBIRD_LOADING, {}, view.is_loading());
-    emit(popup, ELARIS_LADYBIRD_FRAME);
+    emit(popup, ANTHEOS_LADYBIRD_NAVIGATION_COMMITTED, to_utf8(view.url()));
+    emit(popup, ANTHEOS_LADYBIRD_TITLE, to_utf8(view.title()));
+    emit(popup, ANTHEOS_LADYBIRD_LOADING, {}, view.is_loading());
+    emit(popup, ANTHEOS_LADYBIRD_FRAME);
     emit_permission_prompt(*popup);
     for (auto const& [indicator, key] : {std::pair{WebView::TabIndicator::UsingLocation, "location"},
                                          std::pair{WebView::TabIndicator::UsingMicrophone, "microphone"}})
-        emit(popup, ELARIS_LADYBIRD_PERMISSION_USE, key, view.tab_indicator_visible(indicator));
+        emit(popup, ANTHEOS_LADYBIRD_PERMISSION_USE, key, view.tab_indicator_visible(indicator));
     if (popup->web_fullscreen)
-        emit(popup, ELARIS_LADYBIRD_WEB_FULLSCREEN, {}, 1);
+        emit(popup, ANTHEOS_LADYBIRD_WEB_FULLSCREEN, {}, 1);
     *out_view = popup;
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_create_view(ElarisLadybird* bridge, uint64_t view_id,
-                                               ElarisLadybirdView** out_view) {
+extern "C" int32_t antheos_ladybird_create_view(AntheosLadybird* bridge, uint64_t view_id,
+                                               AntheosLadybirdView** out_view) {
     return create_view(bridge, view_id, WebView::IsPrivate::No, out_view);
 }
 
-extern "C" int32_t elaris_ladybird_clear_browsing_data(ElarisLadybird* bridge, int64_t since_ms, int32_t flags,
+extern "C" int32_t antheos_ladybird_clear_browsing_data(AntheosLadybird* bridge, int64_t since_ms, int32_t flags,
                                                        uint64_t request_id) {
     if (!bridge || !s_application || !on_owner_thread(bridge))
         return fail("clearing browsing data requires the bridge owner thread");
@@ -2428,14 +2428,14 @@ extern "C" int32_t elaris_ladybird_clear_browsing_data(ElarisLadybird* bridge, i
     Options options;
     if (since_ms >= 0)
         options.since = UnixDateTime::from_milliseconds_since_epoch(since_ms);
-    options.delete_cached_files = selected(ELARIS_LADYBIRD_CLEAR_CACHE);
-    options.delete_site_data = selected(ELARIS_LADYBIRD_CLEAR_SITE_DATA);
-    options.delete_download_history = selected(ELARIS_LADYBIRD_CLEAR_DOWNLOAD_HISTORY);
+    options.delete_cached_files = selected(ANTHEOS_LADYBIRD_CLEAR_CACHE);
+    options.delete_site_data = selected(ANTHEOS_LADYBIRD_CLEAR_SITE_DATA);
+    options.delete_download_history = selected(ANTHEOS_LADYBIRD_CLEAR_DOWNLOAD_HISTORY);
     auto report = [bridge, request_id](bool cleared) {
         if (!bridge->callback)
             return;
-        ElarisLadybirdEvent event{};
-        event.kind = ELARIS_LADYBIRD_BROWSING_DATA_CLEARED;
+        AntheosLadybirdEvent event{};
+        event.kind = ANTHEOS_LADYBIRD_BROWSING_DATA_CLEARED;
         event.request_id = request_id;
         event.value = cleared;
         bridge->callback(bridge->context, &event);
@@ -2470,7 +2470,7 @@ static String task_manager_frame_name(URL::URL const& url) {
     return MUST(String::from_byte_string(url.serialize_for_display()));
 }
 
-static AK::JsonObject process_json(ElarisLadybird const& bridge, WebView::ProcessSnapshot const& process) {
+static AK::JsonObject process_json(AntheosLadybird const& bridge, WebView::ProcessSnapshot const& process) {
     using WebView::ProcessType;
     AK::JsonObject object;
     object.set("id"sv, process.child_id);
@@ -2509,7 +2509,7 @@ static AK::JsonObject process_json(ElarisLadybird const& bridge, WebView::Proces
     return object;
 }
 
-extern "C" int32_t elaris_ladybird_processes(ElarisLadybird* bridge, char** out_json) {
+extern "C" int32_t antheos_ladybird_processes(AntheosLadybird* bridge, char** out_json) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !out_json)
         return fail("process snapshots require the bridge owner thread");
     AK::JsonArray processes;
@@ -2519,7 +2519,7 @@ extern "C" int32_t elaris_ladybird_processes(ElarisLadybird* bridge, char** out_
     return *out_json ? succeed() : fail("out of memory");
 }
 
-extern "C" int32_t elaris_ladybird_end_process(ElarisLadybird* bridge, uint64_t child_id) {
+extern "C" int32_t antheos_ladybird_end_process(AntheosLadybird* bridge, uint64_t child_id) {
     if (!bridge || !s_application || !on_owner_thread(bridge))
         return fail("ending a process requires the bridge owner thread");
     if (!WebView::end_process(WebView::Application::process_manager(), child_id))
@@ -2527,7 +2527,7 @@ extern "C" int32_t elaris_ladybird_end_process(ElarisLadybird* bridge, uint64_t 
     return succeed();
 }
 
-extern "C" void elaris_ladybird_free_string(char* string) {
+extern "C" void antheos_ladybird_free_string(char* string) {
     free(string);
 }
 
@@ -2544,7 +2544,7 @@ static Optional<Web::HTML::AutoplayPolicy> autoplay_policy(Optional<i32> value) 
     }
 }
 
-extern "C" int32_t elaris_ladybird_set_autoplay(ElarisLadybird* bridge, int32_t default_policy, char const* json) {
+extern "C" int32_t antheos_ladybird_set_autoplay(AntheosLadybird* bridge, int32_t default_policy, char const* json) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !json)
         return fail("autoplay settings require the bridge owner thread");
     auto policy = autoplay_policy(default_policy);
@@ -2584,7 +2584,7 @@ static Optional<AK::HashMap<AK::String, bool>> parse_force_dark_overrides(char c
     return overrides;
 }
 
-extern "C" int32_t elaris_ladybird_set_force_dark(ElarisLadybird* bridge, int32_t enabled, char const* json) {
+extern "C" int32_t antheos_ladybird_set_force_dark(AntheosLadybird* bridge, int32_t enabled, char const* json) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !json)
         return fail("force dark requires the bridge owner thread");
     auto overrides = parse_force_dark_overrides(json);
@@ -2607,7 +2607,7 @@ extern "C" int32_t elaris_ladybird_set_force_dark(ElarisLadybird* bridge, int32_
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_private_force_dark(ElarisLadybird* bridge, int32_t enabled, char const* json) {
+extern "C" int32_t antheos_ladybird_set_private_force_dark(AntheosLadybird* bridge, int32_t enabled, char const* json) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !json)
         return fail("private force dark requires the bridge owner thread");
     auto overrides = parse_force_dark_overrides(json);
@@ -2621,7 +2621,7 @@ extern "C" int32_t elaris_ladybird_set_private_force_dark(ElarisLadybird* bridge
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_content_blocking(ElarisLadybird* bridge, int32_t enabled, char const* json) {
+extern "C" int32_t antheos_ladybird_set_content_blocking(AntheosLadybird* bridge, int32_t enabled, char const* json) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !json)
         return fail("content blocking requires the bridge owner thread");
     auto rows = JsonValue::from_string(AK::StringView{json, strlen(json)});
@@ -2661,7 +2661,7 @@ extern "C" int32_t elaris_ladybird_set_content_blocking(ElarisLadybird* bridge, 
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_add_content_blocker_subscription(ElarisLadybird* bridge, char const* raw_url) {
+extern "C" int32_t antheos_ladybird_add_content_blocker_subscription(AntheosLadybird* bridge, char const* raw_url) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !raw_url)
         return fail("content blocker subscriptions require the bridge owner thread");
     auto url_string = String::from_utf8(StringView{raw_url, strlen(raw_url)});
@@ -2681,7 +2681,7 @@ extern "C" int32_t elaris_ladybird_add_content_blocker_subscription(ElarisLadybi
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_content_blocker_lists(ElarisLadybird* bridge, char** out_json) {
+extern "C" int32_t antheos_ladybird_content_blocker_lists(AntheosLadybird* bridge, char** out_json) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !out_json)
         return fail("content blocker lists require the bridge owner thread");
 
@@ -2700,7 +2700,7 @@ extern "C" int32_t elaris_ladybird_content_blocker_lists(ElarisLadybird* bridge,
     return *out_json ? succeed() : fail("out of memory");
 }
 
-extern "C" int32_t elaris_ladybird_remove_content_blocker_list(ElarisLadybird* bridge, char const* raw_identifier) {
+extern "C" int32_t antheos_ladybird_remove_content_blocker_list(AntheosLadybird* bridge, char const* raw_identifier) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !raw_identifier)
         return fail("removing a content blocker list requires the bridge owner thread");
     auto identifier = String::from_utf8(StringView{raw_identifier, strlen(raw_identifier)});
@@ -2721,7 +2721,7 @@ extern "C" int32_t elaris_ladybird_remove_content_blocker_list(ElarisLadybird* b
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_import_content_blocker_list(ElarisLadybird* bridge, char const* raw_name,
+extern "C" int32_t antheos_ladybird_import_content_blocker_list(AntheosLadybird* bridge, char const* raw_name,
                                                                char const* raw_contents) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !raw_name || !raw_contents)
         return fail("content blocker imports require the bridge owner thread");
@@ -2735,7 +2735,7 @@ extern "C" int32_t elaris_ladybird_import_content_blocker_list(ElarisLadybird* b
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_custom_content_blocker_filters(ElarisLadybird* bridge, char const* raw_filters) {
+extern "C" int32_t antheos_ladybird_set_custom_content_blocker_filters(AntheosLadybird* bridge, char const* raw_filters) {
     if (!bridge || !s_application || !on_owner_thread(bridge) || !raw_filters)
         return fail("custom content filters require the bridge owner thread");
     auto filters = String::from_utf8(StringView{raw_filters, strlen(raw_filters)});
@@ -2745,12 +2745,12 @@ extern "C" int32_t elaris_ladybird_set_custom_content_blocker_filters(ElarisLady
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_create_private_view(ElarisLadybird* bridge, uint64_t view_id,
-                                                       ElarisLadybirdView** out_view) {
+extern "C" int32_t antheos_ladybird_create_private_view(AntheosLadybird* bridge, uint64_t view_id,
+                                                       AntheosLadybirdView** out_view) {
     return create_view(bridge, view_id, WebView::IsPrivate::Yes, out_view);
 }
 
-extern "C" int32_t elaris_ladybird_reset_private_session(ElarisLadybird* bridge) {
+extern "C" int32_t antheos_ladybird_reset_private_session(AntheosLadybird* bridge) {
     if (!bridge || !s_application || !on_owner_thread(bridge))
         return fail("private session reset requires the bridge owner thread");
     for (auto const* handle : bridge->views) {
@@ -2762,16 +2762,16 @@ extern "C" int32_t elaris_ladybird_reset_private_session(ElarisLadybird* bridge)
     return succeed();
 }
 
-#ifdef ELARIS_BUILD_SMOKE_TESTS
-extern "C" int32_t elaris_ladybird_test_create_private_view(ElarisLadybird* bridge, uint64_t view_id,
-                                                            ElarisLadybirdView** out_view) {
-    return elaris_ladybird_create_private_view(bridge, view_id, out_view);
+#ifdef ANTHEOS_BUILD_SMOKE_TESTS
+extern "C" int32_t antheos_ladybird_test_create_private_view(AntheosLadybird* bridge, uint64_t view_id,
+                                                            AntheosLadybirdView** out_view) {
+    return antheos_ladybird_create_private_view(bridge, view_id, out_view);
 }
 
-extern "C" int32_t elaris_ladybird_test_reset_private_session(ElarisLadybird* bridge) {
-    return elaris_ladybird_reset_private_session(bridge);
+extern "C" int32_t antheos_ladybird_test_reset_private_session(AntheosLadybird* bridge) {
+    return antheos_ladybird_reset_private_session(bridge);
 }
-extern "C" int32_t elaris_ladybird_test_start_private_download(ElarisLadybirdView* view, char const* url,
+extern "C" int32_t antheos_ladybird_test_start_private_download(AntheosLadybirdView* view, char const* url,
                                                                char const* filename) {
     if (!view || !url || !filename || !on_owner_thread(view->bridge) ||
         view->view->is_private() != WebView::IsPrivate::Yes)
@@ -2787,7 +2787,7 @@ extern "C" int32_t elaris_ladybird_test_start_private_download(ElarisLadybirdVie
     return succeed();
 }
 
-extern "C" uint64_t elaris_ladybird_test_private_request_servers(ElarisLadybird* bridge) {
+extern "C" uint64_t antheos_ladybird_test_private_request_servers(AntheosLadybird* bridge) {
     if (!bridge || !s_application || !on_owner_thread(bridge))
         return 0;
     uint64_t count = 0;
@@ -2800,11 +2800,11 @@ extern "C" uint64_t elaris_ladybird_test_private_request_servers(ElarisLadybird*
 }
 #endif
 
-extern "C" int32_t elaris_ladybird_set_display_refresh_rate(ElarisLadybirdView* view, double refresh_rate) {
-    return elaris_ladybird_set_display_metadata(view, 0, refresh_rate);
+extern "C" int32_t antheos_ladybird_set_display_refresh_rate(AntheosLadybirdView* view, double refresh_rate) {
+    return antheos_ladybird_set_display_metadata(view, 0, refresh_rate);
 }
 
-extern "C" int32_t elaris_ladybird_set_display_metadata(ElarisLadybirdView* view, uint32_t display_id,
+extern "C" int32_t antheos_ladybird_set_display_metadata(AntheosLadybirdView* view, uint32_t display_id,
                                                         double refresh_rate) {
     if (!view || !(refresh_rate > 0.0) || !std::isfinite(refresh_rate))
         return fail("a view and positive finite display refresh rate are required");
@@ -2818,7 +2818,7 @@ extern "C" int32_t elaris_ladybird_set_display_metadata(ElarisLadybirdView* view
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_load(ElarisLadybirdView* handle, char const* url) {
+extern "C" int32_t antheos_ladybird_load(AntheosLadybirdView* handle, char const* url) {
     if (!handle || !url)
         return fail("view and URL are required");
     if (!on_owner_thread(handle->bridge))
@@ -2830,14 +2830,14 @@ extern "C" int32_t elaris_ladybird_load(ElarisLadybirdView* handle, char const* 
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_discard_prepared(ElarisLadybirdView* handle, uint64_t request) {
+extern "C" int32_t antheos_ladybird_discard_prepared(AntheosLadybirdView* handle, uint64_t request) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     handle->pending_tabs.erase(request);
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_load_prepared(ElarisLadybirdView* target, uint64_t source, uint64_t request) {
+extern "C" int32_t antheos_ladybird_load_prepared(AntheosLadybirdView* target, uint64_t source, uint64_t request) {
     if (!target || !on_owner_thread(target->bridge))
         return fail("invalid input view");
     for (auto* handle : target->bridge->views) {
@@ -2855,7 +2855,7 @@ extern "C" int32_t elaris_ladybird_load_prepared(ElarisLadybirdView* target, uin
     return fail("the prepared link is no longer available");
 }
 
-extern "C" int32_t elaris_ladybird_open_context_target(ElarisLadybirdView* handle, uint64_t request, int32_t new_tab) {
+extern "C" int32_t antheos_ladybird_open_context_target(AntheosLadybirdView* handle, uint64_t request, int32_t new_tab) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     if (handle->menu_request == request && handle->menu_target.has_value()) {
@@ -2868,7 +2868,7 @@ extern "C" int32_t elaris_ladybird_open_context_target(ElarisLadybirdView* handl
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_prepare_context_target(ElarisLadybirdView* handle, uint64_t request) {
+extern "C" int32_t antheos_ladybird_prepare_context_target(AntheosLadybirdView* handle, uint64_t request) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     if (handle->menu_request != request || !handle->menu_target.has_value())
@@ -2877,15 +2877,15 @@ extern "C" int32_t elaris_ladybird_prepare_context_target(ElarisLadybirdView* ha
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_peek_context_target(ElarisLadybirdView* handle, uint64_t request) {
+extern "C" int32_t antheos_ladybird_peek_context_target(AntheosLadybirdView* handle, uint64_t request) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     if (handle->menu_request == request && handle->menu_target.has_value())
-        handle->view->open_navigation_in_new_tab(handle->menu_target.release_value(), Elaris::peek_disposition);
+        handle->view->open_navigation_in_new_tab(handle->menu_target.release_value(), Antheos::peek_disposition);
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_copy_context_image(ElarisLadybirdView* handle, uint64_t request) {
+extern "C" int32_t antheos_ladybird_copy_context_image(AntheosLadybirdView* handle, uint64_t request) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     if (handle->menu_request != request || !handle->menu_image_copyable)
@@ -2894,17 +2894,17 @@ extern "C" int32_t elaris_ladybird_copy_context_image(ElarisLadybirdView* handle
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_media_action(ElarisLadybirdView* handle, int32_t action) {
+extern "C" int32_t antheos_ladybird_media_action(AntheosLadybirdView* handle, int32_t action) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     switch (action) {
-    case ELARIS_LADYBIRD_MEDIA_TOGGLE_PLAY:
+    case ANTHEOS_LADYBIRD_MEDIA_TOGGLE_PLAY:
         handle->view->do_context_menu_media_action(WebView::ContextMenuMediaAction::TogglePlay);
         break;
-    case ELARIS_LADYBIRD_MEDIA_TOGGLE_MUTE:
+    case ANTHEOS_LADYBIRD_MEDIA_TOGGLE_MUTE:
         handle->view->do_context_menu_media_action(WebView::ContextMenuMediaAction::ToggleMute);
         break;
-    case ELARIS_LADYBIRD_MEDIA_TOGGLE_PICTURE_IN_PICTURE:
+    case ANTHEOS_LADYBIRD_MEDIA_TOGGLE_PICTURE_IN_PICTURE:
         handle->view->do_context_menu_media_action(WebView::ContextMenuMediaAction::TogglePictureInPicture);
         break;
     default:
@@ -2913,14 +2913,14 @@ extern "C" int32_t elaris_ladybird_media_action(ElarisLadybirdView* handle, int3
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_muted(ElarisLadybirdView* handle, int32_t muted) {
+extern "C" int32_t antheos_ladybird_set_muted(AntheosLadybirdView* handle, int32_t muted) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("invalid input view");
     handle->view->set_page_mute_state(muted ? Web::HTML::MuteState::Muted : Web::HTML::MuteState::Unmuted);
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_find(ElarisLadybirdView* handle, char const* query, uint64_t request_id) {
+extern "C" int32_t antheos_ladybird_find(AntheosLadybirdView* handle, char const* query, uint64_t request_id) {
     if (!handle || !query)
         return fail("view and find query are required");
     if (!on_owner_thread(handle->bridge))
@@ -2931,7 +2931,7 @@ extern "C" int32_t elaris_ladybird_find(ElarisLadybirdView* handle, char const* 
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_find_next(ElarisLadybirdView* handle, uint64_t request_id) {
+extern "C" int32_t antheos_ladybird_find_next(AntheosLadybirdView* handle, uint64_t request_id) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -2941,7 +2941,7 @@ extern "C" int32_t elaris_ladybird_find_next(ElarisLadybirdView* handle, uint64_
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_find_previous(ElarisLadybirdView* handle, uint64_t request_id) {
+extern "C" int32_t antheos_ladybird_find_previous(AntheosLadybirdView* handle, uint64_t request_id) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -2951,7 +2951,7 @@ extern "C" int32_t elaris_ladybird_find_previous(ElarisLadybirdView* handle, uin
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_reply_to_dialog(ElarisLadybirdView* handle, uint64_t request_id, int32_t accepted,
+extern "C" int32_t antheos_ladybird_reply_to_dialog(AntheosLadybirdView* handle, uint64_t request_id, int32_t accepted,
                                                    uint8_t const* response, size_t response_size) {
     if (!handle || !on_owner_thread(handle->bridge) || (response_size && !response))
         return fail("invalid page dialog response");
@@ -2965,7 +2965,7 @@ extern "C" int32_t elaris_ladybird_reply_to_dialog(ElarisLadybirdView* handle, u
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_reply_to_picker(ElarisLadybirdView* handle, uint64_t request_id,
+extern "C" int32_t antheos_ladybird_reply_to_picker(AntheosLadybirdView* handle, uint64_t request_id,
                                                    uint8_t const* response, size_t response_size) {
     if (!handle || !on_owner_thread(handle->bridge) || (!response && response_size))
         return fail("invalid form picker response");
@@ -3016,10 +3016,10 @@ extern "C" int32_t elaris_ladybird_reply_to_picker(ElarisLadybirdView* handle, u
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_preflight_close(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_preflight_close(AntheosLadybirdView* handle) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("close preflight requires the view owner thread");
-    auto report = [handle](bool approved) { emit(handle, ELARIS_LADYBIRD_CLOSE_DECISION, {}, approved); };
+    auto report = [handle](bool approved) { emit(handle, ANTHEOS_LADYBIRD_CLOSE_DECISION, {}, approved); };
     if (handle->view->needs_beforeunload_check()) {
         finish_page_dialog(*handle, false);
         handle->view->request_close_preflight(AK::move(report));
@@ -3029,7 +3029,7 @@ extern "C" int32_t elaris_ladybird_preflight_close(ElarisLadybirdView* handle) {
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_find_end(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_find_end(AntheosLadybirdView* handle) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3038,7 +3038,7 @@ extern "C" int32_t elaris_ladybird_find_end(ElarisLadybirdView* handle) {
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_discard(ElarisLadybirdView* handle, int32_t memory_pressure, int32_t force) {
+extern "C" int32_t antheos_ladybird_discard(AntheosLadybirdView* handle, int32_t memory_pressure, int32_t force) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3058,7 +3058,7 @@ extern "C" int32_t elaris_ladybird_discard(ElarisLadybirdView* handle, int32_t m
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_restore_discarded(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_restore_discarded(AntheosLadybirdView* handle) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3076,7 +3076,7 @@ extern "C" int32_t elaris_ladybird_restore_discarded(ElarisLadybirdView* handle)
     return 1;
 }
 
-extern "C" void elaris_ladybird_forget_discarded(uint64_t view_id) {
+extern "C" void antheos_ladybird_forget_discarded(uint64_t view_id) {
     auto discarded = s_discarded_tabs.find(view_id);
     if (discarded == s_discarded_tabs.end())
         return;
@@ -3084,7 +3084,7 @@ extern "C" void elaris_ladybird_forget_discarded(uint64_t view_id) {
     s_discarded_tabs.erase(discarded);
 }
 
-extern "C" int32_t elaris_ladybird_take_screenshot(ElarisLadybirdView* handle, int32_t full) {
+extern "C" int32_t antheos_ladybird_take_screenshot(AntheosLadybirdView* handle, int32_t full) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3097,17 +3097,17 @@ extern "C" int32_t elaris_ladybird_take_screenshot(ElarisLadybirdView* handle, i
         ->when_resolved([weak_view, handle](LexicalPath const& path) {
             s_application->saving_screenshot = false;
             if (weak_view)
-                emit(handle, ELARIS_LADYBIRD_SCREENSHOT, path.string().characters(), 1);
+                emit(handle, ANTHEOS_LADYBIRD_SCREENSHOT, path.string().characters(), 1);
         })
         .when_rejected([weak_view, handle](Error const& error) {
             s_application->saving_screenshot = false;
             if (weak_view)
-                emit(handle, ELARIS_LADYBIRD_SCREENSHOT, ByteString::formatted("{}", error).characters(), 0);
+                emit(handle, ANTHEOS_LADYBIRD_SCREENSHOT, ByteString::formatted("{}", error).characters(), 0);
         });
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_selected_text(ElarisLadybirdView* handle, uint64_t request_id) {
+extern "C" int32_t antheos_ladybird_selected_text(AntheosLadybirdView* handle, uint64_t request_id) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3117,8 +3117,8 @@ extern "C" int32_t elaris_ladybird_selected_text(ElarisLadybirdView* handle, uin
         [weak_view = AK::move(weak_view), handle, request_id](ByteString const& selection) {
             if (!weak_view || !handle->bridge->callback)
                 return;
-            ElarisLadybirdEvent event{};
-            event.kind = ELARIS_LADYBIRD_SELECTED_TEXT;
+            AntheosLadybirdEvent event{};
+            event.kind = ANTHEOS_LADYBIRD_SELECTED_TEXT;
             event.view_id = handle->id;
             event.text = selection.is_empty() ? "" : selection.characters();
             event.request_id = request_id;
@@ -3127,23 +3127,23 @@ extern "C" int32_t elaris_ladybird_selected_text(ElarisLadybirdView* handle, uin
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_edit(ElarisLadybirdView* handle, ElarisEdit command, uint8_t const* bytes,
+extern "C" int32_t antheos_ladybird_edit(AntheosLadybirdView* handle, AntheosEdit command, uint8_t const* bytes,
                                         size_t length) {
     if (!handle || !on_owner_thread(handle->bridge) || (!bytes && length))
         return fail("invalid edit");
     auto text = AK::StringView(reinterpret_cast<char const*>(bytes), length);
     auto& view = *handle->view;
     switch (command) {
-    case ELARIS_EDIT_COPY:
-    case ELARIS_EDIT_CUT: {
-        auto promise = command == ELARIS_EDIT_COPY ? view.selected_text() : view.cut_selected_text();
+    case ANTHEOS_EDIT_COPY:
+    case ANTHEOS_EDIT_CUT: {
+        auto promise = command == ANTHEOS_EDIT_COPY ? view.selected_text() : view.cut_selected_text();
         promise->when_resolved([weak = view.make_weak_ptr(), handle](ByteString const& selection) {
             if (weak && !selection.is_empty())
-                emit(handle, ELARIS_LADYBIRD_CLIPBOARD, {selection.characters(), selection.length()});
+                emit(handle, ANTHEOS_LADYBIRD_CLIPBOARD, {selection.characters(), selection.length()});
         });
         break;
     }
-    case ELARIS_EDIT_PASTE: {
+    case ANTHEOS_EDIT_PASTE: {
         auto string = String::from_utf8(text);
         if (string.is_error())
             return fail("invalid paste text");
@@ -3151,13 +3151,13 @@ extern "C" int32_t elaris_ladybird_edit(ElarisLadybirdView* handle, ElarisEdit c
         view.paste_from_clipboard(Web::Clipboard::PasteMode::PlainTextOnly);
         break;
     }
-    case ELARIS_EDIT_SELECT_ALL:
+    case ANTHEOS_EDIT_SELECT_ALL:
         view.select_all();
         break;
-    case ELARIS_EDIT_MARK:
+    case ANTHEOS_EDIT_MARK:
         view.set_marked_text_from_input_method(Utf16String::from_utf8(text));
         break;
-    case ELARIS_EDIT_COMMIT:
+    case ANTHEOS_EDIT_COMMIT:
         view.commit_text_from_input_method(Utf16String::from_utf8(text));
         break;
     default:
@@ -3166,7 +3166,7 @@ extern "C" int32_t elaris_ladybird_edit(ElarisLadybirdView* handle, ElarisEdit c
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_navigation_items(ElarisLadybirdView* handle, int32_t direction) {
+extern "C" int32_t antheos_ladybird_navigation_items(AntheosLadybirdView* handle, int32_t direction) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("session history requires a live view on the initialization thread");
     if (direction != -1 && direction != 1)
@@ -3180,18 +3180,18 @@ extern "C" int32_t elaris_ladybird_navigation_items(ElarisLadybirdView* handle, 
         items.must_append(AK::move(item));
     }
     auto json = items.serialized().to_byte_string();
-    emit(handle, ELARIS_LADYBIRD_NAVIGATION_ITEMS, {json.characters(), json.length()});
+    emit(handle, ANTHEOS_LADYBIRD_NAVIGATION_ITEMS, {json.characters(), json.length()});
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_traverse_to_step(ElarisLadybirdView* handle, int32_t step) {
+extern "C" int32_t antheos_ladybird_traverse_to_step(AntheosLadybirdView* handle, int32_t step) {
     if (!handle || !on_owner_thread(handle->bridge))
         return fail("session history requires a live view on the initialization thread");
     handle->view->traverse_the_history_to_step(step);
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_reload(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_reload(AntheosLadybirdView* handle) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3200,7 +3200,7 @@ extern "C" int32_t elaris_ladybird_reload(ElarisLadybirdView* handle) {
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_view_source(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_view_source(AntheosLadybirdView* handle) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3212,7 +3212,7 @@ extern "C" int32_t elaris_ladybird_view_source(ElarisLadybirdView* handle) {
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_reload_bypassing_cache(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_reload_bypassing_cache(AntheosLadybirdView* handle) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3221,7 +3221,7 @@ extern "C" int32_t elaris_ladybird_reload_bypassing_cache(ElarisLadybirdView* ha
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_zoom(ElarisLadybirdView* handle, double zoom) {
+extern "C" int32_t antheos_ladybird_set_zoom(AntheosLadybirdView* handle, double zoom) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3233,7 +3233,7 @@ extern "C" int32_t elaris_ladybird_set_zoom(ElarisLadybirdView* handle, double z
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_stop_loading(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_stop_loading(AntheosLadybirdView* handle) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3242,7 +3242,7 @@ extern "C" int32_t elaris_ladybird_stop_loading(ElarisLadybirdView* handle) {
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_traverse_history(ElarisLadybirdView* handle, int32_t delta) {
+extern "C" int32_t antheos_ladybird_traverse_history(AntheosLadybirdView* handle, int32_t delta) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3251,7 +3251,7 @@ extern "C" int32_t elaris_ladybird_traverse_history(ElarisLadybirdView* handle, 
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_visible(ElarisLadybirdView* handle, int32_t visible) {
+extern "C" int32_t antheos_ladybird_set_visible(AntheosLadybirdView* handle, int32_t visible) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3265,7 +3265,7 @@ extern "C" int32_t elaris_ladybird_set_visible(ElarisLadybirdView* handle, int32
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_resize(ElarisLadybirdView* handle, int32_t width, int32_t height,
+extern "C" int32_t antheos_ladybird_resize(AntheosLadybirdView* handle, int32_t width, int32_t height,
                                           double device_pixel_ratio) {
     if (!handle || width <= 0 || height <= 0 || !(device_pixel_ratio > 0))
         return fail("view, positive dimensions and a positive device pixel ratio are required");
@@ -3276,7 +3276,7 @@ extern "C" int32_t elaris_ladybird_resize(ElarisLadybirdView* handle, int32_t wi
 }
 
 // The displayed frame's CPU bitmap. Backing stores are reused, so the bitmap can be larger than the frame.
-static RefPtr<Gfx::Bitmap> displayed_bitmap(ElarisLadybirdView const& handle, Gfx::IntSize& size,
+static RefPtr<Gfx::Bitmap> displayed_bitmap(AntheosLadybirdView const& handle, Gfx::IntSize& size,
                                             double& device_pixel_ratio) {
     auto frame = handle.view->backing_stores().displayed_frame();
     if (!frame.has_value() || !frame->shared_image_buffer || frame->size.is_empty())
@@ -3289,7 +3289,7 @@ static RefPtr<Gfx::Bitmap> displayed_bitmap(ElarisLadybirdView const& handle, Gf
     return bitmap;
 }
 
-extern "C" int32_t elaris_ladybird_frame(ElarisLadybirdView* handle, ElarisLadybirdFrame* out_frame) {
+extern "C" int32_t antheos_ladybird_frame(AntheosLadybirdView* handle, AntheosLadybirdFrame* out_frame) {
     if (!handle || !out_frame)
         return fail("view and output frame are required");
     if (!on_owner_thread(handle->bridge))
@@ -3304,7 +3304,7 @@ extern "C" int32_t elaris_ladybird_frame(ElarisLadybirdView* handle, ElarisLadyb
             *out_frame = {displayed->size.width(),
                           displayed->size.height(),
                           displayed->size.width() * 4,
-                          ELARIS_LADYBIRD_PIXEL_FORMAT_RGBA8,
+                          ANTHEOS_LADYBIRD_PIXEL_FORMAT_RGBA8,
                           displayed->device_pixel_ratio,
                           0,
                           0,
@@ -3315,11 +3315,11 @@ extern "C" int32_t elaris_ladybird_frame(ElarisLadybirdView* handle, ElarisLadyb
         }
 #endif
         s_last_error.clear();
-        return ELARIS_LADYBIRD_NO_FRAME;
+        return ANTHEOS_LADYBIRD_NO_FRAME;
     }
     auto damage = size == handle->copied_size ? handle->view->damage().intersected({{}, size}) : Gfx::IntRect{{}, size};
     *out_frame = {size.width(),       size.height(),
-                  size.width() * 4,   ELARIS_LADYBIRD_PIXEL_FORMAT_RGBA8,
+                  size.width() * 4,   ANTHEOS_LADYBIRD_PIXEL_FORMAT_RGBA8,
                   device_pixel_ratio, damage.x(),
                   damage.y(),         damage.width(),
                   damage.height(),    handle->view->serial()};
@@ -3341,7 +3341,7 @@ template <bool swap_red_blue>
     }
 }
 
-extern "C" int32_t elaris_ladybird_copy_frame(ElarisLadybirdView* handle, uint8_t* rgba, size_t length) {
+extern "C" int32_t antheos_ladybird_copy_frame(AntheosLadybirdView* handle, uint8_t* rgba, size_t length) {
     if (!handle || !rgba)
         return fail("view and pixel buffer are required");
     if (!on_owner_thread(handle->bridge))
@@ -3370,18 +3370,18 @@ extern "C" int32_t elaris_ladybird_copy_frame(ElarisLadybirdView* handle, uint8_
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_gpu_frames_supported() {
+extern "C" int32_t antheos_ladybird_gpu_frames_supported() {
 #if defined(AK_OS_MACOS)
     return 1;
 #elif defined(AK_OS_LINUX) && defined(USE_VULKAN_DMABUF_IMAGES)
     // Without a working Vulkan the Compositor paints on the CPU, so the host shows bitmaps instead.
-    return Elaris::vulkan_usable() ? 1 : 0;
+    return Antheos::vulkan_usable() ? 1 : 0;
 #else
     return 0;
 #endif
 }
 
-extern "C" int32_t elaris_ladybird_set_gpu_frames(ElarisLadybirdView* handle, int32_t enabled) {
+extern "C" int32_t antheos_ladybird_set_gpu_frames(AntheosLadybirdView* handle, int32_t enabled) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3396,7 +3396,7 @@ extern "C" int32_t elaris_ladybird_set_gpu_frames(ElarisLadybirdView* handle, in
 #endif
 }
 
-extern "C" int32_t elaris_ladybird_set_remote_layer(ElarisLadybirdView* handle, int32_t enabled) {
+extern "C" int32_t antheos_ladybird_set_remote_layer(AntheosLadybirdView* handle, int32_t enabled) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3410,7 +3410,7 @@ extern "C" int32_t elaris_ladybird_set_remote_layer(ElarisLadybirdView* handle, 
 #endif
 }
 
-extern "C" int32_t elaris_ladybird_request_snapshot(ElarisLadybirdView* handle) {
+extern "C" int32_t antheos_ladybird_request_snapshot(AntheosLadybirdView* handle) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3424,12 +3424,12 @@ extern "C" int32_t elaris_ladybird_request_snapshot(ElarisLadybirdView* handle) 
         if (it == bridge->views.end())
             return;
         auto const* bitmap = snapshot.has_value() && snapshot->is_valid() ? snapshot->bitmap() : nullptr;
-        emit_bitmap(*it, ELARIS_LADYBIRD_SNAPSHOT, bitmap);
+        emit_bitmap(*it, ANTHEOS_LADYBIRD_SNAPSHOT, bitmap);
     });
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* handle, ElarisLadybirdGpuFrame* out_frame) {
+extern "C" int32_t antheos_ladybird_gpu_frame(AntheosLadybirdView* handle, AntheosLadybirdGpuFrame* out_frame) {
     if (!handle || !out_frame)
         return fail("view and output frame are required");
     if (!on_owner_thread(handle->bridge))
@@ -3441,7 +3441,7 @@ extern "C" int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* handle, ElarisL
     auto frame = handle->view->backing_stores().displayed_frame();
     if (!frame.has_value() || !frame->shared_image_buffer || frame->size.is_empty()) {
         s_last_error.clear();
-        return ELARIS_LADYBIRD_NO_FRAME;
+        return ANTHEOS_LADYBIRD_NO_FRAME;
     }
     auto const& source = frame->shared_image_buffer->iosurface_handle();
     // The backing store can be larger than the frame, which is its top-left corner.
@@ -3449,13 +3449,13 @@ extern "C" int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* handle, ElarisL
     auto height = std::min(frame->size.height(), static_cast<int>(source.height()));
     void* copy = nullptr;
     switch (blitter->copy(source.core_foundation_pointer(), width, height, handle->view->serial(), &copy)) {
-    case Elaris::FrameBlitter::Result::Copied:
+    case Antheos::FrameBlitter::Result::Copied:
         handle->view->did_copy_frame();
         break;
-    case Elaris::FrameBlitter::Result::Busy:
+    case Antheos::FrameBlitter::Result::Busy:
         s_last_error.clear();
-        return ELARIS_LADYBIRD_BUSY;
-    case Elaris::FrameBlitter::Result::Failed:
+        return ANTHEOS_LADYBIRD_BUSY;
+    case Antheos::FrameBlitter::Result::Failed:
         return fail("could not copy the frame on the GPU");
     }
     *out_frame = {};
@@ -3471,18 +3471,18 @@ extern "C" int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* handle, ElarisL
     auto frame = handle->view->backing_stores().displayed_frame();
     if (!frame.has_value() || !frame->shared_image_buffer || frame->size.is_empty()) {
         s_last_error.clear();
-        return ELARIS_LADYBIRD_NO_FRAME;
+        return ANTHEOS_LADYBIRD_NO_FRAME;
     }
     auto const* dmabuf = frame->shared_image_buffer->linux_dmabuf_handle();
     if (!dmabuf && frame->shared_image_buffer->bitmap_if_present()) {
         s_last_error.clear();
-        return ELARIS_LADYBIRD_BITMAP_FRAME;
+        return ANTHEOS_LADYBIRD_BITMAP_FRAME;
     }
     if (!dmabuf || dmabuf->planes.size() != 1)
         return fail("the frame is not a single-plane dmabuf");
     if (!frame->bitmap_id.has_value()) {
         s_last_error.clear();
-        return ELARIS_LADYBIRD_NO_FRAME;
+        return ANTHEOS_LADYBIRD_NO_FRAME;
     }
     auto const& plane = dmabuf->planes[0];
     if (plane.object_index >= dmabuf->objects.size())
@@ -3511,7 +3511,7 @@ extern "C" int32_t elaris_ladybird_gpu_frame(ElarisLadybirdView* handle, ElarisL
 #endif
 }
 
-extern "C" int32_t elaris_ladybird_release_frames(ElarisLadybirdView* handle, uint64_t completed_serial) {
+extern "C" int32_t antheos_ladybird_release_frames(AntheosLadybirdView* handle, uint64_t completed_serial) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3529,33 +3529,33 @@ extern "C" int32_t elaris_ladybird_release_frames(ElarisLadybirdView* handle, ui
 
 static Web::UIEvents::KeyModifier to_modifiers(int32_t modifiers) {
     auto result = Web::UIEvents::KeyModifier::Mod_None;
-    if (modifiers & ELARIS_LADYBIRD_MOD_ALT)
+    if (modifiers & ANTHEOS_LADYBIRD_MOD_ALT)
         result |= Web::UIEvents::KeyModifier::Mod_Alt;
-    if (modifiers & ELARIS_LADYBIRD_MOD_CTRL)
+    if (modifiers & ANTHEOS_LADYBIRD_MOD_CTRL)
         result |= Web::UIEvents::KeyModifier::Mod_Ctrl;
-    if (modifiers & ELARIS_LADYBIRD_MOD_SHIFT)
+    if (modifiers & ANTHEOS_LADYBIRD_MOD_SHIFT)
         result |= Web::UIEvents::KeyModifier::Mod_Shift;
-    if (modifiers & ELARIS_LADYBIRD_MOD_SUPER)
+    if (modifiers & ANTHEOS_LADYBIRD_MOD_SUPER)
         result |= Web::UIEvents::KeyModifier::Mod_Super;
     return result;
 }
 
 static Web::UIEvents::MouseButton to_buttons(int32_t buttons) {
     auto result = Web::UIEvents::MouseButton::None;
-    if (buttons & ELARIS_LADYBIRD_BUTTON_PRIMARY)
+    if (buttons & ANTHEOS_LADYBIRD_BUTTON_PRIMARY)
         result |= Web::UIEvents::MouseButton::Primary;
-    if (buttons & ELARIS_LADYBIRD_BUTTON_SECONDARY)
+    if (buttons & ANTHEOS_LADYBIRD_BUTTON_SECONDARY)
         result |= Web::UIEvents::MouseButton::Secondary;
-    if (buttons & ELARIS_LADYBIRD_BUTTON_MIDDLE)
+    if (buttons & ANTHEOS_LADYBIRD_BUTTON_MIDDLE)
         result |= Web::UIEvents::MouseButton::Middle;
-    if (buttons & ELARIS_LADYBIRD_BUTTON_BACKWARD)
+    if (buttons & ANTHEOS_LADYBIRD_BUTTON_BACKWARD)
         result |= Web::UIEvents::MouseButton::Backward;
-    if (buttons & ELARIS_LADYBIRD_BUTTON_FORWARD)
+    if (buttons & ANTHEOS_LADYBIRD_BUTTON_FORWARD)
         result |= Web::UIEvents::MouseButton::Forward;
     return result;
 }
 
-extern "C" int32_t elaris_ladybird_mouse_event(ElarisLadybirdView* handle, ElarisLadybirdMouseEvent const* event) {
+extern "C" int32_t antheos_ladybird_mouse_event(AntheosLadybirdView* handle, AntheosLadybirdMouseEvent const* event) {
     if (!handle || !event)
         return fail("view and mouse event are required");
     if (!on_owner_thread(handle->bridge))
@@ -3563,22 +3563,22 @@ extern "C" int32_t elaris_ladybird_mouse_event(ElarisLadybirdView* handle, Elari
 
     Web::MouseEvent::Type type;
     switch (event->type) {
-    case ELARIS_LADYBIRD_MOUSE_DOWN:
+    case ANTHEOS_LADYBIRD_MOUSE_DOWN:
         type = Web::MouseEvent::Type::MouseDown;
         break;
-    case ELARIS_LADYBIRD_MOUSE_UP:
+    case ANTHEOS_LADYBIRD_MOUSE_UP:
         type = Web::MouseEvent::Type::MouseUp;
         break;
-    case ELARIS_LADYBIRD_MOUSE_MOVE:
+    case ANTHEOS_LADYBIRD_MOUSE_MOVE:
         type = Web::MouseEvent::Type::MouseMove;
         break;
-    case ELARIS_LADYBIRD_MOUSE_CANCEL:
+    case ANTHEOS_LADYBIRD_MOUSE_CANCEL:
         type = Web::MouseEvent::Type::MouseCancel;
         break;
-    case ELARIS_LADYBIRD_MOUSE_LEAVE:
+    case ANTHEOS_LADYBIRD_MOUSE_LEAVE:
         type = Web::MouseEvent::Type::MouseLeave;
         break;
-    case ELARIS_LADYBIRD_MOUSE_WHEEL:
+    case ANTHEOS_LADYBIRD_MOUSE_WHEEL:
         type = Web::MouseEvent::Type::MouseWheel;
         break;
     default:
@@ -3586,17 +3586,17 @@ extern "C" int32_t elaris_ladybird_mouse_event(ElarisLadybirdView* handle, Elari
     }
 
     Web::ScrollGesturePhase phase;
-    switch (event->type == ELARIS_LADYBIRD_MOUSE_WHEEL ? event->wheel_phase : ELARIS_LADYBIRD_WHEEL_PHASE_NONE) {
-    case ELARIS_LADYBIRD_WHEEL_PHASE_NONE:
+    switch (event->type == ANTHEOS_LADYBIRD_MOUSE_WHEEL ? event->wheel_phase : ANTHEOS_LADYBIRD_WHEEL_PHASE_NONE) {
+    case ANTHEOS_LADYBIRD_WHEEL_PHASE_NONE:
         phase = Web::ScrollGesturePhase::None;
         break;
-    case ELARIS_LADYBIRD_WHEEL_PHASE_ONGOING:
+    case ANTHEOS_LADYBIRD_WHEEL_PHASE_ONGOING:
         phase = Web::ScrollGesturePhase::Ongoing;
         break;
-    case ELARIS_LADYBIRD_WHEEL_PHASE_MOMENTUM:
+    case ANTHEOS_LADYBIRD_WHEEL_PHASE_MOMENTUM:
         phase = Web::ScrollGesturePhase::Momentum;
         break;
-    case ELARIS_LADYBIRD_WHEEL_PHASE_ENDED:
+    case ANTHEOS_LADYBIRD_WHEEL_PHASE_ENDED:
         phase = Web::ScrollGesturePhase::Ended;
         break;
     default:
@@ -3624,7 +3624,7 @@ extern "C" int32_t elaris_ladybird_mouse_event(ElarisLadybirdView* handle, Elari
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_pinch_event(ElarisLadybirdView* handle, ElarisLadybirdPinchEvent const* event) {
+extern "C" int32_t antheos_ladybird_pinch_event(AntheosLadybirdView* handle, AntheosLadybirdPinchEvent const* event) {
     if (!handle || !event)
         return fail("view and pinch event are required");
     if (!on_owner_thread(handle->bridge))
@@ -3642,117 +3642,117 @@ extern "C" int32_t elaris_ladybird_pinch_event(ElarisLadybirdView* handle, Elari
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_key_event(ElarisLadybirdView* handle, ElarisLadybirdKeyEvent const* event) {
+extern "C" int32_t antheos_ladybird_key_event(AntheosLadybirdView* handle, AntheosLadybirdKeyEvent const* event) {
     if (!handle || !event)
         return fail("view and key event are required");
     if (!on_owner_thread(handle->bridge))
         return fail("input must be sent on the initialization thread");
-    if (event->type != ELARIS_LADYBIRD_KEY_PRESS && event->type != ELARIS_LADYBIRD_KEY_RELEASE)
+    if (event->type != ANTHEOS_LADYBIRD_KEY_PRESS && event->type != ANTHEOS_LADYBIRD_KEY_RELEASE)
         return fail("unknown key event type");
 
     auto key = Web::UIEvents::KeyCode::Key_Invalid;
     u32 code_point = 0;
     switch (event->key) {
-    case ELARIS_LADYBIRD_KEY_CHARACTER:
+    case ANTHEOS_LADYBIRD_KEY_CHARACTER:
         key = Web::UIEvents::code_point_to_key_code(event->code_point);
         code_point = event->code_point;
         break;
-    case ELARIS_LADYBIRD_KEY_RETURN:
+    case ANTHEOS_LADYBIRD_KEY_RETURN:
         key = Web::UIEvents::KeyCode::Key_Return;
         code_point = '\n';
         break;
-    case ELARIS_LADYBIRD_KEY_BACKSPACE:
+    case ANTHEOS_LADYBIRD_KEY_BACKSPACE:
         key = Web::UIEvents::KeyCode::Key_Backspace;
         break;
-    case ELARIS_LADYBIRD_KEY_DELETE:
+    case ANTHEOS_LADYBIRD_KEY_DELETE:
         key = Web::UIEvents::KeyCode::Key_Delete;
         break;
-    case ELARIS_LADYBIRD_KEY_TAB:
+    case ANTHEOS_LADYBIRD_KEY_TAB:
         key = Web::UIEvents::KeyCode::Key_Tab;
         code_point = '\t';
         break;
-    case ELARIS_LADYBIRD_KEY_ESCAPE:
+    case ANTHEOS_LADYBIRD_KEY_ESCAPE:
         key = Web::UIEvents::KeyCode::Key_Escape;
         break;
-    case ELARIS_LADYBIRD_KEY_LEFT:
+    case ANTHEOS_LADYBIRD_KEY_LEFT:
         key = Web::UIEvents::KeyCode::Key_Left;
         break;
-    case ELARIS_LADYBIRD_KEY_RIGHT:
+    case ANTHEOS_LADYBIRD_KEY_RIGHT:
         key = Web::UIEvents::KeyCode::Key_Right;
         break;
-    case ELARIS_LADYBIRD_KEY_UP:
+    case ANTHEOS_LADYBIRD_KEY_UP:
         key = Web::UIEvents::KeyCode::Key_Up;
         break;
-    case ELARIS_LADYBIRD_KEY_DOWN:
+    case ANTHEOS_LADYBIRD_KEY_DOWN:
         key = Web::UIEvents::KeyCode::Key_Down;
         break;
-    case ELARIS_LADYBIRD_KEY_HOME:
+    case ANTHEOS_LADYBIRD_KEY_HOME:
         key = Web::UIEvents::KeyCode::Key_Home;
         break;
-    case ELARIS_LADYBIRD_KEY_END:
+    case ANTHEOS_LADYBIRD_KEY_END:
         key = Web::UIEvents::KeyCode::Key_End;
         break;
-    case ELARIS_LADYBIRD_KEY_PAGE_UP:
+    case ANTHEOS_LADYBIRD_KEY_PAGE_UP:
         key = Web::UIEvents::KeyCode::Key_PageUp;
         break;
-    case ELARIS_LADYBIRD_KEY_INSERT:
+    case ANTHEOS_LADYBIRD_KEY_INSERT:
         key = Web::UIEvents::KeyCode::Key_Insert;
         break;
-    case ELARIS_LADYBIRD_KEY_PRINTSCREEN:
+    case ANTHEOS_LADYBIRD_KEY_PRINTSCREEN:
         key = Web::UIEvents::KeyCode::Key_PrintScreen;
         break;
-    case ELARIS_LADYBIRD_KEY_SCROLLLOCK:
+    case ANTHEOS_LADYBIRD_KEY_SCROLLLOCK:
         key = Web::UIEvents::KeyCode::Key_ScrollLock;
         break;
-    case ELARIS_LADYBIRD_KEY_PAUSE:
+    case ANTHEOS_LADYBIRD_KEY_PAUSE:
         key = Web::UIEvents::KeyCode::Key_PauseBreak;
         break;
-    case ELARIS_LADYBIRD_KEY_SHIFTLEFT:
+    case ANTHEOS_LADYBIRD_KEY_SHIFTLEFT:
         key = Web::UIEvents::KeyCode::Key_LeftShift;
         break;
-    case ELARIS_LADYBIRD_KEY_SHIFTRIGHT:
+    case ANTHEOS_LADYBIRD_KEY_SHIFTRIGHT:
         key = Web::UIEvents::KeyCode::Key_RightShift;
         break;
-    case ELARIS_LADYBIRD_KEY_CONTROLLEFT:
+    case ANTHEOS_LADYBIRD_KEY_CONTROLLEFT:
         key = Web::UIEvents::KeyCode::Key_LeftControl;
         break;
-    case ELARIS_LADYBIRD_KEY_CONTROLRIGHT:
+    case ANTHEOS_LADYBIRD_KEY_CONTROLRIGHT:
         key = Web::UIEvents::KeyCode::Key_RightControl;
         break;
-    case ELARIS_LADYBIRD_KEY_ALTLEFT:
+    case ANTHEOS_LADYBIRD_KEY_ALTLEFT:
         key = Web::UIEvents::KeyCode::Key_LeftAlt;
         break;
-    case ELARIS_LADYBIRD_KEY_ALTRIGHT:
+    case ANTHEOS_LADYBIRD_KEY_ALTRIGHT:
         key = Web::UIEvents::KeyCode::Key_RightAlt;
         break;
-    case ELARIS_LADYBIRD_KEY_SUPERLEFT:
+    case ANTHEOS_LADYBIRD_KEY_SUPERLEFT:
         key = Web::UIEvents::KeyCode::Key_LeftSuper;
         break;
-    case ELARIS_LADYBIRD_KEY_SUPERRIGHT:
+    case ANTHEOS_LADYBIRD_KEY_SUPERRIGHT:
         key = Web::UIEvents::KeyCode::Key_RightSuper;
         break;
-    case ELARIS_LADYBIRD_KEY_PAGE_DOWN:
+    case ANTHEOS_LADYBIRD_KEY_PAGE_DOWN:
         key = Web::UIEvents::KeyCode::Key_PageDown;
         break;
     default:
-        if (event->key < ELARIS_LADYBIRD_KEY_F1 || event->key > ELARIS_LADYBIRD_KEY_F12)
+        if (event->key < ANTHEOS_LADYBIRD_KEY_F1 || event->key > ANTHEOS_LADYBIRD_KEY_F12)
             return fail("unknown key");
         key = static_cast<Web::UIEvents::KeyCode>(static_cast<int>(Web::UIEvents::KeyCode::Key_F1) + event->key -
-                                                  ELARIS_LADYBIRD_KEY_F1);
+                                                  ANTHEOS_LADYBIRD_KEY_F1);
         break;
     }
 
-    auto type = event->type == ELARIS_LADYBIRD_KEY_PRESS ? Web::KeyEvent::Type::KeyDown : Web::KeyEvent::Type::KeyUp;
+    auto type = event->type == ANTHEOS_LADYBIRD_KEY_PRESS ? Web::KeyEvent::Type::KeyDown : Web::KeyEvent::Type::KeyUp;
     auto modifiers = to_modifiers(event->modifiers);
     // Shortcut chords (Ctrl or Command held) do not type their character.
-    auto is_shortcut = (event->modifiers & (ELARIS_LADYBIRD_MOD_CTRL | ELARIS_LADYBIRD_MOD_SUPER)) != 0;
+    auto is_shortcut = (event->modifiers & (ANTHEOS_LADYBIRD_MOD_CTRL | ANTHEOS_LADYBIRD_MOD_SUPER)) != 0;
     auto should_insert_text = type == Web::KeyEvent::Type::KeyDown && code_point != 0 && !is_shortcut;
     handle->view->enqueue_input_event(
         Web::KeyEvent{type, key, modifiers, code_point, event->repeat != 0, should_insert_text, nullptr});
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_focus(ElarisLadybirdView* handle, int32_t focused) {
+extern "C" int32_t antheos_ladybird_set_focus(AntheosLadybirdView* handle, int32_t focused) {
     if (!handle)
         return fail("view is required");
     if (!on_owner_thread(handle->bridge))
@@ -3765,7 +3765,7 @@ extern "C" int32_t elaris_ladybird_set_focus(ElarisLadybirdView* handle, int32_t
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_color_scheme(ElarisLadybird* bridge, int32_t dark) {
+extern "C" int32_t antheos_ladybird_set_color_scheme(AntheosLadybird* bridge, int32_t dark) {
     if (!bridge || !s_application)
         return fail("Ladybird is not initialized");
     if (!on_owner_thread(bridge))
@@ -3781,7 +3781,7 @@ extern "C" int32_t elaris_ladybird_set_color_scheme(ElarisLadybird* bridge, int3
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_set_selection_colors(ElarisLadybird* bridge, uint32_t light, uint32_t dark) {
+extern "C" int32_t antheos_ladybird_set_selection_colors(AntheosLadybird* bridge, uint32_t light, uint32_t dark) {
     if (!bridge || !s_application)
         return fail("Ladybird is not initialized");
     if (!on_owner_thread(bridge))
@@ -3801,7 +3801,7 @@ extern "C" int32_t elaris_ladybird_set_selection_colors(ElarisLadybird* bridge, 
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_pump(ElarisLadybird* bridge) {
+extern "C" int32_t antheos_ladybird_pump(AntheosLadybird* bridge) {
     if (!bridge || !s_application)
         return fail("Ladybird is not initialized");
     if (!on_owner_thread(bridge))
@@ -3811,7 +3811,7 @@ extern "C" int32_t elaris_ladybird_pump(ElarisLadybird* bridge) {
     return succeed();
 }
 
-extern "C" int32_t elaris_ladybird_wait(ElarisLadybird* bridge, int32_t timeout_us) {
+extern "C" int32_t antheos_ladybird_wait(AntheosLadybird* bridge, int32_t timeout_us) {
     if (!bridge || !s_application)
         return fail("Ladybird is not initialized");
     if (!on_owner_thread(bridge))
@@ -3829,19 +3829,19 @@ extern "C" int32_t elaris_ladybird_wait(ElarisLadybird* bridge, int32_t timeout_
     return succeed();
 }
 
-struct ElarisLadybirdWaker {
+struct AntheosLadybirdWaker {
     NonnullRefPtr<Core::WeakEventLoopReference> event_loop;
 };
 
-extern "C" ElarisLadybirdWaker* elaris_ladybird_create_waker(ElarisLadybird* bridge) {
+extern "C" AntheosLadybirdWaker* antheos_ladybird_create_waker(AntheosLadybird* bridge) {
     if (!bridge || !s_application || !on_owner_thread(bridge)) {
         fail("a waker must be created on the initialization thread");
         return nullptr;
     }
-    return new ElarisLadybirdWaker{Core::EventLoop::current_weak()};
+    return new AntheosLadybirdWaker{Core::EventLoop::current_weak()};
 }
 
-extern "C" void elaris_ladybird_wake(ElarisLadybirdWaker* waker) {
+extern "C" void antheos_ladybird_wake(AntheosLadybirdWaker* waker) {
     if (!waker)
         return;
     // The weak reference is revoked when the event loop goes, so this is safe from any thread at any time.
@@ -3849,11 +3849,11 @@ extern "C" void elaris_ladybird_wake(ElarisLadybirdWaker* waker) {
         event_loop->wake();
 }
 
-extern "C" void elaris_ladybird_destroy_waker(ElarisLadybirdWaker* waker) {
+extern "C" void antheos_ladybird_destroy_waker(AntheosLadybirdWaker* waker) {
     delete waker;
 }
 
-extern "C" void elaris_ladybird_destroy_view(ElarisLadybirdView* handle) {
+extern "C" void antheos_ladybird_destroy_view(AntheosLadybirdView* handle) {
     if (!handle)
         return;
     if (!on_owner_thread(handle->bridge)) {
@@ -3872,11 +3872,11 @@ extern "C" void elaris_ladybird_destroy_view(ElarisLadybirdView* handle) {
         return std::find_if(views.begin(), views.end(),
                             [handle](auto const* view) { return view->popup_source == handle; });
     };
-    while (auto* child = [&]() -> ElarisLadybirdView* {
+    while (auto* child = [&]() -> AntheosLadybirdView* {
         auto it = pending_child();
         return it == views.end() ? nullptr : *it;
     }())
-        elaris_ladybird_destroy_view(child);
+        antheos_ladybird_destroy_view(child);
     auto close = handle->popup_closed ? AK::Function<void()>{} : handle->view->prepare_for_close_without_prompting();
     views.erase(std::remove(views.begin(), views.end(), handle), views.end());
     update_now_playing(*handle->bridge);
@@ -3885,14 +3885,14 @@ extern "C" void elaris_ladybird_destroy_view(ElarisLadybirdView* handle) {
         close();
 }
 
-extern "C" void elaris_ladybird_destroy(ElarisLadybird* bridge) {
+extern "C" void antheos_ladybird_destroy(AntheosLadybird* bridge) {
     if (!bridge)
         return;
     if (!on_owner_thread(bridge)) {
         fail("shutdown must run on the initialization thread");
         return;
     }
-    (void)elaris_ladybird_suspend_downloads(bridge);
+    (void)antheos_ladybird_suspend_downloads(bridge);
     bridge->download_observer.reset();
 #if defined(AK_OS_MACOS)
     // Commands and windows must stop before the views they use are destroyed.
@@ -3903,12 +3903,12 @@ extern "C" void elaris_ladybird_destroy(ElarisLadybird* bridge) {
     // Picture-in-Picture windows own views of this bridge, so they close before the other views do.
     WebView::PictureInPictureManager::the().destroy_all_windows();
     while (!bridge->views.empty())
-        elaris_ladybird_destroy_view(bridge->views.back());
+        antheos_ladybird_destroy_view(bridge->views.back());
     delete bridge;
     s_application = nullptr;
     s_download_directory_override.clear();
 }
 
-extern "C" char const* elaris_ladybird_last_error(void) {
+extern "C" char const* antheos_ladybird_last_error(void) {
     return s_last_error.c_str();
 }

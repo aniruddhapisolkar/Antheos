@@ -2,7 +2,7 @@
 
 import unittest
 
-from elaris_cli.adopt_rune import map_path, rewrite_patch, rewrite_text
+from antheos_cli.adopt_rune import map_path, rewrite_patch, rewrite_text
 
 PATCH = """From abc Mon Sep 17 00:00:00 2001
 From: Someone <s@example.com>
@@ -41,10 +41,10 @@ diff --git a/crates/rune-kit/Cargo.toml b/crates/rune-kit/Cargo.toml
 
 
 class AdoptRuneTests(unittest.TestCase):
-    def test_paths_map_to_elaris_ui(self):
-        self.assertEqual(map_path("crates/rune/src/a.rs"), "crates/elaris-ui/src/a.rs")
-        self.assertEqual(map_path("crates/rune-gpu/src/b.rs"), "crates/elaris-ui-gpu/src/b.rs")
-        self.assertEqual(map_path("themes/opencode/Cargo.toml"), "crates/elaris-ui-theme-opencode/Cargo.toml")
+    def test_paths_map_to_antheos_ui(self):
+        self.assertEqual(map_path("crates/rune/src/a.rs"), "crates/antheos-ui/src/a.rs")
+        self.assertEqual(map_path("crates/rune-gpu/src/b.rs"), "crates/antheos-ui-gpu/src/b.rs")
+        self.assertEqual(map_path("themes/opencode/Cargo.toml"), "crates/antheos-ui-theme-opencode/Cargo.toml")
         self.assertEqual(map_path("vendor/winit.patch"), "vendor/winit.patch")
 
     def test_uncarried_paths_are_dropped(self):
@@ -52,15 +52,15 @@ class AdoptRuneTests(unittest.TestCase):
             self.assertEqual(map_path(path), "")
 
     def test_identifiers_are_renamed_but_data_names_are_kept(self):
-        self.assertEqual(rewrite_text("use rune_core::X; rune::go(); rune-kit"), "use elaris_ui_core::X; elaris_ui::go(); elaris-ui-kit")
+        self.assertEqual(rewrite_text("use rune_core::X; rune::go(); rune-kit"), "use antheos_ui_core::X; antheos_ui::go(); antheos-ui-kit")
         self.assertEqual(rewrite_text("RUNE_ENV rune_compositor"), "RUNE_ENV rune_compositor")
 
     def test_patch_is_rewritten_and_uncarried_files_removed(self):
         result = rewrite_patch(PATCH)
-        self.assertIn("diff --git a/crates/elaris-ui/src/a.rs b/crates/elaris-ui/src/a.rs", result)
-        self.assertIn("+++ b/crates/elaris-ui-kit/Cargo.toml", result)
-        self.assertIn("-elaris-ui-motion = { workspace = true }", result)
-        self.assertIn("+let x = elaris_ui::new(RUNE_ENV, rune_compositor);", result)
+        self.assertIn("diff --git a/crates/antheos-ui/src/a.rs b/crates/antheos-ui/src/a.rs", result)
+        self.assertIn("+++ b/crates/antheos-ui-kit/Cargo.toml", result)
+        self.assertIn("-antheos-ui-motion = { workspace = true }", result)
+        self.assertIn("+let x = antheos_ui::new(RUNE_ENV, rune_compositor);", result)
         self.assertIn("index 111..222 100644", result)
         self.assertNotIn("diff --git a/www/app", result)
         self.assertTrue(result.endswith("-- \n2.43.0\n\n"))

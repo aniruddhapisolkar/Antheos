@@ -5,8 +5,8 @@
 | High · Reproduced on macOS | `ui/mod.rs` applies native Glass to the window. The forced-light sidebar renders muted labels on a grey backdrop substantially darker than the palette's window colour. | Give chrome a stable background and check layered foreground contrast. | Medium · changes window material | Addressed |
 | High · Verified in code | `ui/sidebar/mod.rs` identifies the address launcher with a low-alpha fill alone. Find and the omnibox use different focus and selection treatments. | Add a control boundary and shared focus and selection colours. | Low | Addressed |
 | High · Reproduced on macOS | A fast close and quit left an incomplete session temp file and restored the just-closed tab. | Wait for the storage queue before the native host exits and keep the existing atomic replacement. | Low · up to two seconds during shutdown | Addressed and retested |
-| Medium · Verified in code | Five UI call sites derive Elaris UI Kit palettes independently. Elaris UI Kit checks secondary text against the seed but paints some controls on derived surfaces. | Build Kit from semantic surface and text colours and verify the rendered combinations. | Low | Addressed |
-| Medium · Verified in code | `app::start_engine` installs the storage wake callback only in bridge builds. Settings completion should wake Elaris UI even without a web engine. | Register the storage wake callback in both build modes. | Low | Addressed |
+| Medium · Verified in code | Five UI call sites derive Antheos UI Kit palettes independently. Antheos UI Kit checks secondary text against the seed but paints some controls on derived surfaces. | Build Kit from semantic surface and text colours and verify the rendered combinations. | Low | Addressed |
+| Medium · Verified in code | `app::start_engine` installs the storage wake callback only in bridge builds. Settings completion should wake Antheos UI even without a web engine. | Register the storage wake callback in both build modes. | Low | Addressed |
 | Medium · Measured in a headless burst | 128 history visits took 75 ms; 128 queued session snapshots took 1.04 s in a debug build on the local filesystem. | Coalesce adjacent fire-and-forget session snapshots to the latest full multi-window state; keep acknowledged commits and other storage commands as ordering barriers. | Low · intermediate unacknowledged snapshots may be skipped | Addressed; same burst's session writes took 10 ms |
 | Low · Verified in code | Settings duplicated choice labels and the Linux XDG parser scanned all entries to return the last valid one. | Derive picker labels from typed choices and traverse XDG entries from the end. | Low | Addressed |
 | Low · Potential improvement | Sidebar reordering and overlays use separate springs with different jobs. | Keep pointer tracking direct and review reduced-motion paths without retiming drag geometry. | Medium | Reviewed |
@@ -21,13 +21,13 @@ history visits and then 128 complete session snapshots, draining each batch befo
 next. The local debug-build result is a focused before-and-after measurement, not a cross-platform
 benchmark; filesystem speed and build mode will change the absolute times.
 
-For a real browsing run, set `ELARIS_STORAGE_PERF=1` before launching the integrated build. Each
+For a real browsing run, set `ANTHEOS_STORAGE_PERF=1` before launching the integrated build. Each
 session replacement then reports the cumulative write-attempt count, current and peak queued
 worker commands, and worst observed enqueue-to-save latency. This opt-in output is intended for
 measurement and is silent by default.
 
 On macOS Apple Silicon, an integrated debug build loaded a local page in Ladybird that changed its
-document title 100 times at 75 ms intervals. Across two runs, Elaris recorded 102 session write
+document title 100 times at 75 ms intervals. Across two runs, Antheos recorded 102 session write
 attempts per run, the peak worker queue depth was 2 commands, and worst enqueue-to-save latency
 ranged from 11.17 to 12.73 ms. After quit, each isolated profile stored the final
 `Storage pressure 100` title. This exercises the actual engine and storage worker with a repeatable

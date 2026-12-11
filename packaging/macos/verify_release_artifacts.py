@@ -16,7 +16,7 @@ class ArtifactError(RuntimeError):
 
 def verify_release_artifacts(directory: Path) -> Path:
     """Require a notarization marker and a checksum that matches the one release DMG."""
-    packages = sorted(directory.glob("Elaris-*-macos-arm64.dmg"))
+    packages = sorted(directory.glob("Antheos-*-macos-arm64.dmg"))
     if len(packages) != 1:
         raise ArtifactError(f"Expected exactly one signed macOS DMG in {directory}, found {len(packages)}.")
     dmg = packages[0]

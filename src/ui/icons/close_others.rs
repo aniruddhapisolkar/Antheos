@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 use super::icon;
-use elaris_ui::Icon;
+use antheos_ui::Icon;
 
 /// Closing every tab but one: the kept tab in front, the others stacked behind and crossed out.
 pub(crate) static CLOSE_OTHERS: Icon = icon(

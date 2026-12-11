@@ -38,7 +38,7 @@ pub(crate) fn make_default() -> Result<(), String> {
         let completion = RcBlock::new(|error: *mut NSError| {
             if let Some(error) = unsafe { error.as_ref() } {
                 let description = error.localizedDescription();
-                eprintln!("Elaris could not become the default browser: {description}");
+                eprintln!("Antheos could not become the default browser: {description}");
             }
         });
         let scheme = NSString::from_str(scheme);

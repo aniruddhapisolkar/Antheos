@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::sync::mpsc::Sender;
 
-use elaris_core::history::{Cursor, Entry, Page};
+use antheos_core::history::{Cursor, Entry, Page};
 
 use super::history_cache::SharedHistory;
 use super::queue::QueueMetrics;

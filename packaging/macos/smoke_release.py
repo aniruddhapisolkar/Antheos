@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-test a bundled Elaris app before any release credentials are used."""
+"""Smoke-test a bundled Antheos app before any release credentials are used."""
 
 import argparse
 import sys

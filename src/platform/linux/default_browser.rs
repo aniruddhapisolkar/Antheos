@@ -4,8 +4,8 @@
 
 use std::process::Command;
 
-/// The desktop entry that Elaris installs. It must match `bridge/src/external_url_handler_linux.cpp`.
-const DESKTOP_ID: &str = "org.elarisbrowser.Elaris.desktop";
+/// The desktop entry that Antheos installs. It must match `bridge/src/external_url_handler_linux.cpp`.
+const DESKTOP_ID: &str = "io.github.aniruddhapisolkar.Antheos.desktop";
 
 pub(crate) fn is_default() -> Option<bool> {
     let output = Command::new("xdg-settings")

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_core::permissions::{PermissionKind, PermissionState};
-use elaris_core::settings::{LayoutPresetId, TabLayout};
-use elaris_ui::{Env, Runtime};
+use antheos_core::permissions::{PermissionKind, PermissionState};
+use antheos_core::settings::{LayoutPresetId, TabLayout};
+use antheos_ui::{Env, Runtime};
 
 use super::search::search;
 use super::{CATEGORIES, KEYBOARD_CATEGORY};
@@ -22,7 +22,7 @@ fn runtime(state: AppState) -> Runtime<AppState> {
 }
 
 fn settings_state(category: &'static str) -> AppState {
-    let mut state = AppState::new(Some("elaris://settings"));
+    let mut state = AppState::new(Some("antheos://settings"));
     state.page_category = Some(category);
     state
 }
@@ -71,7 +71,7 @@ fn every_visible_entry_has_its_row_and_every_row_its_entry() {
             state.settings.glass_enabled = false;
         }),
         ("memory saver off", |state| {
-            state.settings.memory_saver = elaris_memory_saver::MemorySaver::Off;
+            state.settings.memory_saver = antheos_memory_saver::MemorySaver::Off;
         }),
     ];
     for (name, vary) in variants {
@@ -227,7 +227,7 @@ fn resetting_a_site_clears_its_permissions_zoom_and_dark_mode_only() {
         .insert("https://example.com".into(), 125);
     state.settings.site_force_dark.insert(
         "example.com".into(),
-        elaris_core::settings::SiteForceDark::ForceOn,
+        antheos_core::settings::SiteForceDark::ForceOn,
     );
 
     state.reset_site_exceptions("example.com");

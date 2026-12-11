@@ -48,18 +48,18 @@ struct Events {
     bool saw_unknown_length{};
 };
 
-static void on_event(void* context, ElarisLadybirdEvent const* event) {
+static void on_event(void* context, AntheosLadybirdEvent const* event) {
     auto& events = *static_cast<Events*>(context);
     ++events.callbacks[event->view_id];
-    if (event->kind == ELARIS_LADYBIRD_TITLE) {
+    if (event->kind == ANTHEOS_LADYBIRD_TITLE) {
         events.titles[event->view_id] = event->text ? event->text : "";
         return;
     }
-    if (event->kind == ELARIS_LADYBIRD_FRAME) {
+    if (event->kind == ANTHEOS_LADYBIRD_FRAME) {
         ++events.frames[event->view_id];
         return;
     }
-    if (event->kind != ELARIS_LADYBIRD_DOWNLOAD)
+    if (event->kind != ANTHEOS_LADYBIRD_DOWNLOAD)
         return;
     DownloadState state{
         .id = event->download_id,
@@ -73,7 +73,7 @@ static void on_event(void* context, ElarisLadybirdEvent const* event) {
         .error = event->error ? event->error : "",
         .can_resume = (event->value & 2) != 0,
     };
-    events.saw_unknown_length |= state.status == ELARIS_LADYBIRD_DOWNLOAD_IN_PROGRESS && !state.has_total;
+    events.saw_unknown_length |= state.status == ANTHEOS_LADYBIRD_DOWNLOAD_IN_PROGRESS && !state.has_total;
     auto& store = (event->value & 1) ? events.private_downloads : events.downloads;
     store[state.id] = std::move(state);
 }
@@ -325,23 +325,23 @@ class HttpFixture {
 static bool check(int32_t result, char const* operation) {
     if (result == 0)
         return true;
-    std::cerr << operation << " failed: " << elaris_ladybird_last_error() << '\n';
+    std::cerr << operation << " failed: " << antheos_ladybird_last_error() << '\n';
     return false;
 }
 
 template <typename Predicate>
-static bool pump_until(ElarisLadybird* bridge, Predicate predicate, std::chrono::seconds timeout = 30s) {
+static bool pump_until(AntheosLadybird* bridge, Predicate predicate, std::chrono::seconds timeout = 30s) {
     auto deadline = std::chrono::steady_clock::now() + timeout;
     while (!predicate()) {
-        if (std::chrono::steady_clock::now() >= deadline || !check(elaris_ladybird_pump(bridge), "pump"))
+        if (std::chrono::steady_clock::now() >= deadline || !check(antheos_ladybird_pump(bridge), "pump"))
             return false;
         std::this_thread::sleep_for(4ms);
     }
     return true;
 }
 
-static bool start(ElarisLadybird* bridge, std::string const& url, char const* filename, uint64_t& id) {
-    return check(elaris_ladybird_start_download(bridge, url.c_str(), filename, &id), "start download");
+static bool start(AntheosLadybird* bridge, std::string const& url, char const* filename, uint64_t& id) {
+    return check(antheos_ladybird_start_download(bridge, url.c_str(), filename, &id), "start download");
 }
 
 static bool finished(Events const& events, uint64_t id, int32_t status) {
@@ -367,20 +367,20 @@ static bool has_temporary_download(std::filesystem::path const& directory, uintm
     return false;
 }
 
-static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixture, Events& events,
+static bool test_private_session(AntheosLadybird* bridge, HttpFixture const& fixture, Events& events,
                                  std::filesystem::path const& downloads_dir) {
-    using View = std::unique_ptr<ElarisLadybirdView, decltype(&elaris_ladybird_destroy_view)>;
+    using View = std::unique_ptr<AntheosLadybirdView, decltype(&antheos_ladybird_destroy_view)>;
     auto create = [&](uint64_t id, bool private_view) {
-        ElarisLadybirdView* raw = nullptr;
-        auto factory = private_view ? elaris_ladybird_test_create_private_view : elaris_ladybird_create_view;
+        AntheosLadybirdView* raw = nullptr;
+        auto factory = private_view ? antheos_ladybird_test_create_private_view : antheos_ladybird_create_view;
         check(factory(bridge, id, &raw), "create privacy test view");
-        return View(raw, elaris_ladybird_destroy_view);
+        return View(raw, antheos_ladybird_destroy_view);
     };
     auto load = [&](View const& view, uint64_t id, char const* route, char const* expected) {
         if (!view)
             return false;
         events.titles.erase(id);
-        if (!check(elaris_ladybird_load(view.get(), fixture.url(route).c_str()), "load privacy probe"))
+        if (!check(antheos_ladybird_load(view.get(), fixture.url(route).c_str()), "load privacy probe"))
             return false;
         if (pump_until(bridge, [&] { return events.titles[id] == expected; }))
             return true;
@@ -403,7 +403,7 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
     auto const site = fixture.url("/");
     auto permission = [&](View const& view, char const* key, int32_t choice, int32_t expected) {
         int32_t result = -1;
-        if (!check(elaris_ladybird_private_site_permission(view.get(), site.c_str(), key, choice, &result),
+        if (!check(antheos_ladybird_private_site_permission(view.get(), site.c_str(), key, choice, &result),
                    "private site permission"))
             return false;
         if (result == expected)
@@ -421,7 +421,7 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
         return false;
     }
     auto ordinary_permission = [&](int32_t choice) {
-        return check(elaris_ladybird_set_permission(bridge, site.c_str(), "microphone", choice),
+        return check(antheos_ladybird_set_permission(bridge, site.c_str(), "microphone", choice),
                      "ordinary site permission");
     };
     if (!ordinary_permission(2) || !permission(first, "microphone", 1, 2) || !ordinary_permission(0)) {
@@ -432,7 +432,7 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
         std::cerr << "Private site permission stored a grant while the ordinary block was active\n";
         return false;
     }
-    if (elaris_ladybird_test_reset_private_session(bridge) == 0) {
+    if (antheos_ladybird_test_reset_private_session(bridge) == 0) {
         std::cerr << "Private session reset succeeded while views remained open\n";
         return false;
     }
@@ -441,7 +441,7 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
         return false;
     auto private_download = downloads_dir / "private-probe.bin";
     auto download_url = fixture.url("/small");
-    if (!check(elaris_ladybird_test_start_private_download(second.get(), download_url.c_str(), "private-probe.bin"),
+    if (!check(antheos_ladybird_test_start_private_download(second.get(), download_url.c_str(), "private-probe.bin"),
                "start private download"))
         return false;
     // The file and its private-download event arrive on separate pumps, so wait for both.
@@ -454,12 +454,12 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
         std::cerr << "Private download reached the ordinary download list\n";
         return false;
     }
-    if (!elaris_ladybird_test_private_request_servers(bridge)) {
+    if (!antheos_ladybird_test_private_request_servers(bridge)) {
         std::cerr << "Privacy probe did not create a private RequestServer\n";
         return false;
     }
     auto active_path = downloads_dir / "private-active.bin";
-    if (!check(elaris_ladybird_test_start_private_download(second.get(), fixture.url("/slow").c_str(),
+    if (!check(antheos_ladybird_test_start_private_download(second.get(), fixture.url("/slow").c_str(),
                                                            "private-active.bin"),
                "start active private download") ||
         !pump_until(bridge, [&] { return has_temporary_download(downloads_dir, 1); }) ||
@@ -469,10 +469,10 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
     }
     second.reset();
     auto closed_callbacks = events.callbacks[203];
-    if (!check(elaris_ladybird_test_reset_private_session(bridge), "reset private browsing session"))
+    if (!check(antheos_ladybird_test_reset_private_session(bridge), "reset private browsing session"))
         return false;
 
-    if (elaris_ladybird_test_private_request_servers(bridge)) {
+    if (antheos_ladybird_test_private_request_servers(bridge)) {
         std::cerr << "A private RequestServer survived reset\n";
         return false;
     }
@@ -488,9 +488,9 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
         if (!load(fresh, id, "/privacy/private", "empty:private:private"))
             return false;
         fresh.reset();
-        if (!check(elaris_ladybird_test_reset_private_session(bridge), "reset after reopening private session"))
+        if (!check(antheos_ladybird_test_reset_private_session(bridge), "reset after reopening private session"))
             return false;
-        if (elaris_ladybird_test_private_request_servers(bridge)) {
+        if (antheos_ladybird_test_private_request_servers(bridge)) {
             std::cerr << "A private RequestServer survived a subsequent reset\n";
             return false;
         }
@@ -505,9 +505,9 @@ static bool test_private_session(ElarisLadybird* bridge, HttpFixture const& fixt
     return true;
 }
 
-static bool test_remote_page_cannot_navigate_to_local_file(ElarisLadybird* bridge, Events& events,
+static bool test_remote_page_cannot_navigate_to_local_file(AntheosLadybird* bridge, Events& events,
                                                            std::filesystem::path const& test_root) {
-    using View = std::unique_ptr<ElarisLadybirdView, decltype(&elaris_ladybird_destroy_view)>;
+    using View = std::unique_ptr<AntheosLadybirdView, decltype(&antheos_ladybird_destroy_view)>;
     auto secret_file = test_root / "file-boundary-secret.html";
     {
         std::ofstream secret(secret_file);
@@ -518,16 +518,16 @@ static bool test_remote_page_cannot_navigate_to_local_file(ElarisLadybird* bridg
         }
     }
 
-    ElarisLadybirdView* raw_view = nullptr;
-    if (!check(elaris_ladybird_create_view(bridge, 207, &raw_view), "create local file boundary view"))
+    AntheosLadybirdView* raw_view = nullptr;
+    if (!check(antheos_ladybird_create_view(bridge, 207, &raw_view), "create local file boundary view"))
         return false;
-    View view(raw_view, elaris_ladybird_destroy_view);
+    View view(raw_view, antheos_ladybird_destroy_view);
     auto file_url = "file://" + std::filesystem::absolute(secret_file).generic_string();
     auto page = "data:text/html,<title>File boundary</title><script>"
                 "setTimeout(()=>location.href='" +
                 file_url + "',0);setTimeout(()=>document.title='File navigation blocked',500)</script>";
     events.titles.erase(207);
-    if (!check(elaris_ladybird_load(view.get(), page.c_str()), "load local file boundary page"))
+    if (!check(antheos_ladybird_load(view.get(), page.c_str()), "load local file boundary page"))
         return false;
 
     auto settled = pump_until(
@@ -550,7 +550,7 @@ static bool test_remote_page_cannot_navigate_to_local_file(ElarisLadybird* bridg
 int main(int argc, char** argv) {
     apply_dev_options_from_environment();
     if (argc != 3) {
-        std::cerr << "usage: elaris_ladybird_download_smoke RESOURCE_DIR ISOLATED_TEST_ROOT\n";
+        std::cerr << "usage: antheos_ladybird_download_smoke RESOURCE_DIR ISOLATED_TEST_ROOT\n";
         return 2;
     }
 
@@ -593,16 +593,16 @@ int main(int argc, char** argv) {
         return 1;
     }
     Events events;
-    ElarisLadybird* bridge = nullptr;
-    if (!check(elaris_ladybird_create(argv[1], profile.c_str(), on_event, &events, &bridge), "initialize") ||
-        !check(elaris_ladybird_set_download_directory(bridge, downloads_dir.c_str()), "isolate Downloads"))
+    AntheosLadybird* bridge = nullptr;
+    if (!check(antheos_ladybird_create(argv[1], profile.c_str(), on_event, &events, &bridge), "initialize") ||
+        !check(antheos_ladybird_set_download_directory(bridge, downloads_dir.c_str()), "isolate Downloads"))
         return 1;
 
     bool passed = test_remote_page_cannot_navigate_to_local_file(bridge, events, root) &&
                   test_private_session(bridge, fixture, events, downloads_dir);
     uint64_t unsafe_id{};
     passed = passed && start(bridge, fixture.url("/small"), "../../unsafe.txt", unsafe_id) &&
-             pump_until(bridge, [&] { return finished(events, unsafe_id, ELARIS_LADYBIRD_DOWNLOAD_COMPLETED); });
+             pump_until(bridge, [&] { return finished(events, unsafe_id, ANTHEOS_LADYBIRD_DOWNLOAD_COMPLETED); });
     auto unsafe = events.downloads[unsafe_id];
     if (passed &&
         (unsafe.filename != "unsafe.txt" || std::filesystem::path(unsafe.destination).parent_path() != downloads_dir ||
@@ -615,8 +615,8 @@ int main(int argc, char** argv) {
     uint64_t duplicate_two{};
     passed = passed && start(bridge, fixture.url("/large"), "same.bin", duplicate_one) &&
              start(bridge, fixture.url("/large"), "same.bin", duplicate_two) && pump_until(bridge, [&] {
-                 return finished(events, duplicate_one, ELARIS_LADYBIRD_DOWNLOAD_COMPLETED) &&
-                        finished(events, duplicate_two, ELARIS_LADYBIRD_DOWNLOAD_COMPLETED);
+                 return finished(events, duplicate_one, ANTHEOS_LADYBIRD_DOWNLOAD_COMPLETED) &&
+                        finished(events, duplicate_two, ANTHEOS_LADYBIRD_DOWNLOAD_COMPLETED);
              });
     if (passed && events.downloads[duplicate_one].destination == events.downloads[duplicate_two].destination) {
         std::cerr << "duplicate downloads overwrote one another\n";
@@ -625,37 +625,37 @@ int main(int argc, char** argv) {
 
     uint64_t unknown_id{};
     passed = passed && start(bridge, fixture.url("/unknown"), "unknown.bin", unknown_id) &&
-             pump_until(bridge, [&] { return finished(events, unknown_id, ELARIS_LADYBIRD_DOWNLOAD_COMPLETED); });
+             pump_until(bridge, [&] { return finished(events, unknown_id, ANTHEOS_LADYBIRD_DOWNLOAD_COMPLETED); });
     if (passed && !events.saw_unknown_length) {
         std::cerr << "unknown content length was never reported as unknown\n";
         passed = false;
     }
 
-    ElarisLadybirdView* link_view = nullptr;
+    AntheosLadybirdView* link_view = nullptr;
     if (passed)
-        passed = check(elaris_ladybird_create_view(bridge, 98, &link_view), "create download link tab") &&
-                 check(elaris_ladybird_resize(link_view, 640, 480, 1), "size download link tab") &&
-                 check(elaris_ladybird_load(link_view, fixture.url("/link-page").c_str()), "load download link page") &&
+        passed = check(antheos_ladybird_create_view(bridge, 98, &link_view), "create download link tab") &&
+                 check(antheos_ladybird_resize(link_view, 640, 480, 1), "size download link tab") &&
+                 check(antheos_ladybird_load(link_view, fixture.url("/link-page").c_str()), "load download link page") &&
                  pump_until(bridge, [&] { return events.titles[98] == "Download Link" && events.frames[98] > 0; });
     if (passed) {
-        ElarisLadybirdMouseEvent click{};
-        click.type = ELARIS_LADYBIRD_MOUSE_DOWN;
+        AntheosLadybirdMouseEvent click{};
+        click.type = ANTHEOS_LADYBIRD_MOUSE_DOWN;
         click.x = 42;
         click.y = 20;
-        click.button = ELARIS_LADYBIRD_BUTTON_PRIMARY;
-        click.buttons = ELARIS_LADYBIRD_BUTTON_PRIMARY;
+        click.button = ANTHEOS_LADYBIRD_BUTTON_PRIMARY;
+        click.buttons = ANTHEOS_LADYBIRD_BUTTON_PRIMARY;
         click.click_count = 1;
-        passed = check(elaris_ladybird_mouse_event(link_view, &click), "press download link");
-        click.type = ELARIS_LADYBIRD_MOUSE_UP;
+        passed = check(antheos_ladybird_mouse_event(link_view, &click), "press download link");
+        click.type = ANTHEOS_LADYBIRD_MOUSE_UP;
         click.buttons = 0;
-        passed = passed && check(elaris_ladybird_mouse_event(link_view, &click), "release download link");
+        passed = passed && check(antheos_ladybird_mouse_event(link_view, &click), "release download link");
     }
     uint64_t link_download_id{};
     if (passed)
         passed = pump_until(bridge, [&] {
             for (auto const& [id, state] : events.downloads) {
                 if (state.url.find("/link-file") != std::string::npos &&
-                    state.status == ELARIS_LADYBIRD_DOWNLOAD_COMPLETED) {
+                    state.status == ANTHEOS_LADYBIRD_DOWNLOAD_COMPLETED) {
                     link_download_id = id;
                     return true;
                 }
@@ -667,11 +667,11 @@ int main(int argc, char** argv) {
         passed = false;
     }
     if (link_view)
-        elaris_ladybird_destroy_view(link_view);
+        antheos_ladybird_destroy_view(link_view);
 
     uint64_t missing_id{};
     passed = passed && start(bridge, fixture.url("/missing"), "missing.bin", missing_id) &&
-             pump_until(bridge, [&] { return finished(events, missing_id, ELARIS_LADYBIRD_DOWNLOAD_FAILED); });
+             pump_until(bridge, [&] { return finished(events, missing_id, ANTHEOS_LADYBIRD_DOWNLOAD_FAILED); });
     if (passed && events.downloads[missing_id].error.empty()) {
         std::cerr << "failed download did not report an error\n";
         passed = false;
@@ -685,27 +685,27 @@ int main(int argc, char** argv) {
     uint64_t cancelled_id{};
     passed = passed && start(bridge, fixture.url("/slow"), "cancelled.bin", cancelled_id) && pump_until(bridge, [&] {
                  auto it = events.downloads.find(cancelled_id);
-                 return it != events.downloads.end() && it->second.status == ELARIS_LADYBIRD_DOWNLOAD_IN_PROGRESS &&
+                 return it != events.downloads.end() && it->second.status == ANTHEOS_LADYBIRD_DOWNLOAD_IN_PROGRESS &&
                         it->second.bytes > 0;
              });
     if (passed)
-        passed = check(elaris_ladybird_cancel_download(bridge, cancelled_id), "cancel download") &&
-                 pump_until(bridge, [&] { return finished(events, cancelled_id, ELARIS_LADYBIRD_DOWNLOAD_CANCELLED); });
+        passed = check(antheos_ladybird_cancel_download(bridge, cancelled_id), "cancel download") &&
+                 pump_until(bridge, [&] { return finished(events, cancelled_id, ANTHEOS_LADYBIRD_DOWNLOAD_CANCELLED); });
     if (passed && (std::filesystem::exists(events.downloads[cancelled_id].destination) ||
                    has_temporary_download(downloads_dir))) {
         std::cerr << "cancelled download left a final or temporary file behind\n";
         passed = false;
     }
 
-    ElarisLadybirdView* view = nullptr;
+    AntheosLadybirdView* view = nullptr;
     if (passed)
-        passed = check(elaris_ladybird_create_view(bridge, 99, &view), "create download source tab") &&
-                 check(elaris_ladybird_load(view, fixture.url("/slow-attachment").c_str()), "load attachment URL") &&
+        passed = check(antheos_ladybird_create_view(bridge, 99, &view), "create download source tab") &&
+                 check(antheos_ladybird_load(view, fixture.url("/slow-attachment").c_str()), "load attachment URL") &&
                  pump_until(bridge, [&] {
                      return std::any_of(events.downloads.begin(), events.downloads.end(), [](auto const& entry) {
                          auto const& state = entry.second;
                          return state.url.find("/slow-attachment") != std::string::npos &&
-                                state.status == ELARIS_LADYBIRD_DOWNLOAD_IN_PROGRESS && state.bytes > 0;
+                                state.status == ANTHEOS_LADYBIRD_DOWNLOAD_IN_PROGRESS && state.bytes > 0;
                      });
                  });
     uint64_t attachment_id{};
@@ -716,15 +716,15 @@ int main(int argc, char** argv) {
                 break;
             }
         }
-        elaris_ladybird_destroy_view(view);
+        antheos_ladybird_destroy_view(view);
         passed =
-            pump_until(bridge, [&] { return finished(events, attachment_id, ELARIS_LADYBIRD_DOWNLOAD_COMPLETED); });
+            pump_until(bridge, [&] { return finished(events, attachment_id, ANTHEOS_LADYBIRD_DOWNLOAD_COMPLETED); });
         if (passed && events.downloads[attachment_id].filename != "page-suggested.txt") {
             std::cerr << "Content-Disposition filename did not reach the download observer\n";
             passed = false;
         }
     } else if (view) {
-        elaris_ladybird_destroy_view(view);
+        antheos_ladybird_destroy_view(view);
     }
 
     uint64_t ranged_id{};
@@ -732,10 +732,10 @@ int main(int argc, char** argv) {
                  auto it = events.downloads.find(ranged_id);
                  return it != events.downloads.end() && it->second.can_resume && it->second.bytes > 0;
              });
-    passed = passed && check(elaris_ladybird_pause_download(bridge, ranged_id, 1), "pause download") &&
-             pump_until(bridge, [&] { return finished(events, ranged_id, ELARIS_LADYBIRD_DOWNLOAD_PAUSED); });
-    passed = passed && check(elaris_ladybird_pause_download(bridge, ranged_id, 0), "resume download") &&
-             pump_until(bridge, [&] { return finished(events, ranged_id, ELARIS_LADYBIRD_DOWNLOAD_COMPLETED); });
+    passed = passed && check(antheos_ladybird_pause_download(bridge, ranged_id, 1), "pause download") &&
+             pump_until(bridge, [&] { return finished(events, ranged_id, ANTHEOS_LADYBIRD_DOWNLOAD_PAUSED); });
+    passed = passed && check(antheos_ladybird_pause_download(bridge, ranged_id, 0), "resume download") &&
+             pump_until(bridge, [&] { return finished(events, ranged_id, ANTHEOS_LADYBIRD_DOWNLOAD_COMPLETED); });
     if (passed) {
         auto const& ranged = events.downloads[ranged_id];
         std::error_code error;
@@ -757,11 +757,11 @@ int main(int argc, char** argv) {
                             [&] {
                                 auto it = events.downloads.find(shutdown_id);
                                 return it != events.downloads.end() &&
-                                       it->second.status == ELARIS_LADYBIRD_DOWNLOAD_IN_PROGRESS &&
+                                       it->second.status == ANTHEOS_LADYBIRD_DOWNLOAD_IN_PROGRESS &&
                                        it->second.bytes > 0;
                             }) &&
-                 check(elaris_ladybird_cancel_active_downloads(bridge), "cancel on shutdown") &&
-                 pump_until(bridge, [&] { return finished(events, shutdown_id, ELARIS_LADYBIRD_DOWNLOAD_CANCELLED); });
+                 check(antheos_ladybird_cancel_active_downloads(bridge), "cancel on shutdown") &&
+                 pump_until(bridge, [&] { return finished(events, shutdown_id, ANTHEOS_LADYBIRD_DOWNLOAD_CANCELLED); });
     if (passed && has_temporary_download(downloads_dir)) {
         std::cerr << "shutdown cancellation left a temporary file behind\n";
         passed = false;
@@ -771,15 +771,15 @@ int main(int argc, char** argv) {
     if (passed)
         passed = start(bridge, fixture.url("/slow"), "destroy.bin", destroy_id) && pump_until(bridge, [&] {
                      auto it = events.downloads.find(destroy_id);
-                     return it != events.downloads.end() && it->second.status == ELARIS_LADYBIRD_DOWNLOAD_IN_PROGRESS &&
+                     return it != events.downloads.end() && it->second.status == ANTHEOS_LADYBIRD_DOWNLOAD_IN_PROGRESS &&
                             it->second.bytes > 0;
                  });
 
     if (passed) {
         auto final_path = std::filesystem::path(events.downloads[destroy_id].destination);
-        elaris_ladybird_destroy(bridge);
+        antheos_ladybird_destroy(bridge);
         bridge = nullptr;
-        if (!finished(events, destroy_id, ELARIS_LADYBIRD_DOWNLOAD_CANCELLED) || std::filesystem::exists(final_path) ||
+        if (!finished(events, destroy_id, ANTHEOS_LADYBIRD_DOWNLOAD_CANCELLED) || std::filesystem::exists(final_path) ||
             has_temporary_download(downloads_dir)) {
             std::cerr << "destroying the bridge did not safely cancel the active download\n";
             passed = false;
@@ -787,7 +787,7 @@ int main(int argc, char** argv) {
     }
 
     if (bridge)
-        elaris_ladybird_destroy(bridge);
+        antheos_ladybird_destroy(bridge);
     std::filesystem::remove_all(root, filesystem_error);
     return passed ? 0 : 1;
 }

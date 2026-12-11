@@ -2,7 +2,7 @@
 
 use std::cell::Cell;
 
-use elaris_ui::{El, Tx};
+use antheos_ui::{El, Tx};
 
 use crate::{app::AppState, tab::TabId};
 

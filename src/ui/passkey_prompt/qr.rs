@@ -2,8 +2,8 @@
 
 //! The QR code a phone scans to answer a passkey ceremony.
 
-use elaris::ladybird::QrCode;
-use elaris_ui::{El, Shape, canvas_with};
+use antheos::ladybird::QrCode;
+use antheos_ui::{El, Shape, canvas_with};
 
 use crate::ui::theme;
 
@@ -34,7 +34,7 @@ pub(super) fn view(code: &QrCode) -> El {
         shape
     })
     .size(theme::PASSKEY_QR_SIDE, theme::PASSKEY_QR_SIDE)
-    .radius(elaris_ui::tok::radius::MD)
-    .clip_rounded(elaris_ui::tok::radius::MD)
+    .radius(antheos_ui::tok::radius::MD)
+    .clip_rounded(antheos_ui::tok::radius::MD)
     .label("QR code to scan with your phone")
 }

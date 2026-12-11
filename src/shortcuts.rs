@@ -7,8 +7,8 @@
 
 use std::sync::RwLock;
 
-use elaris_core::keybindings::{Chord, KeyBindings};
-use elaris_ui::{FileDialogOptions, Key, KeyEvent, Tx};
+use antheos_core::keybindings::{Chord, KeyBindings};
+use antheos_ui::{FileDialogOptions, Key, KeyEvent, Tx};
 
 use crate::app::{self, AppState};
 use crate::browser::Browser;
@@ -169,7 +169,7 @@ const RESERVED: &[(Chord, &str)] = &[
     (Chord::new('a', false, false), "Select All"),
     (Chord::new('q', false, false), "Quit"),
     #[cfg(target_os = "macos")]
-    (Chord::new('h', false, false), "Hide Elaris"),
+    (Chord::new('h', false, false), "Hide Antheos"),
     #[cfg(target_os = "macos")]
     (Chord::new('h', false, true), "Hide Others"),
     #[cfg(target_os = "macos")]
@@ -403,7 +403,7 @@ impl Shortcut {
     }
 
     /// The current binding in the UI framework's native menu representation.
-    pub(crate) fn key_equivalent(self) -> Option<elaris_ui::Shortcut> {
+    pub(crate) fn key_equivalent(self) -> Option<antheos_ui::Shortcut> {
         let chord = self.binding()?.chord;
         let key = if chord.key == '=' {
             "equal".to_owned()
@@ -720,18 +720,18 @@ pub(crate) fn open_file(tx: &mut Tx) {
     };
     tx.open_file(options, |state: &mut AppState, result, tx| match result {
         Ok(Some(path)) => {
-            let url = elaris_core::address::file_url(&path);
+            let url = antheos_core::address::file_url(&path);
             match state.browser.open_tab(&url) {
                 Ok(tab) => {
                     state.omnibox.close();
                     state.activate(tab);
                     tx.focus(ui::viewport::focus_key(&state.browser), false);
                 }
-                Err(error) => eprintln!("Elaris: {error}"),
+                Err(error) => eprintln!("Antheos: {error}"),
             }
         }
         Ok(None) => {}
-        Err(error) => eprintln!("Elaris: {error}"),
+        Err(error) => eprintln!("Antheos: {error}"),
     });
 }
 
@@ -805,7 +805,7 @@ fn base_key(typed: char) -> char {
 
 #[cfg(test)]
 mod tests {
-    use elaris_ui::Mods;
+    use antheos_ui::Mods;
 
     use super::*;
 
@@ -1032,7 +1032,7 @@ mod tests {
         assert_eq!(state.browser.tabs().len(), 2);
         assert_eq!(
             state.browser.active_tab().unwrap().url,
-            elaris_core::internal::InternalPage::NewTab.address()
+            antheos_core::internal::InternalPage::NewTab.address()
         );
         assert!(state.omnibox.open);
 
@@ -1049,7 +1049,7 @@ mod tests {
     #[test]
     fn new_tab_shortcut_keeps_creating_tabs_while_horizontal_omnibox_is_open() {
         let mut state = AppState::new(Some("example.com"));
-        state.settings.tab_layout = elaris_core::settings::TabLayout::Horizontal;
+        state.settings.tab_layout = antheos_core::settings::TabLayout::Horizontal;
 
         dispatch(&mut state, Shortcut::NewTab, &mut Tx::default());
         let first_new_tab = state.browser.active_tab().unwrap().id();
@@ -1064,7 +1064,7 @@ mod tests {
     #[test]
     fn close_shortcut_closes_the_horizontal_new_tab_with_its_omnibox_open() {
         let mut state = AppState::new(Some("example.com"));
-        state.settings.tab_layout = elaris_core::settings::TabLayout::Horizontal;
+        state.settings.tab_layout = antheos_core::settings::TabLayout::Horizontal;
         app::new_tab(&mut state, &mut Tx::default());
 
         dispatch(&mut state, Shortcut::Close, &mut Tx::default());
@@ -1142,7 +1142,7 @@ mod tests {
 
     #[test]
     fn sleep_tab_ignores_key_repeat() {
-        use elaris_ui::{Env, Runtime};
+        use antheos_ui::{Env, Runtime};
 
         let mut state = AppState::new(Some("example.com"));
         let (engine, fake) = crate::engine::Engine::fake();
@@ -1201,10 +1201,10 @@ mod tests {
 
     #[test]
     fn holding_close_does_not_confirm_its_own_prompt() {
-        use elaris_ui::{Env, Runtime};
+        use antheos_ui::{Env, Runtime};
 
         let mut state = AppState::new(Some("example.com"));
-        state.settings.pinned_close = elaris_core::settings::PinnedClose::Close;
+        state.settings.pinned_close = antheos_core::settings::PinnedClose::Close;
         let pinned = state.browser.active_tab().unwrap().id();
         state
             .browser
@@ -1247,7 +1247,7 @@ mod tests {
 
     #[test]
     fn holding_close_for_good_closes_one_tab() {
-        use elaris_ui::{Env, Runtime};
+        use antheos_ui::{Env, Runtime};
 
         let mut state = AppState::new(Some("example.com"));
         let pinned = state.browser.active_tab().unwrap().id();
@@ -1287,11 +1287,11 @@ mod tests {
 
     #[test]
     fn sleep_tab_without_a_change_keeps_omnibox_focus() {
-        use elaris_ui::{Env, Runtime};
+        use antheos_ui::{Env, Runtime};
 
         let mut state = AppState::new(Some("example.com"));
         // The toolbar keeps the address bar focusable, so a stray refocus would leave it.
-        state.settings.tab_layout = elaris_core::settings::TabLayout::Horizontal;
+        state.settings.tab_layout = antheos_core::settings::TabLayout::Horizontal;
         let (engine, fake) = crate::engine::Engine::fake();
         state.browser.connect(engine);
         let background = state.browser.open_tab("https://example.org/").unwrap();

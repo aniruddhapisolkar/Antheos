@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::tok::space;
-use elaris_ui::tok::type_;
-use elaris_ui::{Align, El, PointerPress, Side, el, icon, row, text};
+use antheos_ui::tok::space;
+use antheos_ui::tok::type_;
+use antheos_ui::{Align, El, PointerPress, Side, el, icon, row, text};
 
 use crate::app::{AppState, BookmarkEditorOrigin};
 use crate::shortcuts::Shortcut;
@@ -10,14 +10,14 @@ use crate::ui::components::controls;
 use crate::ui::components::menu::{Menu, MenuItem, layout_presets};
 use crate::ui::icons;
 use crate::ui::theme::{self, Theme};
-use elaris_core::bookmarks::{Bookmark, BookmarkId, Bookmarks};
+use antheos_core::bookmarks::{Bookmark, BookmarkId, Bookmarks};
 
 use super::{
     bar_shown, bar_toggle,
     editor::{self, EDITOR_TITLE},
 };
 
-fn glyph(glyph: &'static elaris_ui::Icon, theme: &Theme) -> El {
+fn glyph(glyph: &'static antheos_ui::Icon, theme: &Theme) -> El {
     icon(glyph, theme::ICON).color(theme.icon).a11y_hidden()
 }
 

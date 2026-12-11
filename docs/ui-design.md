@@ -5,16 +5,16 @@ floating surfaces provide stable backgrounds for text. Hover and press use restr
 overlays. Dragged tabs and keyboard selection use dedicated fills. Keep focus, selection and
 control boundaries distinct from decorative dividers and shadows.
 
-Build Elaris UI Kit palettes through `Theme::kit`, using the Settings group or floating panel as the
-seed surface. Elaris UI Kit derives elevations and control geometry. Elaris supplies foregrounds for
+Build Antheos UI Kit palettes through `Theme::kit`, using the Settings group or floating panel as the
+seed surface. Antheos UI Kit derives elevations and control geometry. Antheos supplies foregrounds for
 menu labels, shortcuts and icons, plus the focus and interaction colours.
 
-Use the shared native page title for full pages and Elaris UI's body and label styles for common copy.
-Reuse Elaris UI spacing and radius tokens and Elaris's existing field, row and icon button dimensions.
+Use the shared native page title for full pages and Antheos UI's body and label styles for common copy.
+Reuse Antheos UI spacing and radius tokens and Antheos's existing field, row and icon button dimensions.
 Keep pointer-tracked geometry direct, spring surrounding layout, and respect system reduced
 motion when revealing overlays or toolbars. The two theme tests use the [WCAG 2.2 contrast
 criteria](https://www.w3.org/TR/WCAG22/#contrast-minimum) as a baseline. They model linear
-source-over on stable backgrounds and include the surfaces Elaris UI Kit derives.
+source-over on stable backgrounds and include the surfaces Antheos UI Kit derives.
 
 ## Tab layout
 
@@ -47,7 +47,7 @@ Gridline review, 21 November 2026:
 
 The Downloads empty state was 4 pt left of the popover title. Its content container now supplies the
 missing inset; active rows use the same container inset. The live macOS review covered the default
-sidebar, Settings, and the empty Downloads popover. The Elaris UI UI is native, so the web-only gridline
+sidebar, Settings, and the empty Downloads popover. The Antheos UI UI is native, so the web-only gridline
 probe cannot measure it; narrow-window layouts, populated downloads, history, menus, and other
 overlays were not reached in this pass.
 
@@ -60,10 +60,10 @@ picker. Drag the vertical divider to adjust the width of the first column.
 
 ## Repeatable graphical check
 
-Set `ELARIS_DATA_DIR` to a new absolute temporary directory before launching a bridge-enabled
+Set `ANTHEOS_DATA_DIR` to a new absolute temporary directory before launching a bridge-enabled
 build. Put the download destination inside it and keep any explicit Ladybird profile override
 inside it as well. Use the local `bridge/tests/smoke.html` fixture for Find and favicon checks.
-Open Settings and an unknown `elaris://` page. Add a pinned tab and two Favourites, then reopen
+Open Settings and an unknown `antheos://` page. Add a pinned tab and two Favourites, then reopen
 the browser to verify their order. Capture each surface in both forced appearances.
 
 | Surface | What to inspect | November 2026 review |
@@ -71,12 +71,12 @@ the browser to verify their order. Capture each surface in both forced appearanc
 | Sidebar, tabs, Favourites and pinned tabs | Current and inactive labels, favicon, fallback icon, close, drag across sections, resize and collapse | Both themes on macOS Retina. Light cross-section drag and resize observed. |
 | Omnibox | Empty and populated, text selection, current result, footer and focus return | Populated and selected text inspected in both themes. Creation and submission verified. |
 | Find | Placeholder, disabled arrows, no matches, matches and selection | No-match and three-match light states, three-match dark state on the local page. |
-| Quick Tab Switcher | Selected row, URL, wrapping, long list and modifier release | Both themes in Elaris UI screenshots at 800×560. Native Control+Tab commit observed. |
+| Quick Tab Switcher | Selected row, URL, wrapping, long list and modifier release | Both themes in Antheos UI screenshots at 800×560. Native Control+Tab commit observed. |
 | Settings and menus | Descriptions, selection, picker, keyboard focus and disabled rows | Both themes, including tab context menus. Light picker and narrower Settings layout inspected. Linux ARM64 Settings also reviewed in offscreen Mesa renders in both themes. |
 | Downloads | Empty, active, completed and failed rows | Empty popover in both themes. macOS C++ download smoke covers transfer behaviour. |
 | Native pages | Settings and unknown route, expanded and collapsed sidebar | Both themes, with collapsed layout inspected in dark mode. |
 
-For the switcher's fleeting preview, use a restored session and Elaris UI's CLI renderer. Replay the
+For the switcher's fleeting preview, use a restored session and Antheos UI's CLI renderer. Replay the
 following script with `--script FILE --at 0.6 --size 800x560 --scale 1 --theme light --snap light.png`. Repeat with
 `--theme dark`. Use `--tree` when checking that selected rows remain visible. Compare the
 screenshots visually because text rasterization varies by display and platform.
@@ -93,7 +93,7 @@ Still to verify visually are live OS appearance changes, system reduced motion, 
 navigation, tooltips and loading indicators across both themes, active download rows, and Linux
 native windows. Headless tests cover reduced-motion omnibox and switcher behaviour. History
 queries and search selection are covered by tests. The final close/quit check left a valid
-session with the closed test page absent and no temporary session files. Elaris UI reported a 12 ms
+session with the closed test page absent and no temporary session files. Antheos UI reported a 12 ms
 main-thread wait during that quit. The wait is limited to close and quit hooks.
 
 Linux ARM64 passed formatting, locked metadata, check, Clippy and the default tests in Docker.
@@ -102,16 +102,16 @@ ABI, so the feature-enabled tests need a fresh bridge build to link and run.
 
 ## Performance observations
 
-The macOS debug review used `ELARIS_PERF=1` on a restored 24-tab fixture. Recorded frame-interval
+The macOS debug review used `ANTHEOS_PERF=1` on a restored 24-tab fixture. Recorded frame-interval
 medians were about 17 ms across most interaction windows. Some windows included idle gaps and
 occasional long intervals, so the log cannot establish continuous 60 Hz motion or a performance
-improvement. One idle process observation showed 0.0% CPU after 27 seconds. The Elaris UI switcher
+improvement. One idle process observation showed 0.0% CPU after 27 seconds. The Antheos UI switcher
 replay reported p95 CPU frame times of 6.1 ms in light and 4.9 ms in dark over 37 frames each.
 Those are offscreen observations without a before/after comparison.
 
 ## Tab hover preview verification
 
-Headless Elaris UI tests cover the hover and dismissal delays, switching between tab sections,
+Headless Antheos UI tests cover the hover and dismissal delays, switching between tab sections,
 native fallback, closing and dragging tabs, Split View focus, sidebar and window resizing,
 and reduced motion. The headless Ladybird runtime smoke test checks that both visible views
 supply independent thumbnails, a hidden view supplies none, and navigation produces a fresh
@@ -126,7 +126,7 @@ native windows remain unverified.
 
 Each page has one route and one renderer:
 
-1. Add the slug and tab title to `internal_pages!` in `crates/elaris-core/src/internal.rs`.
+1. Add the slug and tab title to `internal_pages!` in `crates/antheos-core/src/internal.rs`.
 2. Add a module under `src/ui/internal/` with `fn view(cx: &mut PageContext) -> PageLayout`.
 3. Register it in `page` in `src/ui/internal/mod.rs`. The match is exhaustive, so a route
    without a renderer does not compile. List any `PageAction`s the page offers there too.
@@ -135,7 +135,7 @@ Right-clicking an internal page opens a native context menu (`src/ui/internal/me
 Forward when available, the page's actions, Copy Page Address, and links to the other internal
 pages. It shares the web page menu's key, hover highlight and dismissal.
 
-`PageContext` carries the app state, theme, a Elaris UI Kit palette for the grouped surface, the
+`PageContext` carries the app state, theme, a Antheos UI Kit palette for the grouped surface, the
 overlay list for dialogs and pickers, reduced motion and the compact flag. `PageLayout::new`
 takes a stable scroll key, an icon and the content; `.toolbar(..)` pins controls under the title
 and `.nav(..)` adds category navigation. Navigation sits in a sticky column beside the content
@@ -165,7 +165,7 @@ one module per category under `src/ui/internal/settings/`; add a category by lis
 
 `src/ui/components/animated_icon.rs` holds icons that play a motion glyph while hovered. Each `AnimatedIcon`
 pairs a static rest glyph with a motion glyph whose SMIL `<animate>`/`<animateTransform>` elements
-Elaris UI plays on mount. To adopt one:
+Antheos UI plays on mount. To adopt one:
 
 1. Add a `static` motion `Icon` with `currentColor` shapes and a `<g>` of animations, keeping the
    rest pose at `t = 0` and at the end. Check it classifies as `AnimatedMono`; the module's test
@@ -175,8 +175,8 @@ Elaris UI plays on mount. To adopt one:
    when it already has a shared highlight), and draw `animated_icon::glyph(state, &NAME, key, ..)`.
 
 Hover swaps the glyph under a new key, so the motion mounts afresh and replays on each hover.
-Reduced motion keeps the rest glyph. Elaris UI's SMIL subset is bounded (see
-`elaris-ui-text/src/icon/anim/parse.rs`), and multi-colour icons stay static. Lucide-animated (MIT) is
+Reduced motion keeps the rest glyph. Antheos UI's SMIL subset is bounded (see
+`antheos-ui-text/src/icon/anim/parse.rs`), and multi-colour icons stay static. Lucide-animated (MIT) is
 a Motion-based React library and Hugeicons' animated sets are third-party, so port their motion
 to SMIL by hand and check each source's licence before copying artwork.
 
@@ -192,7 +192,7 @@ the side that fits, or the side with more room when the menu must scroll. Reduce
 the movement and stagger.
 
 On macOS the tab, bookmarks bar, web page and internal page context menus are the system's own
-`NSMenu`, through Elaris UI's `Tx::popup_menu`. A menu opts in with `.native()` and keeps one builder: the
+`NSMenu`, through Antheos UI's `Tx::popup_menu`. A menu opts in with `.native()` and keeps one builder: the
 rows become native items, the page header's Back, Forward and Reload become rows, group labels
 become disabled rows, and icons and shortcut hints are left out. Dismissing it runs `on_close`.
 Tests and the `linux-ui` preview keep the in-window panel described here, as do Linux and the

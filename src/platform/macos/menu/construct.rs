@@ -156,11 +156,11 @@ fn target_object(target: &ProtocolObject<dyn NSMenuDelegate>) -> &AnyObject {
 
 fn native_selector(title: &str) -> Sel {
     match title {
-        "About Elaris" => sel!(orderFrontStandardAboutPanel:),
-        "Hide Elaris" => sel!(hide:),
+        "About Antheos" => sel!(orderFrontStandardAboutPanel:),
+        "Hide Antheos" => sel!(hide:),
         "Hide Others" => sel!(hideOtherApplications:),
         "Show All" => sel!(unhideAllApplications:),
-        "Quit Elaris" => sel!(terminate:),
+        "Quit Antheos" => sel!(terminate:),
         "Undo" => sel!(undo:),
         "Redo" => sel!(redo:),
         "Cut" => sel!(cut:),
@@ -175,27 +175,27 @@ fn native_selector(title: &str) -> Sel {
     }
 }
 
-/// Installs Elaris's native menu bar on the AppKit main thread.
-pub(crate) fn install(app: elaris_ui::AppHandle<AppState>) {
+/// Installs Antheos's native menu bar on the AppKit main thread.
+pub(crate) fn install(app: antheos_ui::AppHandle<AppState>) {
     let _ = app;
-    elaris_ui::set_quit_guard(quit_guard);
+    antheos_ui::set_quit_guard(quit_guard);
     let mtm = MainThreadMarker::new().expect("AppKit menus install on the main thread");
     let application = NSApplication::sharedApplication(mtm);
     let target: Retained<ProtocolObject<dyn NSMenuDelegate>> =
         unsafe { msg_send_id![menu_target_class(), new] };
     let mut items = Vec::new();
     let app_menu = menu(
-        "Elaris",
+        "Antheos",
         &[
-            native("About Elaris", "", false),
+            native("About Antheos", "", false),
             separator(),
             shortcut_item("Settings…", Shortcut::OpenSettings),
             separator(),
-            native("Hide Elaris", "h", false),
+            native("Hide Antheos", "h", false),
             native_option("Hide Others", "h"),
             native("Show All", "", false),
             separator(),
-            native("Quit Elaris", "q", false),
+            native("Quit Antheos", "q", false),
         ],
         mtm,
         &target,
@@ -336,7 +336,7 @@ pub(crate) fn install(app: elaris_ui::AppHandle<AppState>) {
     let root_menu =
         unsafe { NSMenu::initWithTitle(mtm.alloc::<NSMenu>(), &NSString::from_str("")) };
     for (name, submenu) in [
-        ("Elaris", app_menu),
+        ("Antheos", app_menu),
         ("File", file),
         ("Edit", edit),
         ("View", view),

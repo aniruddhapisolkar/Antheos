@@ -1,6 +1,6 @@
 # Multi-window browser state
 
-Each native browser window is a separate Elaris UI `AppState` with its own `Browser`, tabs, active tab,
+Each native browser window is a separate Antheos UI `AppState` with its own `Browser`, tabs, active tab,
 sidebar, focus, menus and popovers. Runtime window keys and tab IDs are unique for the process.
 Ladybird remains process-wide: windows send commands through cloned handles to the one engine
 thread, and engine updates are routed by tab ID. Closing a tab removes its ID from the live set so
@@ -23,11 +23,11 @@ stays open (see [Private browsing](private-browsing.md)).
 ## Mini windows
 
 A mini window is an `AppState` flagged `mini`: one page under a slim header (navigation, the
-site, and Open in Elaris) with no sidebar, omnibox or tab transfer. It is never part of the saved
+site, and Open in Antheos) with no sidebar, omnibox or tab transfer. It is never part of the saved
 session or window count, and closes with its last page.
 
-- **Links from other apps.** Every window installs Elaris UI's `on_open_url` hook. A plain `http` or
-  `https` link opens a mini window; anything else is dropped. Elaris UI delivers the link on macOS
+- **Links from other apps.** Every window installs Antheos UI's `on_open_url` hook. A plain `http` or
+  `https` link opens a mini window; anything else is dropped. Antheos UI delivers the link on macOS
   (the get-URL Apple event). On Linux a link launches a new process, which opens its
   page in a full window as before.
 - **Popups.** `window.open` popups no longer become tabs. The opener's browser reports the pending
@@ -48,11 +48,11 @@ session or window count, and closes with its last page.
   window stays on its own page.
 - Open the site controls popover and native File menu in each window; close one window and repeat
   in the remaining window.
-- For the relaunch checks below, set Settings → General → **When Elaris opens** to **Restore
+- For the relaunch checks below, set Settings → General → **When Antheos opens** to **Restore
   previous session** (the default). With **Open a blank window**, only persistent sidebar
   tabs (Favourites and Pinned) come back.
 - Close the final window while it still has tabs, then quit and launch again: that window's tabs
-  should restore. On macOS also activate Elaris from the Dock, open a new window with a page, then
+  should restore. On macOS also activate Antheos from the Dock, open a new window with a page, then
   quit with Cmd+Q: only the new window should restore.
 - Close a final window that has no tabs, or only the automatic blank tab, then quit and launch
   again: it restores nothing new and keeps any earlier last-closed window.

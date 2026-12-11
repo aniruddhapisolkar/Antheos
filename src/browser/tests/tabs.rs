@@ -3,8 +3,8 @@
 use super::*;
 use crate::engine::{TabUpdate, Update};
 use crate::tab::TabSection;
-use elaris::ladybird::{MouseEvent, MouseKind, PinchEvent};
-use elaris_ui::{GesturePhase, Key as RuneKey, KeyEvent, MagnifyEvent, Mods, PointerButton};
+use antheos::ladybird::{MouseEvent, MouseKind, PinchEvent};
+use antheos_ui::{GesturePhase, Key as RuneKey, KeyEvent, MagnifyEvent, Mods, PointerButton};
 
 #[test]
 fn closing_the_active_tab_activates_its_neighbour() {
@@ -80,7 +80,7 @@ fn input_goes_only_to_the_active_tab_in_device_pixels() {
 
 #[test]
 fn mouse_side_buttons_reach_the_page_for_ladybird_to_traverse() {
-    use elaris::ladybird::button;
+    use antheos::ladybird::button;
 
     let (mut browser, fake) = ready();
     let tab = browser.open_tab("example.com").unwrap();
@@ -316,11 +316,11 @@ fn a_menu_link_from_a_page_outside_the_split_starts_a_split_of_its_own() {
 fn a_menu_link_never_opens_a_native_page_in_split_view() {
     let (mut browser, fake) = ready();
     let page = browser.open_tab("a.example").unwrap();
-    let settings = browser.open_tab("elaris://settings").unwrap();
+    let settings = browser.open_tab("antheos://settings").unwrap();
     sent(&fake);
 
     assert_eq!(
-        browser.split_context_link(page, "elaris://settings".into(), 6),
+        browser.split_context_link(page, "antheos://settings".into(), 6),
         None
     );
     assert_eq!(

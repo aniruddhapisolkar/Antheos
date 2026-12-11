@@ -74,10 +74,10 @@ def capture_workload(binary, raw, workload, count, idle_seconds):
         fresh = Path(directory) / "capture.json"
         env = os.environ.copy()
         env.update(
-            ELARIS_NATIVE_BENCH_WORKLOAD=workload,
-            ELARIS_NATIVE_BENCH_COUNT=str(count),
-            ELARIS_NATIVE_BENCH_AUTOMATED="1",
-            ELARIS_NATIVE_BENCH_IDLE_SECONDS=str(idle_seconds),
+            ANTHEOS_NATIVE_BENCH_WORKLOAD=workload,
+            ANTHEOS_NATIVE_BENCH_COUNT=str(count),
+            ANTHEOS_NATIVE_BENCH_AUTOMATED="1",
+            ANTHEOS_NATIVE_BENCH_IDLE_SECONDS=str(idle_seconds),
             RUNE_PERF_CAPTURE=str(fresh),
         )
         proc = subprocess.Popen([str(binary)], cwd=ROOT, env=env)
@@ -110,7 +110,7 @@ def main(argv=None):
     workloads = args.workloads or list(WORKLOADS)
     args.output = args.output.resolve()
     args.output.mkdir(parents=True, exist_ok=True)
-    build = subprocess.run(["cargo", "build", "--locked", "--release", "-p", "elaris-ui", "--example", "native_integration_bench", "--features", "frame-profile"], cwd=ROOT)
+    build = subprocess.run(["cargo", "build", "--locked", "--release", "-p", "antheos-ui", "--example", "native_integration_bench", "--features", "frame-profile"], cwd=ROOT)
     if build.returncode:
         return build.returncode
     binary = ROOT / "target/release/examples/native_integration_bench"
@@ -168,7 +168,7 @@ def main(argv=None):
             except (subprocess.CalledProcessError, json.JSONDecodeError, OSError, ValueError) as exc:
                 normalized.unlink(missing_ok=True)
                 failures.append(f"{stem}: normalization failed: {exc}")
-    report = {"count": args.count, "requested_runs": args.runs, "successful_runs": len(captures), "failed_runs": len(failures), "git_revision": revision(), "display_refresh_hz": args.refresh_hz, "process_samples": process_samples, "results": aggregate(captures), "failures": failures, "limitations": ["CPU/GPU frame timings measure Elaris renderer work; AppKit, Metal driver, and WindowServer compositing costs are not isolated", "GPU/pass timing and presentation values depend on backend instrumentation", "native object lifecycle counts require host-side Instruments validation"]}
+    report = {"count": args.count, "requested_runs": args.runs, "successful_runs": len(captures), "failed_runs": len(failures), "git_revision": revision(), "display_refresh_hz": args.refresh_hz, "process_samples": process_samples, "results": aggregate(captures), "failures": failures, "limitations": ["CPU/GPU frame timings measure Antheos renderer work; AppKit, Metal driver, and WindowServer compositing costs are not isolated", "GPU/pass timing and presentation values depend on backend instrumentation", "native object lifecycle counts require host-side Instruments validation"]}
     (args.output / "summary.json").write_text(json.dumps(report, indent=2)+"\n")
     lines = ["# Native integration benchmark", "", f"Revision: `{report['git_revision']}` · controls: {args.count} · display refresh: {args.refresh_hz or 'unavailable'} Hz", f"Runs: {len(captures)} successful, {len(failures)} failed", ""]
     for name, result in report["results"].items():
@@ -178,9 +178,9 @@ def main(argv=None):
         workload = captures[name]["metadata"]["benchmark"]["workload"]
         process = report["process_samples"][name]
         run_stats = report["results"].get("_run_to_run", {}).get(workload, {})
-        lines += [f"## {name}", "", f"Configuration: {args.count} controls; revision `{revision()}`.", f"Idle: process CPU {process.get('idle_cpu_percent_mean', 'unavailable')}%; RSS p95 {process.get('idle_rss_kib_p95', 'unavailable')} KiB; rendered frames {idle['frame_count']}; invalidations {idle['invalidation_requests']}.", f"Active Elaris renderer: CPU p50 {active['cpu_frame_ms_p50']} ms, p95 {active['cpu_frame_ms_p95']} ms, p99 {active['cpu_frame_ms_p99']} ms; GPU render pass p50 {active['gpu_render_pass_ms_p50']} ms; presentation interval p50 {active['presentation_interval_ms_p50']} ms.", f"Run variability: active p50 mean {run_stats.get('active_p50_mean_ms', 'unavailable')} ms, standard deviation {run_stats.get('active_p50_stdev_ms', 'unavailable')} ms.", ""]
+        lines += [f"## {name}", "", f"Configuration: {args.count} controls; revision `{revision()}`.", f"Idle: process CPU {process.get('idle_cpu_percent_mean', 'unavailable')}%; RSS p95 {process.get('idle_rss_kib_p95', 'unavailable')} KiB; rendered frames {idle['frame_count']}; invalidations {idle['invalidation_requests']}.", f"Active Antheos renderer: CPU p50 {active['cpu_frame_ms_p50']} ms, p95 {active['cpu_frame_ms_p95']} ms, p99 {active['cpu_frame_ms_p99']} ms; GPU render pass p50 {active['gpu_render_pass_ms_p50']} ms; presentation interval p50 {active['presentation_interval_ms_p50']} ms.", f"Run variability: active p50 mean {run_stats.get('active_p50_mean_ms', 'unavailable')} ms, standard deviation {run_stats.get('active_p50_stdev_ms', 'unavailable')} ms.", ""]
     if failures: lines += ["Failures:"] + [f"- {failure}" for failure in failures]
-    lines += ["Limitations: Elaris CPU/GPU render timings do not include AppKit, Metal driver, or WindowServer compositing costs. Unsupported GPU and presentation metrics remain unavailable."]
+    lines += ["Limitations: Antheos CPU/GPU render timings do not include AppKit, Metal driver, or WindowServer compositing costs. Unsupported GPU and presentation metrics remain unavailable."]
     (args.output / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Results: {args.output}\nCompleted {len(captures)} runs; failures {len(failures)}")
     return 1 if failures else 0

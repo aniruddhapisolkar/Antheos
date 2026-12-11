@@ -1,6 +1,6 @@
 # Automatic update publication
 
-Elaris uses GitHub Releases for immutable application artifacts and GitHub Pages for small,
+Antheos uses GitHub Releases for immutable application artifacts and GitHub Pages for small,
 cryptographically signed update metadata. Production updates are disabled during private alpha.
 No production key or feed is configured by this change.
 
@@ -8,10 +8,10 @@ No production key or feed is configured by this change.
 
 | Installation | Metadata URL | Artifact source |
 | --- | --- | --- |
-| macOS Apple Silicon beta | `https://elarisbrowser.github.io/elaris/updates/macos/arm64/beta/appcast.xml` | Versioned GitHub Release DMG |
-| macOS Apple Silicon stable | `https://elarisbrowser.github.io/elaris/updates/macos/arm64/stable/appcast.xml` | Versioned GitHub Release DMG |
-| Linux x86_64 beta/stable | `https://elarisbrowser.github.io/elaris/updates/linux/{beta,stable}/x86_64/` | Versioned GitHub Release AppImage |
-| Linux ARM64 beta/stable | `https://elarisbrowser.github.io/elaris/updates/linux/{beta,stable}/aarch64/` | Versioned GitHub Release AppImage |
+| macOS Apple Silicon beta | `https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/beta/appcast.xml` | Versioned GitHub Release DMG |
+| macOS Apple Silicon stable | `https://aniruddhapisolkar.github.io/Antheos/updates/macos/arm64/stable/appcast.xml` | Versioned GitHub Release DMG |
+| Linux x86_64 beta/stable | `https://aniruddhapisolkar.github.io/Antheos/updates/linux/{beta,stable}/x86_64/` | Versioned GitHub Release AppImage |
+| Linux ARM64 beta/stable | `https://aniruddhapisolkar.github.io/Antheos/updates/linux/{beta,stable}/aarch64/` | Versioned GitHub Release AppImage |
 
 Private alpha builds do not embed production update configuration, run automatic update
 checks, display nonfunctional update actions, or publish metadata. Existing local preview and
@@ -21,7 +21,7 @@ stable feed. No installed alpha is migrated to beta, and stable clients do not r
 
 Linux TUF metadata authenticates target names, semantic versions, channels, architecture,
 lengths, hashes, and role versions. The signed target name maps to an exact URL of the form
-`https://github.com/elarisbrowser/elaris/releases/download/vVERSION/ASSET`. The client does
+`https://github.com/aniruddhapisolkar/Antheos/releases/download/vVERSION/ASSET`. The client does
 not use GitHub's mutable `latest` URL or the release API for trust. It follows only the HTTPS
 redirect to `release-assets.githubusercontent.com`. Sparkle verifies the signed appcast,
 Ed25519 artifact signature, Developer ID identity, and notarized DMG. The publisher derives the
@@ -37,27 +37,12 @@ failed build or validation does not deploy; a failed Pages deployment leaves the
 deployed site available. Configure repository Pages to use **GitHub Actions** and initialize
 the metadata branch before enabling production updates.
 
-## Public downloads website
-
-The [landing repository](https://github.com/elarisbrowser/landing) builds its downloads page
-from the public, immutable GitHub Releases catalogue. It links directly to versioned assets;
-the website does not store installers or decide what an installed application trusts. The
-signed updater feeds above are independent of the website.
-
-For a prompt rebuild after publication, set a fine-grained token scoped to the landing
-repository (Contents: write) as the browser repository secret `LANDING_DISPATCH_TOKEN`.
-Set `DEPLOY_HOOK_URL` in the landing repository to its hosting provider's deploy hook.
-The browser workflow verifies that a published beta or stable release is immutable before
-sending `release-published` to the landing workflow. If no dispatch token is configured,
-use the landing repository's manual rebuild or daily schedule; neither configuration
-publishes an alpha build or enables signed updates.
-
 ## Merge and activation gates
 
 The updater and publication tooling can be merged while public updates are disabled. Merging
 requires passing CI, the disposable-key publication suite, code review, and the normal PR
 checks; it does not require production keys, GitHub Pages setup, or release publication. Keep
-`ELARIS_ENABLE_PUBLIC_UPDATES` unset and do not add production feed configuration during
+`ANTHEOS_ENABLE_PUBLIC_UPDATES` unset and do not add production feed configuration during
 private alpha.
 
 Public beta activation is a separate owner decision. Before enabling it, validate the exact
@@ -65,7 +50,7 @@ signed/notarized DMG and real Type 2 AppImage install/relaunch flows on native x
 Linux; generate and back up production Sparkle and TUF keys; configure protected signing
 environments and public trust roots; initialize and protect the `update-metadata` branch;
 enable immutable GitHub Releases and Pages; confirm all official architecture artifacts are
-available; then set `ELARIS_ENABLE_PUBLIC_UPDATES=approved`. This enables future beta/stable
+available; then set `ANTHEOS_ENABLE_PUBLIC_UPDATES=approved`. This enables future beta/stable
 builds and publication workflows; it does not migrate alpha installations or publish an
 existing release.
 
@@ -108,26 +93,26 @@ On a trusted Mac with the pinned Sparkle SDK, generate separate beta and stable 
 commands generate private keys, so only run them after approval and back up the exports.
 
 ```sh
-work=$(mktemp -d "${TMPDIR:-/tmp}/elaris-sparkle-keys.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/antheos-sparkle-keys.XXXXXX")
 python3 packaging/macos/sparkle.py fetch "$work/sdk"
 for channel in beta stable; do
-  "$work/sdk/bin/generate_keys" --account "elaris-$channel"
-  "$work/sdk/bin/generate_keys" --account "elaris-$channel" -p
+  "$work/sdk/bin/generate_keys" --account "antheos-$channel"
+  "$work/sdk/bin/generate_keys" --account "antheos-$channel" -p
   umask 077
-  "$work/sdk/bin/generate_keys" --account "elaris-$channel" -x "$work/$channel-private-key"
+  "$work/sdk/bin/generate_keys" --account "antheos-$channel" -x "$work/$channel-private-key"
 done
 ```
 
 Store the printed public values as repository variables:
 
-- `ELARIS_SPARKLE_BETA_PUBLIC_KEY`
-- `ELARIS_SPARKLE_STABLE_PUBLIC_KEY`
+- `ANTHEOS_SPARKLE_BETA_PUBLIC_KEY`
+- `ANTHEOS_SPARKLE_STABLE_PUBLIC_KEY`
 
 Use `gh secret set` from a trusted terminal for the protected environment secrets:
 
 ```sh
-gh secret set ELARIS_SPARKLE_BETA_PRIVATE_KEY --env update-publication-macos < "$work/beta-private-key"
-gh secret set ELARIS_SPARKLE_STABLE_PRIVATE_KEY --env update-publication-macos < "$work/stable-private-key"
+gh secret set ANTHEOS_SPARKLE_BETA_PRIVATE_KEY --env update-publication-macos < "$work/beta-private-key"
+gh secret set ANTHEOS_SPARKLE_STABLE_PRIVATE_KEY --env update-publication-macos < "$work/stable-private-key"
 ```
 
 Keep the beta/stable public keys available to the trusted builds. The private keys only sign
@@ -140,7 +125,7 @@ Create separate roots and online role keys for each architecture and channel. Ke
 secrets used to sign target, snapshot, and timestamp metadata.
 
 ```sh
-work=$(mktemp -d "${TMPDIR:-/tmp}/elaris-tuf-keys.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/antheos-tuf-keys.XXXXXX")
 python3 -m venv "$work/venv"
 "$work/venv/bin/pip" install 'tuf==6.0.0' 'securesystemslib[crypto]==1.3.1' 'cryptography==51.0.1'
 for arch in x86_64 aarch64; do
@@ -155,19 +140,19 @@ Set the public roots as repository variables and load the three online signing k
 the publication and refresh environments. This loop handles all four architecture/channel
 repositories after the environments have been created:
 
-- `ELARIS_TUF_X86_64_BETA_ROOT`
-- `ELARIS_TUF_X86_64_STABLE_ROOT`
-- `ELARIS_TUF_AARCH64_BETA_ROOT`
-- `ELARIS_TUF_AARCH64_STABLE_ROOT`
+- `ANTHEOS_TUF_X86_64_BETA_ROOT`
+- `ANTHEOS_TUF_X86_64_STABLE_ROOT`
+- `ANTHEOS_TUF_AARCH64_BETA_ROOT`
+- `ANTHEOS_TUF_AARCH64_STABLE_ROOT`
 
 For each architecture, create two environments: `update-publication-linux-x86_64` and
 `update-refresh-linux-x86_64`, then the equivalent `aarch64` environments. In each
 architecture's environments, use these channel-specific secret names:
 
-- `ELARIS_TUF_BETA_TARGETS_PEM`, `ELARIS_TUF_BETA_SNAPSHOT_PEM`,
-  `ELARIS_TUF_BETA_TIMESTAMP_PEM`
-- `ELARIS_TUF_STABLE_TARGETS_PEM`, `ELARIS_TUF_STABLE_SNAPSHOT_PEM`,
-  `ELARIS_TUF_STABLE_TIMESTAMP_PEM`
+- `ANTHEOS_TUF_BETA_TARGETS_PEM`, `ANTHEOS_TUF_BETA_SNAPSHOT_PEM`,
+  `ANTHEOS_TUF_BETA_TIMESTAMP_PEM`
+- `ANTHEOS_TUF_STABLE_TARGETS_PEM`, `ANTHEOS_TUF_STABLE_SNAPSHOT_PEM`,
+  `ANTHEOS_TUF_STABLE_TIMESTAMP_PEM`
 
 Run this from the trusted clone and key directory. The private keys are read from files and
 sent directly on standard input to GitHub CLI:
@@ -178,12 +163,12 @@ for arch in x86_64 aarch64; do
   for channel in beta stable; do
     channel_upper=$(printf '%s' "$channel" | tr '[:lower:]' '[:upper:]')
     key_dir="$work/$arch-$channel"
-    gh variable set "ELARIS_TUF_${arch_upper}_${channel_upper}_ROOT" \
+    gh variable set "ANTHEOS_TUF_${arch_upper}_${channel_upper}_ROOT" \
       --body "$(cat "$key_dir/root.json")"
     for environment in "update-publication-linux-$arch" "update-refresh-linux-$arch"; do
-      gh secret set "ELARIS_TUF_${channel_upper}_TARGETS_PEM" --env "$environment" < "$key_dir/targets.pem"
-      gh secret set "ELARIS_TUF_${channel_upper}_SNAPSHOT_PEM" --env "$environment" < "$key_dir/snapshot.pem"
-      gh secret set "ELARIS_TUF_${channel_upper}_TIMESTAMP_PEM" --env "$environment" < "$key_dir/timestamp.pem"
+      gh secret set "ANTHEOS_TUF_${channel_upper}_TARGETS_PEM" --env "$environment" < "$key_dir/targets.pem"
+      gh secret set "ANTHEOS_TUF_${channel_upper}_SNAPSHOT_PEM" --env "$environment" < "$key_dir/snapshot.pem"
+      gh secret set "ANTHEOS_TUF_${channel_upper}_TIMESTAMP_PEM" --env "$environment" < "$key_dir/timestamp.pem"
     done
   done
 done
@@ -201,7 +186,7 @@ Set the single repository variable below only after the protected environments, 
 keys, Pages branch, immutable release policy, and exact platform artifacts are ready:
 
 ```sh
-gh variable set ELARIS_ENABLE_PUBLIC_UPDATES --body approved
+gh variable set ANTHEOS_ENABLE_PUBLIC_UPDATES --body approved
 ```
 
 This opt-in enables signed metadata configuration in future beta/stable builds and permits
@@ -223,7 +208,7 @@ same notarized DMG separately for beta and stable appcasts. The workflows publis
 tree only after both Linux architecture jobs and the macOS validation have succeeded.
 
 The scheduled workflow refreshes Linux timestamp/snapshot metadata every eight hours without
-building Elaris or Ladybird or changing target identities. It is disabled unless the explicit
+building Antheos or Ladybird or changing target identities. It is disabled unless the explicit
 opt-in is set. Expiration remains bounded by TUF metadata; monitor the scheduled Actions runs
 and keep the refresh role keys available. If refresh fails, existing metadata stays deployed
 but eventually expires and clients fail closed.
@@ -236,7 +221,7 @@ generations, and concurrent publisher rejection. It never contacts production Pa
 production keys.
 
 ```sh
-work=$(mktemp -d "${TMPDIR:-/tmp}/elaris-publication-test.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/antheos-publication-test.XXXXXX")
 python3 -m venv "$work/venv"
 "$work/venv/bin/pip" install 'tuf==6.0.0' 'securesystemslib[crypto]==1.3.1' 'cryptography==51.0.1'
 "$work/venv/bin/python" packaging/linux/test-publication.py
@@ -248,7 +233,7 @@ isolated Sparkle install/relaunch. Linux needs genuine Type 2 AppImage FUSE repl
 relaunch validation on native x86_64 and ARM64 hardware. Keep publication disabled until those
 checks pass.
 
-For emergency recovery, stop publication by unsetting `ELARIS_ENABLE_PUBLIC_UPDATES`; clients
+For emergency recovery, stop publication by unsetting `ANTHEOS_ENABLE_PUBLIC_UPDATES`; clients
 fail closed on invalid or expired metadata. Never roll metadata back or delete historical
 roots to recover. Restore the last known valid Pages snapshot or publish a newer signed
 generation with corrected metadata. If a signing key is compromised, use the TUF root role to

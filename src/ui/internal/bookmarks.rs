@@ -3,9 +3,9 @@
 //! The bookmarks page: the folder tree beside the open folder's bookmarks, a search over every
 //! link, and editing in a dialog.
 
-use elaris_ui::tok::{space, type_};
-use elaris_ui::{El, Key, col, icon, row, text, text_input};
-use elaris_ui_kit::{Button, ButtonVariant, Dialog};
+use antheos_ui::tok::{space, type_};
+use antheos_ui::{El, Key, col, icon, row, text, text_input};
+use antheos_ui_kit::{Button, ButtonVariant, Dialog};
 
 use crate::app::{AppState, BookmarkEditorOrigin};
 use crate::ui::components::controls;
@@ -13,7 +13,7 @@ use crate::ui::components::menu::{Menu, MenuItem};
 use crate::ui::icons;
 use crate::ui::theme::{self, Theme};
 use crate::ui::{BOOKMARKS_SCROLL, BOOKMARKS_SEARCH};
-use elaris_core::bookmarks::{Bookmark, BookmarkId, Bookmarks};
+use antheos_core::bookmarks::{Bookmark, BookmarkId, Bookmarks};
 
 use super::layout::PageLayout;
 use super::widgets;

@@ -4,7 +4,7 @@
 
 ## Checks
 
-- [ ] `./elaris check`
+- [ ] `./antheos check`
 
 ## Notes
 

@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use crate::ui::theme;
 

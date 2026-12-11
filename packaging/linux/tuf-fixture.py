@@ -14,7 +14,7 @@ import shutil
 from securesystemslib.signer import CryptoSigner
 from tuf.api.metadata import MetaFile, Metadata, Root, Snapshot, TargetFile, Targets, Timestamp
 
-NAME = re.compile(r"Elaris-(?P<version>\d+\.\d+\.\d+(?:-(?:alpha|beta)\.\d+)?)-linux-(?P<arch>x86_64|aarch64)\.AppImage")
+NAME = re.compile(r"Antheos-(?P<version>\d+\.\d+\.\d+(?:-(?:alpha|beta)\.\d+)?)-linux-(?P<arch>x86_64|aarch64)\.AppImage")
 
 
 def trust():
@@ -31,7 +31,7 @@ def trust():
 def prepare(destination: Path, artifact: Path, signing=None) -> None:
     match = NAME.fullmatch(artifact.name)
     if not match:
-        raise ValueError("Expected a versioned Elaris Linux AppImage")
+        raise ValueError("Expected a versioned Antheos Linux AppImage")
     version, arch = match["version"], match["arch"]
     channel = version.split("-")[1].split(".")[0] if "-" in version else "stable"
     with artifact.open("rb") as file:
@@ -101,35 +101,35 @@ def build_fixture(destination: Path, prefix: Path, appimagetool: Path, port: int
     signing = trust()
     root = destination / "trusted-root.json"
     root.write_bytes(signing[1])
-    with tempfile.TemporaryDirectory(prefix="elaris-appimage-fixture-") as work:
+    with tempfile.TemporaryDirectory(prefix="antheos-appimage-fixture-") as work:
         prefix_copy = Path(work) / "prefix"
         shutil.copytree(prefix, prefix_copy, symlinks=True)
         for version in ("0.1.0-alpha.5", "0.1.0-alpha.6"):
             env = dict(
-                os.environ, ELARIS_CHANNEL="alpha", ELARIS_LINUX_FIXTURE_VERSION=version,
-                ELARIS_LINUX_TUF_ROOT=str(root),
-                ELARIS_LINUX_TUF_REPOSITORY=f"http://127.0.0.1:{port}/",
+                os.environ, ANTHEOS_CHANNEL="alpha", ANTHEOS_LINUX_FIXTURE_VERSION=version,
+                ANTHEOS_LINUX_TUF_ROOT=str(root),
+                ANTHEOS_LINUX_TUF_REPOSITORY=f"http://127.0.0.1:{port}/",
                 CARGO_TARGET_DIR=str(source / "target"),
             )
             subprocess.run(["cargo", "build", "--locked", "--features", "linux-updates-test-feed"],
                            cwd=source, env=env, check=True)
-            binary = prefix_copy / "bin/elaris"
+            binary = prefix_copy / "bin/antheos"
             if binary.is_symlink():
                 binary.unlink()
-            shutil.copy2(source / "target/debug/elaris", binary)
-            output = (installed if version.endswith(".5") else destination) / f"Elaris-{version}-linux-{arch}.AppImage"
+            shutil.copy2(source / "target/debug/antheos", binary)
+            output = (installed if version.endswith(".5") else destination) / f"Antheos-{version}-linux-{arch}.AppImage"
             subprocess.run(["bash", source / "packaging/linux/make-appimage.sh",
                             prefix_copy, output, appimagetool], check=True)
     prepare(destination / "repository", output, signing)
     print(f"python3 -m http.server {port} --bind 127.0.0.1 --directory '{destination / 'repository'}'")
-    print(f"ELARIS_DATA_DIR='{destination / 'profile'}' '{installed / 'Elaris-0.1.0-alpha.5-linux-{arch}.AppImage'}'")
+    print(f"ANTHEOS_DATA_DIR='{destination / 'profile'}' '{installed / 'Antheos-0.1.0-alpha.5-linux-{arch}.AppImage'}'")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="new directory for the test repository")
     parser.add_argument("artifact", nargs="?", type=Path, help="existing Type 2 AppImage update target")
-    parser.add_argument("--prefix", type=Path, help="existing Elaris Linux prefix for a genuine two-version fixture")
+    parser.add_argument("--prefix", type=Path, help="existing Antheos Linux prefix for a genuine two-version fixture")
     parser.add_argument("--appimagetool", type=Path)
     parser.add_argument("--port", type=int, default=18765)
     args = parser.parse_args()

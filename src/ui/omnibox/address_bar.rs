@@ -9,8 +9,8 @@ use crate::app::{self, AppState};
 use crate::omnibox::Suggestion;
 use crate::ui::theme::{self, Theme};
 use crate::ui::{bookmarks, loading_bar, permission_prompt, sidebar, translate, viewport};
-use elaris_ui::tok::type_;
-use elaris_ui::{Cx, El, Spring, Transition, col, el, row, text};
+use antheos_ui::tok::type_;
+use antheos_ui::{Cx, El, Spring, Transition, col, el, row, text};
 
 /// Whether the toolbar field is currently the omnibox editor.
 pub(in crate::ui) fn editing(state: &AppState) -> bool {
@@ -83,7 +83,7 @@ fn launcher(bar: El, state: &AppState, theme: &Theme, reduced: bool, overlays: &
     let tab = state.browser.active_tab();
     let address = tab.and_then(crate::tab::Tab::display_address);
     let label = address
-        .map(elaris_core::address::compact_address)
+        .map(antheos_core::address::compact_address)
         .unwrap_or("Search or type a URL");
     let translate = translate::button(state, theme, overlays);
     let star = bookmarks::star(state, theme, overlays);

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a problem with Elaris
+about: Report a problem with Antheos
 labels: bug
 ---
 
@@ -21,4 +21,4 @@ labels: bug
 ## Environment
 
 - OS:
-- Elaris version or commit:
+- Antheos version or commit:

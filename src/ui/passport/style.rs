@@ -2,9 +2,9 @@
 
 //! The Passport card's colours and the motion of the light across it.
 
-use elaris_ui::{Color, Spring};
+use antheos_ui::{Color, Spring};
 
-use elaris_core::passport::Palette;
+use antheos_core::passport::Palette;
 
 /// The light on a hovered Passport following the pointer.
 pub(crate) const PASSPORT_LIGHT_MOTION: Spring = Spring::new(0.3, 0.0);
@@ -62,7 +62,8 @@ pub(crate) struct PassportStyle {
 }
 
 pub(crate) fn passport_style(palette: Palette) -> PassportStyle {
-    let color = |value: &str| elaris_ui::color::hex(value).expect("Passport colours are valid hex");
+    let color =
+        |value: &str| antheos_ui::color::hex(value).expect("Passport colours are valid hex");
     let (_, art, ink) = PASSPORT_PALETTES
         .iter()
         .find(|(candidate, ..)| *candidate == palette)

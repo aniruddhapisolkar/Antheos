@@ -1,5 +1,5 @@
-use elaris::ladybird::{Event, Ladybird};
-use elaris_core::downloads::{Status as DownloadStatus, Update as DownloadUpdate};
+use antheos::ladybird::{Event, Ladybird};
+use antheos_core::downloads::{Status as DownloadStatus, Update as DownloadUpdate};
 use std::cell::Cell;
 use std::env;
 use std::io::{Read, Write};
@@ -42,7 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some(&resource_dir),
         &profile_dir,
         move |_, event| match event {
-            Event::Title(title) if title == "Elaris Bridge Smoke" => callback_title.set(true),
+            Event::Title(title) if title == "Antheos Bridge Smoke" => callback_title.set(true),
             Event::ReadyToPaint => callback_frame.set(true),
             Event::Download(download) => callback_downloads.borrow_mut().push(download),
             _ => {}

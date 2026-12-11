@@ -14,12 +14,12 @@ def release_assets(directory: Path, version: str) -> list[Path]:
     if not re.fullmatch(r"[A-Za-z0-9._-]+", version):
         raise ValueError("Invalid release version")
 
-    dmg = directory / "macos" / f"Elaris-{version}-macos-arm64.dmg"
+    dmg = directory / "macos" / f"Antheos-{version}-macos-arm64.dmg"
     # Notarization and the DMG checksum are checked by the macOS verifier.
     files = [dmg, dmg.with_suffix(".dmg.sha256"), dmg.with_suffix(".BUILD-INFO.txt")]
     linux_packages = []
     for arch in LINUX_ARCHES:
-        stem = directory / "linux" / f"Elaris-{version}-linux-{arch}"
+        stem = directory / "linux" / f"Antheos-{version}-linux-{arch}"
         files.append(stem.with_name(stem.name + ".BUILD-INFO.txt"))
         for suffix in (".tar.gz", ".AppImage"):
             package = stem.with_name(stem.name + suffix)

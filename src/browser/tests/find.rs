@@ -78,7 +78,7 @@ fn find_commands_and_results_stay_with_the_named_tab() {
 #[test]
 fn internal_pages_reject_find_requests() {
     let (mut browser, fake) = ready();
-    let internal = browser.open_tab("elaris://settings").unwrap();
+    let internal = browser.open_tab("antheos://settings").unwrap();
     assert_eq!(
         browser.find(internal, "settings"),
         Err(Error::InternalPage(internal))

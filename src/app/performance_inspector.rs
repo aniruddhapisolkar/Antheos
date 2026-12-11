@@ -2,13 +2,13 @@
 
 //! The separate native window for runtime performance diagnostics.
 
-use elaris_ui::{App, AppSpec, Key, KeyEvent, Tx, WindowHandle, WindowSpec};
+use antheos_ui::{App, AppSpec, Key, KeyEvent, Tx, WindowHandle, WindowSpec};
 use std::cell::RefCell;
 
 use crate::app::AppState;
 use crate::ui::performance_inspector::{self, State};
 
-const WINDOW_KEY: &str = "elaris-performance-inspector";
+const WINDOW_KEY: &str = "antheos-performance-inspector";
 const WINDOW_SIZE: (f32, f32) = (1040.0, 720.0);
 const WINDOW_MIN_SIZE: (f32, f32) = (600.0, 420.0);
 
@@ -37,7 +37,7 @@ pub(crate) fn open(browser: &mut AppState, _: &mut Tx) {
         .init(move || State::for_window(initial_window_id))
         .on_visibility(performance_inspector::visibility_changed)
         .on_close(on_close);
-    let window = elaris_ui::open_window(WindowSpec::from_app(WINDOW_KEY, app));
+    let window = antheos_ui::open_window(WindowSpec::from_app(WINDOW_KEY, app));
     WINDOW.with(|slot| *slot.borrow_mut() = Some(window.clone()));
     window.open();
 }

@@ -30,11 +30,11 @@ ENV HOME=/home/vscode \
     RUSTUP_HOME=/home/vscode/.rustup \
     PATH=/home/vscode/.cargo/bin:${PATH}
 
-# Display for `./elaris linux-ui`: a virtual screen, a window manager and a VNC server that noVNC serves to a browser.
-COPY entrypoint.sh /usr/local/bin/elaris-desktop-entrypoint
-COPY openbox.xml /etc/elaris-desktop/openbox.xml
-COPY sway.conf /etc/elaris-desktop/sway.conf
-RUN chmod 0755 /usr/local/bin/elaris-desktop-entrypoint
+# Display for `./antheos linux-ui`: a virtual screen, a window manager and a VNC server that noVNC serves to a browser.
+COPY entrypoint.sh /usr/local/bin/antheos-desktop-entrypoint
+COPY openbox.xml /etc/antheos-desktop/openbox.xml
+COPY sway.conf /etc/antheos-desktop/sway.conf
+RUN chmod 0755 /usr/local/bin/antheos-desktop-entrypoint
 
 USER vscode
-WORKDIR /workspaces/elaris
+WORKDIR /workspaces/antheos

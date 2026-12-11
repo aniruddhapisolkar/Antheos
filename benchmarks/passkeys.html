@@ -145,7 +145,7 @@ time you take to answer the prompt, so use it to compare runs, not as a pure eng
     const user = rand(16);
     const publicKey = {
       challenge: rand(32),
-      rp: { id: location.hostname, name: "Elaris passkey benchmark" },
+      rp: { id: location.hostname, name: "Antheos passkey benchmark" },
       user: { id: user, name: `bench-${Date.now()}`, displayName: "Benchmark user" },
       pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
       authenticatorSelection: { userVerification: o.uv, residentKey: o.rk, requireResidentKey: o.rk === "required",

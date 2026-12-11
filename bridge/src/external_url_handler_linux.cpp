@@ -6,14 +6,14 @@
 
 #include "external_url_handler.h"
 
-namespace Elaris {
+namespace Antheos {
 
-static constexpr auto elaris_desktop_id = "org.elarisbrowser.Elaris.desktop"sv;
+static constexpr auto antheos_desktop_id = "io.github.aniruddhapisolkar.Antheos.desktop"sv;
 
 class GioExternalURLHandler final : public WebView::ExternalURLHandler {
   public:
-    GioExternalURLHandler(String name, bool is_elaris, GAppInfo* application)
-        : WebView::ExternalURLHandler(move(name), is_elaris), m_application(application) {}
+    GioExternalURLHandler(String name, bool is_antheos, GAppInfo* application)
+        : WebView::ExternalURLHandler(move(name), is_antheos), m_application(application) {}
 
     ~GioExternalURLHandler() override {
         g_object_unref(m_application);
@@ -43,8 +43,8 @@ void resolve_external_url_handler(URL::URL const& url, WebView::ExternalURLHandl
     char const* id = g_app_info_get_id(application);
     char const* name = g_app_info_get_display_name(application);
     auto display_name = name ? MUST(String::from_utf8(StringView{name, strlen(name)})) : "another application"_string;
-    bool is_elaris = id && StringView{id, strlen(id)} == elaris_desktop_id;
-    callback(adopt_ref(*new GioExternalURLHandler(move(display_name), is_elaris, application)));
+    bool is_antheos = id && StringView{id, strlen(id)} == antheos_desktop_id;
+    callback(adopt_ref(*new GioExternalURLHandler(move(display_name), is_antheos, application)));
 }
 
-} // namespace Elaris
+} // namespace Antheos

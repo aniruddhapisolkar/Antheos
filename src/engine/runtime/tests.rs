@@ -34,7 +34,7 @@ fn resetting_a_view_cancels_only_its_cache_reloads() {
 #[ignore = "requires a built Ladybird bridge and helper processes"]
 fn hidden_frames_keep_two_recent_views_and_restore_idle_tabs() {
     let profile =
-        std::env::temp_dir().join(format!("elaris-frame-eviction-{}", std::process::id()));
+        std::env::temp_dir().join(format!("antheos-frame-eviction-{}", std::process::id()));
     let (mut runtime, _) = Runtime::start(profile.clone(), None).unwrap();
     runtime.hidden_order = Some(Vec::new());
     let url = format!("file://{}/benchmarks/idle.html", env!("CARGO_MANIFEST_DIR"));
@@ -102,7 +102,7 @@ fn hidden_frames_keep_two_recent_views_and_restore_idle_tabs() {
 #[test]
 #[ignore = "requires a built Ladybird bridge and helper processes"]
 fn visible_views_sample_their_own_ladybird_frames() {
-    let profile = std::env::temp_dir().join(format!("elaris-thumbnails-{}", std::process::id()));
+    let profile = std::env::temp_dir().join(format!("antheos-thumbnails-{}", std::process::id()));
     let (mut runtime, _) = Runtime::start(profile.clone(), None).unwrap();
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("bridge/tests/smoke.html");
     let url = format!("file://{}", path.display());
@@ -202,7 +202,7 @@ fn visible_views_sample_their_own_ladybird_frames() {
 #[test]
 #[ignore = "requires a built Ladybird bridge and helper processes"]
 fn offscreen_views_skip_frame_copies_until_shown() {
-    let profile = std::env::temp_dir().join(format!("elaris-offscreen-{}", std::process::id()));
+    let profile = std::env::temp_dir().join(format!("antheos-offscreen-{}", std::process::id()));
     let (mut runtime, _) = Runtime::start(profile.clone(), None).unwrap();
     let url = format!("file://{}/benchmarks/idle.html", env!("CARGO_MANIFEST_DIR"));
     let tab = TabId::from_raw(1);

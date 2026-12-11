@@ -17,7 +17,7 @@ use super::{
 use crate::app::AppState;
 use crate::shortcuts::Shortcut;
 
-pub(crate) fn register_window(id: u64, app: elaris_ui::AppHandle<AppState>) {
+pub(crate) fn register_window(id: u64, app: antheos_ui::AppHandle<AppState>) {
     APP_HANDLES.with(|handles| {
         handles.borrow_mut().insert(id, app);
     });
@@ -56,7 +56,7 @@ pub(crate) fn unregister_window(id: u64) {
 }
 
 /// Refreshes native item availability and labels after Rune builds the current browser state.
-#[cfg_attr(elaris_ui = "linux", allow(dead_code))]
+#[cfg_attr(antheos_ui = "linux", allow(dead_code))]
 pub(crate) fn refresh(state: &AppState) {
     #[cfg(feature = "sparkle")]
     super::ACTIVE_DOWNLOAD_COUNTS.with(|counts| {

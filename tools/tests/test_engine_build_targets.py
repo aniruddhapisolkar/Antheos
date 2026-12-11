@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from cli import parser
-from elaris_cli import engine
+from antheos_cli import engine
 
 
 class EngineBuildTargetTests(unittest.TestCase):
@@ -24,7 +24,7 @@ class EngineBuildTargetTests(unittest.TestCase):
                 patch.object(engine.subprocess, "run"),
                 patch.object(engine, "run_step") as run_step,
             ):
-                engine.build_for_elaris("6", include_tests=include_tests)
+                engine.build_for_antheos("6", include_tests=include_tests)
 
         arguments = run_step.call_args.args
         target_index = arguments.index("--target")

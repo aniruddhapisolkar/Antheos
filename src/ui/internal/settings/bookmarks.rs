@@ -2,9 +2,9 @@
 
 //! Bookmarks: importing from other browsers or a file, and exporting for them.
 
-use elaris_bookmark_import::Source;
-use elaris_ui::El;
-use elaris_ui_kit::{Button, ButtonVariant};
+use antheos_bookmark_import::Source;
+use antheos_ui::El;
+use antheos_ui_kit::{Button, ButtonVariant};
 
 use crate::app::AppState;
 use crate::ui::components::bookmark_import::{failure, source_control};

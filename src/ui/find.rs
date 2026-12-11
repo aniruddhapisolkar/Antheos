@@ -2,8 +2,8 @@
 
 //! The compact Find in Page bar anchored to the active webpage.
 
-use elaris_ui::tok::type_;
-use elaris_ui::{El, Key, KeyEvent, Spring, Transition, Tx, row, text, text_input};
+use antheos_ui::tok::type_;
+use antheos_ui::{El, Key, KeyEvent, Spring, Transition, Tx, row, text, text_input};
 
 use crate::app::AppState;
 use crate::tab::{FindState, Tab};
@@ -25,7 +25,7 @@ pub(crate) fn view(
         .and_then(|id| state.browser.tab(id))
         .filter(|tab| Some(tab.id()) == state.browser.active_tab().map(Tab::id));
     let unavailable = match tab {
-        Some(tab) if tab.is_internal() => Some("Find is unavailable on Elaris pages"),
+        Some(tab) if tab.is_internal() => Some("Find is unavailable on Antheos pages"),
         Some(_) if !cfg!(feature = "ladybird-bridge") => {
             Some("Find requires the Ladybird web engine")
         }
@@ -182,7 +182,7 @@ pub(crate) fn view(
 fn button(
     key: &'static str,
     label: &'static str,
-    glyph: &'static elaris_ui::Icon,
+    glyph: &'static antheos_ui::Icon,
     theme: &Theme,
     disabled: bool,
     on_press: impl Fn(&mut AppState, &mut Tx) + 'static,

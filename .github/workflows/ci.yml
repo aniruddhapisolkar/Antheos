@@ -17,13 +17,13 @@ permissions:
 env:
   CARGO_INCREMENTAL: "0"
   # Packages rustfmt checks. `cargo fmt --all` would also reformat the patched upstream forks in `vendor/`, and
-  # `elaris-ui` stays out because rustfmt cannot resolve its Windows-only `#[path]` test includes (see
-  # "Quality policy" in docs/ElarisUI.md).
+  # `antheos-ui` stays out because rustfmt cannot resolve its Windows-only `#[path]` test includes (see
+  # "Quality policy" in docs/AntheosUI.md).
   FMT_PACKAGES: >-
-    -p elaris -p elaris-updater -p elaris-core -p elaris-memory-saver -p elaris-migrator -p procwatch -p elaris-ui-core -p elaris-ui-edit
-    -p elaris-ui-gpu -p elaris-ui-highlights -p elaris-ui-image -p elaris-ui-kit -p elaris-ui-media
-    -p elaris-ui-mermaid -p elaris-ui-motion -p elaris-ui-spell -p elaris-ui-staging -p elaris-ui-taffy
-    -p elaris-ui-text
+    -p antheos -p antheos-updater -p antheos-core -p antheos-memory-saver -p antheos-migrator -p procwatch -p antheos-ui-core -p antheos-ui-edit
+    -p antheos-ui-gpu -p antheos-ui-highlights -p antheos-ui-image -p antheos-ui-kit -p antheos-ui-media
+    -p antheos-ui-mermaid -p antheos-ui-motion -p antheos-ui-spell -p antheos-ui-staging -p antheos-ui-taffy
+    -p antheos-ui-text
 
 jobs:
   ui-source:
@@ -75,20 +75,20 @@ jobs:
         run: cargo fmt $FMT_PACKAGES -- --check
       - name: Check C++ formatting
         if: matrix.os == 'ubuntu-26.04'
-        run: ./elaris cpp-format
+        run: ./antheos cpp-format
       - name: Check Ladybird patches apply
         if: matrix.os == 'ubuntu-26.04'
-        run: ./elaris patches check
+        run: ./antheos patches check
       - name: Check package
         run: cargo check --locked
       - name: Verify contributor UI setup
         if: github.event_name != 'workflow_dispatch' && matrix.os == 'ubuntu-26.04'
-        run: ./elaris setup --ui --skip-system-deps
+        run: ./antheos setup --ui --skip-system-deps
       # Ordinary CI already links and runs the browser test binary. Keep a standalone
       # application link available on demand for packaging or setup troubleshooting.
       - name: Set up and link the standalone UI-only application
         if: github.event_name == 'workflow_dispatch' && matrix.os == 'ubuntu-26.04'
-        run: ./elaris setup --ui --skip-system-deps --build
+        run: ./antheos setup --ui --skip-system-deps --build
       - name: Run Clippy (browser and framework)
         if: runner.os == 'Linux' && runner.arch == 'X64'
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
@@ -120,13 +120,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Test authenticated AppImage acquisition
         run: |
-          python3 -m venv "$RUNNER_TEMP/elaris-tuf"
-          "$RUNNER_TEMP/elaris-tuf/bin/pip" install 'tuf==6.0.0' 'securesystemslib[crypto]==1.3.1'
-          "$RUNNER_TEMP/elaris-tuf/bin/python" packaging/linux/test-publication.py
+          python3 -m venv "$RUNNER_TEMP/antheos-tuf"
+          "$RUNNER_TEMP/antheos-tuf/bin/pip" install 'tuf==6.0.0' 'securesystemslib[crypto]==1.3.1'
+          "$RUNNER_TEMP/antheos-tuf/bin/python" packaging/linux/test-publication.py
           work=$(mktemp -d)
           arch="$(uname -m)"
           test "$arch" = "${{ matrix.arch }}"
-          artifact="$work/Elaris-0.1.0-alpha.6-linux-$arch.AppImage"
+          artifact="$work/Antheos-0.1.0-alpha.6-linux-$arch.AppImage"
           python3 - "$artifact" "$arch" <<'PY_FIXTURE'
           from pathlib import Path
           import sys
@@ -136,7 +136,7 @@ jobs:
           header[18:20] = {"x86_64": 62, "aarch64": 183}[sys.argv[2]].to_bytes(2, "little")
           Path(sys.argv[1]).write_bytes(header + b"signature fixture")
           PY_FIXTURE
-          "$RUNNER_TEMP/elaris-tuf/bin/python" packaging/linux/tuf-fixture.py "$work/repository" "$artifact"
-          cargo clippy --locked -p elaris-updater --features linux-updates --all-targets -- -D warnings
-          cargo test --locked -p elaris-updater --features linux-updates
-          ELARIS_TUF_TEST_REPOSITORY="$work/repository" cargo test --locked -p elaris-updater --features linux-updates signed_repository_checks_targets -- --ignored
+          "$RUNNER_TEMP/antheos-tuf/bin/python" packaging/linux/tuf-fixture.py "$work/repository" "$artifact"
+          cargo clippy --locked -p antheos-updater --features linux-updates --all-targets -- -D warnings
+          cargo test --locked -p antheos-updater --features linux-updates
+          ANTHEOS_TUF_TEST_REPOSITORY="$work/repository" cargo test --locked -p antheos-updater --features linux-updates signed_repository_checks_targets -- --ignored

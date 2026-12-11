@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-use elaris_ui::Tx;
+use antheos_ui::Tx;
 
 use crate::tab::{Tab, TabId};
 use crate::ui::viewport::focus_key;
